@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { List } from "lucide-react";
+import { List, Sparkles } from "lucide-react";
+import { useDockReveal } from "@/lib/use-dock-reveal";
 
 interface Heading {
   id: string;
@@ -10,14 +11,29 @@ interface Heading {
   element: HTMLElement;
 }
 
-export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
+export default function ArticleTOC({ minimal = false, summary = "" }: { minimal?: boolean; summary?: string }) {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [open, setOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [tocPanelHeight, setTocPanelHeight] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
+  const tocPanelRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const summaryCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pinnedRef = useRef(false);
+  const summaryPinnedRef = useRef(false);
+  const { revealed } = useDockReveal();
+
+  useEffect(() => {
+    if (!tocPanelRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      setTocPanelHeight(entries[0]?.contentRect?.height || 0);
+    });
+    observer.observe(tocPanelRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const extractHeadings = useCallback(() => {
     const articleContent = document.querySelector(".article-content");
@@ -123,11 +139,18 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
       const detail = (event as CustomEvent<string>).detail;
       if (detail === "open" || detail === "open-pin") {
         if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+        if (summaryCloseTimerRef.current) clearTimeout(summaryCloseTimerRef.current);
         setOpen(true);
-        if (detail === "open-pin") pinnedRef.current = true;
+        setSummaryOpen(true);
+        if (detail === "open-pin") {
+          pinnedRef.current = true;
+          summaryPinnedRef.current = true;
+        }
       } else if (detail === "close") {
         pinnedRef.current = false;
+        summaryPinnedRef.current = false;
         setOpen(false);
+        setSummaryOpen(false);
       }
     };
     window.addEventListener("kanle:dock-all", onDockAll);
@@ -190,7 +213,22 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
           ref={containerRef}
           className="no-scrollbar lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
         >
-          <div className="sidebar-card p-4">{tocBody}</div>
+          <div className={`sidebar-card p-4 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+            {tocBody}
+          </div>
+          {summary && (
+            <div className={`sidebar-card mt-3 p-4 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-wechat-text">
+                <Sparkles className="h-4 w-4 text-wechat-nickname" />
+                AI 概括
+              </h4>
+              <div className="space-y-1.5 text-[12px] leading-5 text-wechat-text-secondary">
+                {summary.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
     );
@@ -209,15 +247,37 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
 
   const cancelClose = () => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+
     closeTimerRef.current = null;
+  };
+  const scheduleSummaryClose = () => {
+    if (summaryPinnedRef.current) return;
+    if (summaryCloseTimerRef.current) clearTimeout(summaryCloseTimerRef.current);
+    summaryCloseTimerRef.current = setTimeout(() => setSummaryOpen(false), 220);
+  };
+
+  const cancelSummaryClose = () => {
+    if (summaryCloseTimerRef.current) clearTimeout(summaryCloseTimerRef.current);
+    summaryCloseTimerRef.current = null;
+  };
+
+  const pinSummary = () => {
+    summaryPinnedRef.current = true;
+    setSummaryOpen(true);
   };
 
   return (
     <div
       ref={dockRef}
-      className="hidden xl:fixed xl:right-[calc(50%+314px)] xl:top-24 xl:z-30 xl:flex xl:items-start"
-      onMouseEnter={cancelClose}
-      onMouseLeave={scheduleClose}
+      className={`hidden xl:fixed xl:right-[calc(50%+314px)] xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      onMouseEnter={() => {
+        cancelClose();
+        cancelSummaryClose();
+      }}
+      onMouseLeave={() => {
+        scheduleClose();
+        scheduleSummaryClose();
+      }}
     >
       <button
         type="button"
@@ -235,6 +295,24 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
         <List className="relative h-[18px] w-[18px]" />
       </button>
 
+      {summary && (
+        <button
+          type="button"
+          onPointerDown={pinSummary}
+          onClick={pinSummary}
+          onMouseEnter={() => {
+            cancelSummaryClose();
+            setSummaryOpen(true);
+          }}
+          aria-label="展开 AI 文章概括"
+          aria-expanded={summaryOpen}
+          title="AI 概括"
+          className={`dock-bead ${summaryOpen ? "is-active" : ""}`}
+        >
+          <Sparkles className="relative h-[18px] w-[18px]" />
+        </button>
+      )}
+
       <div
         className="absolute right-full top-0 pr-3"
         onMouseEnter={cancelClose}
@@ -242,6 +320,7 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
         onPointerDown={pinDock}
       >
         <div
+          ref={tocPanelRef}
           className="w-[280px] rounded-2xl border border-black/[0.06] bg-wechat-white transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08]"
           style={{
             opacity: open ? 1 : 0,
@@ -252,6 +331,35 @@ export default function ArticleTOC({ minimal = false }: { minimal?: boolean }) {
           <div className="max-h-[70vh] overflow-y-auto p-4">{tocBody}</div>
         </div>
       </div>
+
+      {summary && (
+        <div
+          className="absolute right-full pr-3"
+          style={{ top: open ? tocPanelHeight + 12 : 52 }}
+          onMouseEnter={cancelSummaryClose}
+          onMouseLeave={scheduleSummaryClose}
+          onPointerDown={pinSummary}
+        >
+          <div
+            className="w-[280px] rounded-2xl border border-black/[0.06] bg-wechat-white p-4 transition-[opacity,transform] duration-300 dark:border-white/[0.08]"
+            style={{
+              opacity: summaryOpen ? 1 : 0,
+              pointerEvents: summaryOpen ? "auto" : "none",
+              transform: summaryOpen ? "scale(1)" : "scale(0.98)",
+            }}
+          >
+            <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-wechat-text">
+              <Sparkles className="h-4 w-4 text-wechat-nickname" />
+              AI 概括
+            </h4>
+            <div className="max-h-[60vh] space-y-1.5 overflow-y-auto text-[12px] leading-5 text-wechat-text-secondary">
+              {summary.split(/\n+/).filter(Boolean).map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

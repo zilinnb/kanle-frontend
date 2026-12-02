@@ -4,16 +4,16 @@ import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { markManualOverride } from "@/lib/dark-mode-override";
 import { useSiteSettings } from "@/lib/site-settings-store";
+import { useScrollActionsVisible } from "@/lib/use-scroll-actions-visible";
 
 export default function FloatingActions({ liftAboveBottomBar = false }: { liftAboveBottomBar?: boolean }) {
-  const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [dockToFeed, setDockToFeed] = useState(false);
   const { theme, setTheme } = useTheme();
   const minimalMode = useSiteSettings((s) => s.minimalMode);
   const fetchSettings = useSiteSettings((s) => s.fetchSettings);
+  const visible = useScrollActionsVisible();
   // 记录上次滚动位置，用于判断滚动方向
-  const lastYRef = useRef(0);
 
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -27,47 +27,6 @@ export default function FloatingActions({ liftAboveBottomBar = false }: { liftAb
     sync();
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
-  }, []);
-
-  useEffect(() => {
-    let rafId: number | null = null;
-    const root = document.getElementById("scroll-root");
-
-    const onScroll = () => {
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        const y = Math.max(root?.scrollTop || 0, window.scrollY || 0);
-
-        // 顶部一定隐藏
-        if (y < 100) {
-          setVisible(false);
-          lastYRef.current = y;
-          return;
-        }
-
-        const delta = y - lastYRef.current;
-        // 5px 缓冲区，避免微小抖动导致频繁切换
-        if (delta > 5) {
-          // 下滑 → 显示
-          setVisible(true);
-          lastYRef.current = y;
-        } else if (delta < -5) {
-          // 上滑 → 隐藏
-          setVisible(false);
-          lastYRef.current = y;
-        }
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    if (root) root.addEventListener("scroll", onScroll, { passive: true });
-    lastYRef.current = Math.max(root?.scrollTop || 0, window.scrollY || 0);
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      if (root) root.removeEventListener("scroll", onScroll);
-    };
   }, []);
 
   const isDark = mounted && theme === "dark";

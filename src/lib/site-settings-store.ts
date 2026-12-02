@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { cdnUrl } from "./upload";
+import { emptySeasonBackgrounds, parseSeasonBackgrounds, type SeasonBackgrounds } from "./season-backgrounds";
 
 /**
  * 前后端分离部署（如 EdgeOne 前端 + 独立服务器后端）时，
@@ -44,6 +45,8 @@ interface SiteSettingsState {
   defaultCover: string;
   /** 进入网站是否自动播放歌单音乐 */
   musicAutoplay: boolean;
+  /** 四季自定义背景，每季可配置多套，前台随机使用 */
+  seasonBackgrounds: SeasonBackgrounds;
   /** 图片 CDN 代理地址（空则用原图）。格式：https://cdn.example.com/src= （直接拼接原图地址） */
   cdnProxyUrl: string;
   loaded: boolean;
@@ -106,6 +109,7 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   minimalMode: true,
   defaultCover: "",
   musicAutoplay: false,
+  seasonBackgrounds: emptySeasonBackgrounds(),
   loaded: false,
   fetchSettings: async () => {
     if (get().loaded) return;
@@ -141,6 +145,7 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
         minimalMode: data.minimalMode ?? true,
         defaultCover: data.defaultCover ?? "",
         musicAutoplay: data.musicAutoplay ?? false,
+        seasonBackgrounds: parseSeasonBackgrounds(data.seasonBackgrounds),
         cdnProxyUrl: data.cdnProxyUrl ?? "",
         loaded: true,
       });

@@ -5,6 +5,7 @@ import DesktopDecorations from "@/components/DesktopDecorations";
 import Sidebar from "@/components/Sidebar";
 import LegacySidebar from "@/components/LegacySidebar";
 import ArticleTOC from "@/components/ArticleTOC";
+import ArticleAISummary from "@/components/ArticleAISummary";
 import FloatingActions from "@/components/FloatingActions";
 import Footer from "@/components/Footer";
 import DesktopFooter from "@/components/DesktopFooter";
@@ -88,7 +89,8 @@ export default async function ArticleDetailPage({
         {minimalMode ? <Sidebar owner={owner} /> : <LegacySidebar owner={owner} />}
 
         {/* 桌面端左侧章节目录 */}
-        <ArticleTOC minimal={minimalMode} />
+        <ArticleTOC minimal={minimalMode} summary={post.aiSummary || ""} />
+        <ArticleAISummary summary={post.aiSummary || ""} />
       </div>
 
       <FloatingActions liftAboveBottomBar />

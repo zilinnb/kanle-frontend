@@ -11,6 +11,7 @@ import { getImageUrl } from "@/lib/site-settings-store";
 import { PublishModal, type LoggedInUser } from "@/components/TopBar";
 import { SocialIcon, getSocialPlatform } from "@/components/SocialIcons";
 import AdminNotifications from "@/components/AdminNotifications";
+import NotificationBadge from "@/components/NotificationBadge";
 import { useDockReveal } from "@/lib/use-dock-reveal";
 
 interface FriendLink {
@@ -517,6 +518,7 @@ export default function Sidebar({ owner }: SidebarProps) {
                 className={`dock-bead ${activeDock === "notifications" ? "is-active" : ""}`}
               >
                 <Bell className="relative h-[18px] w-[18px]" />
+                <NotificationBadge />
               </button>
             )}
 
@@ -728,7 +730,7 @@ export default function Sidebar({ owner }: SidebarProps) {
         {/* Notifications card — 仅登录博主可见 */}
         {loggedIn && (
           <div className={renderedDock === "notifications" || renderedDock === "all" ? "" : "hidden"}>
-            <AdminNotifications variant="sidebar" />
+            <AdminNotifications variant="sidebar" active={renderedDock === "notifications" || renderedDock === "all"} />
           </div>
         )}
 
