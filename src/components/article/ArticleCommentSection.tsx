@@ -760,7 +760,7 @@ export default function ArticleCommentSection({
             /* 默认状态：写留言横条 + 右侧表情图标，点击展开 */
             <div
               onClick={handleExpand}
-              className="flex cursor-text items-center justify-between rounded-md bg-gray-100 px-3 py-2.5 transition-colors hover:bg-gray-200/60 dark:bg-[#232328] dark:hover:bg-[#2a2a30]"
+              className="flex cursor-text items-center justify-between rounded-md bg-gray-50 px-3 py-2.5 transition-colors hover:bg-gray-100 dark:bg-white/[0.06] dark:hover:bg-white/[0.08]"
             >
               <span className="text-[15px] text-wechat-time md:text-[16px]">写留言</span>
               <Smile className="h-5 w-5 text-wechat-time md:h-[18px] md:w-[18px]" />
