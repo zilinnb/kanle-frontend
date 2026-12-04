@@ -8,6 +8,7 @@ import SiteSettingsSync from "@/components/SiteSettingsSync";
 import DesktopDecorations from "@/components/DesktopDecorations";
 import PageFade from "@/components/PageFade";
 import RouteLoading from "@/components/RouteLoading";
+import RouteTransition from "@/components/RouteTransition";
 import SiteIntro from "@/components/SiteIntro";
 import EmojiFadeController from "@/components/EmojiFadeController";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -158,6 +159,7 @@ export default async function RootLayout({
         <ThemeProvider>
           <DesktopDecorations />
           <RouteLoading />
+          <RouteTransition />
           <SiteIntro />
           <GlobalMusicManager />
           <MusicFloatingCard />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Volume2, VolumeX } from "lucide-react";
@@ -251,7 +251,11 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
   }, [activeCover, activeIsVideo, playbackCover]);
 
   return (
-    <header className="w-full" data-cover-header>
+    <header
+      className="w-full"
+      data-cover-header
+      style={{ viewTransitionName: "profile-cover" } as CSSProperties}
+    >
       {/* Cover image container is the positioning boundary */}
       <div className="relative h-[335px] w-full sm:h-[300px] md:h-[340px]">
         {/* Image clipping layer: overflow-hidden only clips the cover image,

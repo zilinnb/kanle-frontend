@@ -3027,3 +3027,22 @@ html:not(.site-intro-active) .site-intro {
 .page-content-transition {
   animation: kanle-page-slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* View Transition：只让封面共享元素过渡，root 页面不做淡入/翻页 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
+  opacity: 1;
+}
+
+::view-transition-group(profile-cover) {
+  animation-duration: 0.28s;
+}
+
+.page-content-transition {
+  animation: none !important;
+}
+
+.page-slide-out-right {
+  animation: none !important;
+}
