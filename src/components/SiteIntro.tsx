@@ -43,7 +43,7 @@ export default function SiteIntro() {
       if (finished) return;
       finished = true;
       if (fallbackTimer) clearTimeout(fallbackTimer);
-      const minHold = 700;
+      const minHold = 1200;
       const wait = Math.max(0, minHold - (performance.now() - startedAt));
       revealTimer = setTimeout(() => {
         root.classList.add("site-intro-revealing");
@@ -56,7 +56,7 @@ export default function SiteIntro() {
     } else {
       window.addEventListener("load", reveal, { once: true });
     }
-    fallbackTimer = setTimeout(reveal, 2200);
+    fallbackTimer = setTimeout(reveal, 2800);
 
     return () => {
       window.removeEventListener("load", reveal);
@@ -70,7 +70,7 @@ export default function SiteIntro() {
     const timer = setTimeout(() => {
       document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
       setPhase("done");
-    }, 1150);
+    }, 2300);
     return () => clearTimeout(timer);
   }, [phase]);
 
