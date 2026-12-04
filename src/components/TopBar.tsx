@@ -1035,82 +1035,111 @@ export function LoginModal({
   return createPortal(
     <div
       data-modal="overlay"
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 ${closing ? "animate-overlay-out" : "animate-overlay-in"}`}
+      className={`fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] md:items-center md:p-4 ${closing ? "animate-overlay-out" : "animate-overlay-in"}`}
       onClick={handleClose}
     >
       <div
-        className={`w-full max-w-[340px] overflow-hidden rounded-2xl bg-wechat-white shadow-2xl ring-1 ring-black/5 dark:bg-[#1f1f24] dark:ring-white/10 ${closing ? "animate-modal-out" : "animate-modal-in"}`}
+        className={`w-full max-w-[420px] overflow-hidden rounded-t-[26px] border-t border-black/[0.06] bg-wechat-white pb-[calc(env(safe-area-inset-bottom)+1.5rem)] md:rounded-2xl md:border md:pb-0 dark:border-white/10 dark:bg-[#232328] ${closing ? "animate-sheet-down md:animate-modal-out" : "animate-sheet-up md:animate-modal-in"}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 顶部标题栏：标题居中 + 关闭按钮右上角 */}
-        <div className="relative flex shrink-0 items-center justify-center px-4 pt-4 pb-2">
-          <h3 className="text-base font-semibold text-wechat-text">登录</h3>
+        <div className="mx-auto mt-3 h-1 w-9 rounded-full bg-black/10 md:hidden dark:bg-white/10" />
+
+        <div className="relative px-6 pb-1 pt-5">
+          <div className="flex items-center gap-3 pr-8">
+            {resolvedIcon ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={resolvedIcon}
+                alt=""
+                className="h-11 w-11 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/[0.04] text-wechat-text dark:bg-white/[0.06]">
+                <UserRound className="h-5 w-5" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <h3 className="text-[18px] font-semibold tracking-tight text-wechat-text">登录</h3>
+              <p className="mt-0.5 truncate text-[12px] text-wechat-time">
+                {siteName ? `登录 ${siteName}` : "使用博主账号继续"}
+              </p>
+            </div>
+          </div>
+
           <button
             onClick={handleClose}
-            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-wechat-time transition-colors hover:bg-wechat-hover hover:text-wechat-text"
+            className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full text-wechat-time transition-colors hover:bg-black/[0.04] hover:text-wechat-text dark:hover:bg-white/[0.06]"
             aria-label="关闭"
           >
-            <X className="h-5 w-5" />
+            <X className="h-[18px] w-[18px]" />
           </button>
         </div>
 
-        {/* 内容区域 */}
-        <div className="px-6 pb-6">
-          {/* 表单 — 评论框风格：灰色容器 + 透明输入区 */}
-          <div className="w-full">
-            <div className="overflow-hidden rounded-xl bg-wechat-bubble dark:bg-white/5">
-              {/* 用户名或邮箱 */}
-              <div className="relative border-b border-wechat-divider dark:border-white/5">
-                <input
-                  type="text"
-                  value={account}
-                  onChange={(e) => setAccount(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
-                  placeholder="用户名或邮箱"
-                  className="w-full bg-transparent px-4 py-3 text-[14px] text-wechat-text outline-none placeholder:text-wechat-time"
-                />
-              </div>
-              {/* 密码 */}
+        <div className="px-6 pt-5">
+          <div className="space-y-5">
+            <label className="block">
+              <span className="mb-1.5 block text-[11px] tracking-wide text-wechat-text-secondary">
+                用户名或邮箱
+              </span>
+              <input
+                type="text"
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
+                placeholder="输入用户名或邮箱"
+                autoComplete="username"
+                className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-[#07c160] dark:border-white/10 dark:focus:border-[#07c160]"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1.5 block text-[11px] tracking-wide text-wechat-text-secondary">
+                密码
+              </span>
               <div className="relative">
                 <input
                   type={showPwd ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
-                  placeholder="密码"
-                  className="w-full bg-transparent px-4 py-3 pr-10 text-[14px] text-wechat-text outline-none placeholder:text-wechat-time"
+                  placeholder="输入密码"
+                  autoComplete="current-password"
+                  className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pr-9 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-[#07c160] dark:border-white/10 dark:focus:border-[#07c160]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPwd((p) => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-wechat-time transition-colors hover:text-wechat-text"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-wechat-time transition-colors hover:text-wechat-text"
+                  aria-label={showPwd ? "隐藏密码" : "显示密码"}
                 >
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </div>
-
-            {/* 错误提示 */}
-            {error && (
-              <p className="animate-content-fade-in mt-3 px-1 text-xs text-red-500 dark:text-red-400">
-                {error}
-              </p>
-            )}
-
-            {/* 登录按钮 — 灰色（未输入）/ 绿色（已输入） */}
-            <button
-              type="button"
-              onClick={canSubmit ? handleSubmit : undefined}
-              disabled={loading}
-              className={`mt-4 w-full rounded-xl py-3 text-[15px] font-medium transition-all active:scale-[0.98] ${
-                canSubmit
-                  ? "bg-[#07c160] text-white hover:bg-[#06ad56] disabled:cursor-not-allowed disabled:opacity-60"
-                  : "bg-wechat-bubble text-wechat-time dark:bg-white/5"
-              }`}
-            >
-              {loading ? "登录中..." : "登录"}
-            </button>
+            </label>
           </div>
+
+          {error && (
+            <p className="animate-content-fade-in mt-4 text-[12px] text-red-500 dark:text-red-400">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={canSubmit ? handleSubmit : undefined}
+            disabled={loading}
+            className={`mt-6 w-full rounded-xl py-3.5 text-[15px] font-medium transition-all active:scale-[0.99] ${
+              canSubmit
+                ? "bg-[#07c160] text-white hover:bg-[#06ad56] disabled:cursor-not-allowed disabled:opacity-60"
+                : "bg-black/[0.04] text-wechat-time dark:bg-white/[0.06]"
+            }`}
+          >
+            {loading ? "登录中..." : "登录"}
+          </button>
+
+          <p className="mt-4 text-center text-[11px] text-wechat-time/70">
+            仅博主账号可登录
+          </p>
         </div>
       </div>
     </div>,
