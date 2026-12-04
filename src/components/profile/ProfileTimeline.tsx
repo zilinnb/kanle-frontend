@@ -176,7 +176,8 @@ export default function ProfileTimeline({
 
   // 用户真正滚动过之后才允许自动加载，避免首屏内容不足时 sentinel 一上来就连续拉完全部。
   useEffect(() => {
-    const root = document.getElementById("scroll-root");
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const root = isDesktop ? document.getElementById("scroll-root") : null;
     const target: HTMLElement | Window = root || window;
 
     const onScroll = () => {

@@ -315,8 +315,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
     <article
       ref={articleRef}
       id={`post-${post.id}`}
-      className="flex gap-3 px-4 py-4 sm:px-5 md:px-6 animate-fade-in-up scroll-mt-16"
-      style={{ animationDelay: `${index * 60}ms`, opacity: 0 }}
+      className="flex gap-3 px-4 py-4 sm:px-5 md:px-6 scroll-mt-16"
     >
       {/* Avatar */}
       {isAd ? (
