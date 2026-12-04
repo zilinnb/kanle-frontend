@@ -2981,3 +2981,18 @@ html:not(.site-intro-active) .site-intro {
   text-underline-offset: 3px;
   text-decoration-color: currentColor;
 }
+
+/* 季节背景必须在页面底色之上、内容卡片之下，移动后 DOM 顺序变化也不丢失 */
+.season-scene,
+.season-custom-scene {
+  z-index: 1;
+}
+
+@keyframes kanle-page-fade-in {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.page-fade-in {
+  animation: kanle-page-fade-in 0.22s ease-out both;
+}

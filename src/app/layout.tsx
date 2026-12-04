@@ -7,6 +7,7 @@ import LoadingBar from "@/components/LoadingBar";
 import AnalyticsInjector from "@/components/AnalyticsInjector";
 import SiteSettingsSync from "@/components/SiteSettingsSync";
 import DesktopDecorations from "@/components/DesktopDecorations";
+import PageFade from "@/components/PageFade";
 import SiteIntro from "@/components/SiteIntro";
 import EmojiFadeController from "@/components/EmojiFadeController";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -161,7 +162,9 @@ export default async function RootLayout({
           <SiteIntro />
           <GlobalMusicManager />
           <MusicFloatingCard />
-          <div id="site-shell">{children}</div>
+          <div id="site-shell">
+            <PageFade>{children}</PageFade>
+          </div>
           <EmojiFadeController />
         </ThemeProvider>
       </body>
