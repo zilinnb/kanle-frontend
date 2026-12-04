@@ -273,7 +273,7 @@ export default function DoubanSidebar({
 
         {/* 状态筛选：轻量文字 + 数量，去掉一排彩色胶囊 */}
         {statusCounts && statusCounts.all > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+          <div className="mt-0 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
             <button
               onClick={() => setStatusFilter("all")}
               className={`transition-colors ${

@@ -810,7 +810,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
             </div>
 
             {/* Content */}
-            <div key={friendsTab} className="animate-content-fade-in flex-1 overflow-y-auto px-4 pb-4 pt-2 md:max-h-[80vh]">
+            <div key={friendsTab} className={`animate-content-fade-in flex-1 overflow-y-auto px-4 pb-4 md:max-h-[80vh] ${friendsTab === "douban" ? "pt-0" : "pt-2"}`}>
               {friendsTab === "friends" ? (
                 <>
                   {!friendsLoaded ? (
