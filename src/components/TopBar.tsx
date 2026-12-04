@@ -218,7 +218,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
 
   // Fetch friend links + douban existence check（音乐数据由 GlobalMusicManager 全局管理）
   useEffect(() => {
-    fetch(`${API_URL}/friends?_=${Date.now()}`)
+    fetch(`${API_URL}/friends?page=1&limit=100&_=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : { data: [], pagination: { hasMore: false } }))
       .then((data: { data: FriendLink[]; pagination?: { hasMore: boolean } }) => {
         setFriendLinks(data.data || []);
@@ -285,7 +285,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
 
   // 友圈（RSS）首次加载 — 弹窗打开时触发
   const loadRssFirst = useCallback(async () => {
-    if (rssLoaded) return;
+    // 每次打开友圈都刷新第一页，避免新文章被 rssLoaded 缓存挡住。
     try {
       const res = await fetch(`${API_URL}/rss/articles?page=1&limit=20`);
       const data = await res.json();
@@ -299,7 +299,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
     } finally {
       setRssLoaded(true);
     }
-  }, [rssLoaded]);
+  }, []);
 
   // 友圈分页：加载更多
   const loadMoreRss = useCallback(async () => {

@@ -267,7 +267,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   useEffect(() => {
     // 不传 page/limit，后端会用 RAND() 返回全部友链的随机顺序；
     // 首页先展示 5 条，加载更多从同一份随机列表中继续取，避免重复。
-    fetch(`${API_URL}/friends?_=${Date.now()}`)
+    fetch(`${API_URL}/friends?page=1&limit=100&_=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : { data: [], pagination: { hasMore: false } }))
       .then((data: { data: FriendLink[]; pagination?: { hasMore: boolean } }) => {
         const all = Array.isArray(data.data) ? data.data : [];
@@ -282,7 +282,7 @@ export default function Sidebar({ owner }: SidebarProps) {
 
   // 友圈 RSS 文章首次加载（切换到 rss tab 时触发）
   const loadRssFirst = useCallback(async () => {
-    if (rssLoaded) return;
+    // 每次切到友圈都重新拉第一页，避免新订阅/新文章被 rssLoaded 缓存挡住。
     try {
       const res = await fetch(`${API_URL}/rss/articles?page=1&limit=10`);
       const data = await res.json();
@@ -296,7 +296,7 @@ export default function Sidebar({ owner }: SidebarProps) {
     } finally {
       setRssLoaded(true);
     }
-  }, [rssLoaded]);
+  }, []);
 
   // 友圈分页：加载更多
   const loadMoreRss = useCallback(async () => {
