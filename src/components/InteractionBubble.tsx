@@ -273,7 +273,7 @@ export default function InteractionBubble({
           onClick={() => setVisibleCount((count) => count + 10)}
           className="mt-1.5 text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
         >
-          查看更多评论
+          更多
         </button>
       )}
     </div>
