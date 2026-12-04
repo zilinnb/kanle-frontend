@@ -100,7 +100,7 @@ export default async function ProfilePage() {
   const coverUrls = getCoverList(settings, owner.cover);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-wechat-bg">
+    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-transparent">
 
       <div className="md:pt-6">
         <div

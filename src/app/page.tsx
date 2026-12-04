@@ -84,7 +84,7 @@ export default async function Home() {
   const coverUrls = getCoverList(settings, owner.cover);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-wechat-bg">
+    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-transparent">
       <DesktopWheelBridge />
 
       <div className="md:pt-6">
