@@ -79,6 +79,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   const [friendsHasMore, setFriendsHasMore] = useState(false);
   const [friendsLoadingMore, setFriendsLoadingMore] = useState(false);
   const friendsLoadingRef = useRef(false);
+  const friendsSentinelRef = useRef<HTMLDivElement>(null);
   const allFriendLinksRef = useRef<FriendLink[]>([]);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
 
@@ -89,6 +90,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   const [rssHasMore, setRssHasMore] = useState(false);
   const [rssLoadingMore, setRssLoadingMore] = useState(false);
   const rssLoadingRef = useRef(false);
+  const rssSentinelRef = useRef<HTMLDivElement>(null);
   const [sidebarTab, setSidebarTab] = useState<"friends" | "rss">("friends");
   const [loggedIn, setLoggedIn] = useState<LoggedInUser | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -349,6 +351,36 @@ export default function Sidebar({ owner }: SidebarProps) {
     setFriendLinks(allFriendLinksRef.current.slice(0, 5));
     setFriendsHasMore(allFriendLinksRef.current.length > 5);
   }, []);
+
+  // 友链滚动到底部自动加载
+  useEffect(() => {
+    if (sidebarTab !== "friends" || !friendsHasMore || friendsLoadingMore) return;
+    const sentinel = friendsSentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) loadMoreFriends();
+      },
+      { root: null, rootMargin: "160px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [sidebarTab, friendsHasMore, friendsLoadingMore, loadMoreFriends]);
+
+  // 友圈滚动到底部自动加载
+  useEffect(() => {
+    if (sidebarTab !== "rss" || !rssHasMore || rssLoadingMore) return;
+    const sentinel = rssSentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) loadMoreRss();
+      },
+      { root: null, rootMargin: "160px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [sidebarTab, rssHasMore, rssLoadingMore, loadMoreRss]);
 
   useEffect(() => {
     fetch(`${API_URL}/settings`)
@@ -827,29 +859,24 @@ export default function Sidebar({ owner }: SidebarProps) {
                           </div>
                         </li>
                       ))}
-                    {(friendsHasMore || friendsPage > 1) && !friendsLoadingMore && (
-                      <li className="flex items-center justify-center gap-5 pt-3 text-[11px]">
-                        {friendsHasMore && (
-                          <button
-                            type="button"
-                            onClick={loadMoreFriends}
-                            className="text-wechat-time transition-colors hover:text-wechat-text"
-                          >
-                            加载更多
-                          </button>
-                        )}
-                        {friendsPage > 1 && (
-                          <button
-                            type="button"
-                            onClick={collapseFriends}
-                            className="text-wechat-time/70 transition-colors hover:text-wechat-text"
-                          >
-                            收起
-                          </button>
-                        )}
-                      </li>
-                    )}
                   </ul>
+                )}
+                {friendsLoadingMore && (
+                  <div className="flex items-center justify-center py-3 text-[11px] text-wechat-time">
+                    <span className="animate-pulse">正在加载中...</span>
+                  </div>
+                )}
+                <div ref={friendsSentinelRef} className="h-1" />
+                {friendsPage > 1 && !friendsLoadingMore && (
+                  <div className="flex items-center justify-center pt-2 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={collapseFriends}
+                      className="text-wechat-time/70 transition-colors hover:text-wechat-text"
+                    >
+                      收起
+                    </button>
+                  </div>
                 )}
               </>
             )}
@@ -920,19 +947,14 @@ export default function Sidebar({ owner }: SidebarProps) {
                           </div>
                         </li>
                       ))}
-                    {rssHasMore && !rssLoadingMore && (
-                      <li className="pt-3 text-center">
-                        <button
-                          type="button"
-                          onClick={loadMoreRss}
-                          className="text-[11px] text-wechat-time transition-colors hover:text-wechat-text"
-                        >
-                          加载更多
-                        </button>
-                      </li>
-                    )}
                   </ul>
                 )}
+                {rssLoadingMore && (
+                  <div className="flex items-center justify-center py-3 text-[11px] text-wechat-time">
+                    <span className="animate-pulse">正在加载中...</span>
+                  </div>
+                )}
+                <div ref={rssSentinelRef} className="h-1" />
               </>
             )}
           </div>

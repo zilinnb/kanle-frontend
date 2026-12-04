@@ -119,6 +119,7 @@ export default function DoubanSidebar({
   const [loadingMore, setLoadingMore] = useState(false); // 加载更多
 
   const loadingMoreRef = useRef(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   // 记录当前 tab+status，用于 append 请求的竞态守卫
   const reqKeyRef = useRef<string>("");
 
@@ -149,6 +150,21 @@ export default function DoubanSidebar({
         loadingMoreRef.current = false;
       });
   }, [activeTab, statusFilter, page, hasMore, loading, API_URL]);
+
+  // 滚动到底部自动加载下一页
+  useEffect(() => {
+    if (!hasMore || loadingMore) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) loadMore();
+      },
+      { root: null, rootMargin: "180px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loadMore]);
 
   // 首屏 / 切换 tab / 切换 status：重置并请求第 1 页
   // 用 AbortController 取消上一个未完成的请求，避免旧响应覆盖新状态
@@ -362,27 +378,23 @@ export default function DoubanSidebar({
         </ul>
       )}
 
-      {!loading && (hasMore || page > 1) && (
-        <div className="mt-2 flex items-center justify-center gap-5 border-t border-black/[0.04] pt-3 text-[11px] dark:border-white/[0.06]">
-          {hasMore && (
-            <button
-              type="button"
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="text-wechat-time transition-colors hover:text-wechat-text disabled:opacity-50"
-            >
-              {loadingMore ? "加载中..." : "加载更多"}
-            </button>
-          )}
-          {page > 1 && (
-            <button
-              type="button"
-              onClick={collapse}
-              className="text-wechat-time/70 transition-colors hover:text-wechat-text"
-            >
-              收起
-            </button>
-          )}
+      <div ref={sentinelRef} className="h-1" />
+
+      {loadingMore && (
+        <div className="mt-2 flex items-center justify-center gap-2 py-2 text-[11px] text-wechat-time">
+          <span className="animate-pulse">正在加载中...</span>
+        </div>
+      )}
+
+      {!loading && !loadingMore && page > 1 && (
+        <div className="mt-2 flex items-center justify-center border-t border-black/[0.04] pt-3 text-[11px] dark:border-white/[0.06]">
+          <button
+            type="button"
+            onClick={collapse}
+            className="text-wechat-time/70 transition-colors hover:text-wechat-text"
+          >
+            收起
+          </button>
         </div>
       )}
     </>
