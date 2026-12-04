@@ -874,6 +874,11 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                         ))}
                     </ul>
                   )}
+                  {friendsLoadingMore && (
+                    <div className="py-2 text-center text-[11px] text-wechat-time">
+                      <span className="animate-pulse">正在加载中...</span>
+                    </div>
+                  )}
                   <div ref={friendsSentinelRef} className="h-1" />
                 </>
               ) : friendsTab === "rss" ? (
@@ -945,6 +950,11 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                           </li>
                         ))}
                     </ul>
+                  )}
+                  {rssLoadingMore && (
+                    <div className="py-2 text-center text-[11px] text-wechat-time">
+                      <span className="animate-pulse">正在加载中...</span>
+                    </div>
                   )}
                   <div ref={rssSentinelRef} className="h-1" />
                 </>
