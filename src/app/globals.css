@@ -2664,3 +2664,125 @@ body:has(.kanle-dock-panel.is-all) #misc {
   transition: opacity 0.75s ease;
   will-change: opacity;
 }
+
+/* ── 站点进入动画：黑灰呼吸点 → 从小点位置向外展开内容 ── */
+@property --site-intro-hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html.site-intro-active,
+html.site-intro-active body {
+  overflow: hidden;
+}
+
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.site-intro-mask {
+  position: absolute;
+  inset: 0;
+  background: var(--wechat-bg, #f5f5f5);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0,
+    transparent var(--site-intro-hole),
+    #000 calc(var(--site-intro-hole) + 1.5px)
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0,
+    transparent var(--site-intro-hole),
+    #000 calc(var(--site-intro-hole) + 1.5px)
+  );
+  will-change: mask-image, -webkit-mask-image;
+}
+
+.site-intro--reveal .site-intro-mask {
+  --site-intro-hole: 150vmax;
+  transition: --site-intro-hole 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-intro-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+  background: #3f3f46;
+  box-shadow: 0 0 12px rgba(63, 63, 70, 0.28);
+  animation: site-intro-breathe 1.05s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dark .site-intro-dot {
+  background: #d4d4d8;
+  box-shadow: 0 0 14px rgba(212, 212, 216, 0.3);
+}
+
+.site-intro--reveal .site-intro-dot {
+  animation: none;
+  transform: scale(7);
+  opacity: 0;
+  transition:
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s ease;
+}
+
+@keyframes site-intro-breathe {
+  0%, 100% {
+    transform: scale(0.62);
+    opacity: 0.35;
+    box-shadow: 0 0 8px rgba(63, 63, 70, 0.16);
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+    box-shadow: 0 0 22px rgba(63, 63, 70, 0.34);
+  }
+}
+
+.dark .site-intro-dot {
+  animation-name: site-intro-breathe-dark;
+}
+
+@keyframes site-intro-breathe-dark {
+  0%, 100% {
+    transform: scale(0.62);
+    opacity: 0.3;
+    box-shadow: 0 0 8px rgba(212, 212, 216, 0.14);
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.95;
+    box-shadow: 0 0 24px rgba(212, 212, 216, 0.3);
+  }
+}
+
+/* 不支持 mask 动画的浏览器退化为淡出 */
+@supports not (mask-image: radial-gradient(circle, transparent 0, #000 1px)) {
+  .site-intro-mask {
+    opacity: 1;
+    transition: opacity 0.8s ease;
+  }
+  .site-intro--reveal .site-intro-mask {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-intro {
+    display: none;
+  }
+  html.site-intro-active,
+  html.site-intro-active body {
+    overflow: auto;
+  }
+}
