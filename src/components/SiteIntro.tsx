@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-const WELCOME = "欢迎来到我的朋友圈";
 const TYPE_INTERVAL = 68;
-const TYPE_START_DELAY = 180;
 const REPLY_HOLD = 950;
 
 type IntroStep = "typing" | "reply" | "reveal" | "done";
@@ -18,29 +16,28 @@ function firstFive(text: string): string {
   return `${Array.from(clean).slice(0, 5).join("") || "内容"}...`;
 }
 
-/** 根据当前完整页面生成 AI 回复文案 */
-function buildReplyText(): string {
+/** 根据当前完整页面生成消息文案 */
+function buildIntroText(): string {
   const path = window.location.pathname;
   if (path === "/") return "打开朋友圈";
   if (path.startsWith("/archives")) return "打开归档";
 
   const hash = decodeURIComponent(window.location.hash || "");
   if (hash.startsWith("#comment-")) {
-    const id = hash.slice(1);
-    const commentEl = document.getElementById(id);
+    const commentEl = document.getElementById(hash.slice(1));
     const contentEl = commentEl?.querySelector<HTMLElement>("[data-comment-content]");
-    const content = (contentEl?.textContent || "").trim();
-    if (content) return `打开${firstFive(content)}评论`;
-    return `打开${firstFive("")}评论`;
+    return `打开评论_${firstFive((contentEl?.textContent || "").trim())}`;
   }
 
   const title = (document.title || "").trim();
+  if (path.startsWith("/articles/")) return `打开文章_${firstFive(title)}`;
+  if (path.startsWith("/moments/")) return `打开动态_${firstFive(title)}`;
   return `打开${firstFive(title)}`;
 }
 
 /**
  * 完整加载页面时的对话进入动画：
- * 用户消息打字机 → AI 根据当前页面回复 → AI 呼吸点 → 从点展开页面。
+ * 用户消息根据当前页面打字输出，AI 只回复一个呼吸点，然后从点展开页面。
  * 仅完整刷新/直接打开时出现，客户端路由（骨架屏）不触发。
  */
 export default function SiteIntro() {
@@ -48,10 +45,11 @@ export default function SiteIntro() {
   const isAdmin = pathname?.startsWith("/admin") ?? false;
   const [step, setStep] = useState<IntroStep>("typing");
   const [typed, setTyped] = useState("");
-  const [replyText, setReplyText] = useState("打开页面");
+  const [introText, setIntroText] = useState("");
   const [pageReady, setPageReady] = useState(false);
   const dotRef = useRef<HTMLSpanElement>(null);
 
+  // 生成当前页面对应的消息；评论内容需要等 DOM 出现。
   useEffect(() => {
     if (isAdmin) {
       document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
@@ -67,59 +65,50 @@ export default function SiteIntro() {
     }
 
     let cancelled = false;
-    let index = 0;
-    let typeTimer: ReturnType<typeof setInterval> | null = null;
-    let replyTimer: ReturnType<typeof setTimeout> | null = null;
-    let contextTimer: ReturnType<typeof setInterval> | null = null;
-    let contextAttempts = 0;
+    let resolveTimer: ReturnType<typeof setTimeout> | null = null;
+    const startedAt = performance.now();
 
-    const resolveContext = () => {
+    const resolve = () => {
       if (cancelled) return;
-      const text = buildReplyText();
-      setReplyText(text);
-      const commentHash = window.location.hash.startsWith("#comment-");
-      const commentResolved = commentHash
-        ? !!document.querySelector(`${window.location.hash} [data-comment-content]`)
-        : false;
-      if (commentHash && commentResolved && contextTimer) {
-        clearInterval(contextTimer);
-        contextTimer = null;
+      setIntroText(buildIntroText());
+      // 评论锚点/动态标题可能在首屏后才出现；在前 900ms 内持续校正。
+      if (performance.now() - startedAt < 2400) {
+        resolveTimer = setTimeout(resolve, 120);
       }
     };
 
-    // 评论内容在页面渲染后才存在，做几次短轮询。
-    resolveContext();
-    contextTimer = setInterval(() => {
-      contextAttempts += 1;
-      resolveContext();
-      if (contextAttempts >= 10 && contextTimer) {
-        clearInterval(contextTimer);
-        contextTimer = null;
-      }
-    }, 160);
-
-    const startTimer = setTimeout(() => {
-      typeTimer = setInterval(() => {
-        index += 1;
-        setTyped(WELCOME.slice(0, index));
-        if (index >= WELCOME.length) {
-          if (typeTimer) clearInterval(typeTimer);
-          replyTimer = setTimeout(() => {
-            if (!cancelled) setStep("reply");
-          }, 420);
-        }
-      }, TYPE_INTERVAL);
-    }, TYPE_START_DELAY);
-
+    // 等一帧，确保 App Router 的 hash 和首屏 DOM 已就绪
+    resolveTimer = setTimeout(resolve, 80);
     return () => {
       cancelled = true;
-      clearTimeout(startTimer);
-      if (typeTimer) clearInterval(typeTimer);
-      if (replyTimer) clearTimeout(replyTimer);
-      if (contextTimer) clearInterval(contextTimer);
+      if (resolveTimer) clearTimeout(resolveTimer);
     };
   }, [isAdmin]);
 
+  // 打字机只打字，不产生 AI 文本
+  useEffect(() => {
+    if (!introText) return;
+    let index = 0;
+    let replyTimer: ReturnType<typeof setTimeout> | null = null;
+    setTyped("");
+    setStep("typing");
+
+    const typeTimer = setInterval(() => {
+      index += 1;
+      setTyped(Array.from(introText).slice(0, index).join(""));
+      if (index >= Array.from(introText).length) {
+        clearInterval(typeTimer);
+        replyTimer = setTimeout(() => setStep("reply"), 420);
+      }
+    }, TYPE_INTERVAL);
+
+    return () => {
+      clearInterval(typeTimer);
+      if (replyTimer) clearTimeout(replyTimer);
+    };
+  }, [introText]);
+
+  // 等页面真正加载完成，避免展开后还是骨架
   useEffect(() => {
     if (isAdmin) return;
     if (document.readyState === "complete") {
@@ -182,7 +171,6 @@ export default function SiteIntro() {
         {(step === "reply" || step === "reveal") && (
           <div className="site-intro-row site-intro-row--ai">
             <div className="site-intro-bubble site-intro-bubble--ai">
-              <span className="site-intro-ai-reply">{replyText}</span>
               <span ref={dotRef} className="site-intro-dot" />
             </div>
           </div>
