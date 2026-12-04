@@ -5,14 +5,14 @@ import { usePathname } from "next/navigation";
 
 /**
  * AJAX 跳转等待提示：
- * - 不显示进度条
- * - 不移动/不渐显页面和顶栏
- * - 只在内容中心显示一个呼吸点
- * 80ms 内完成的路由不显示，避免快速跳转闪一下。
+ * - 不显示进度条，也不显示小圆点
+ * - 只让“即将变化的页面内容区域”整体呼吸闪动
+ * - 顶栏、封面、背景装饰完全不动
+ * - 80ms 内完成的路由不显示，避免快速跳转闪一下
  */
 export default function RouteLoading() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
+  const [pending, setPending] = useState(false);
   const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previousPathRef = useRef(pathname);
@@ -30,16 +30,24 @@ export default function RouteLoading() {
 
   const schedule = () => {
     clearTimers();
-    showTimerRef.current = setTimeout(() => setVisible(true), 80);
-    hideTimerRef.current = setTimeout(() => setVisible(false), 6000);
+    showTimerRef.current = setTimeout(() => setPending(true), 80);
+    hideTimerRef.current = setTimeout(() => setPending(false), 6000);
   };
 
   useEffect(() => {
     if (previousPathRef.current === pathname) return;
     previousPathRef.current = pathname;
     clearTimers();
-    setVisible(false);
+    setPending(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const areas = document.querySelectorAll<HTMLElement>(".page-content-transition");
+    areas.forEach((area) => area.classList.toggle("route-area-breathing", pending));
+    return () => {
+      areas.forEach((area) => area.classList.remove("route-area-breathing"));
+    };
+  }, [pending, pathname]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -72,14 +80,5 @@ export default function RouteLoading() {
     };
   }, []);
 
-  if (!visible) return null;
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[45] flex items-center justify-center"
-    >
-      <span className="route-loading-dot h-2.5 w-2.5 rounded-full bg-black/35 shadow-[0_0_16px_rgba(0,0,0,0.18)] dark:bg-white/55 dark:shadow-[0_0_18px_rgba(255,255,255,0.18)]" />
-    </div>
-  );
+  return null;
 }

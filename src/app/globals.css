@@ -3096,3 +3096,13 @@ html:not(.site-intro-active) .site-intro {
 .page-content-transition {
   animation: page-content-fade 0.2s ease-out;
 }
+
+@keyframes route-area-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.52; }
+}
+
+/* AJAX 等待时：只让内容区域整体呼吸，顶栏/封面/背景保持静止 */
+.page-content-transition.route-area-breathing {
+  animation: route-area-breathe 1.05s ease-in-out infinite;
+}
