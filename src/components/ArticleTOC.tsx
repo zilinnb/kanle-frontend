@@ -18,6 +18,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   const [activeId, setActiveId] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [allExpanded, setAllExpanded] = useState(false);
   const [tocPanelHeight, setTocPanelHeight] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
@@ -144,6 +145,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
         if (summaryCloseTimerRef.current) clearTimeout(summaryCloseTimerRef.current);
         setOpen(true);
         setSummaryOpen(true);
+        setAllExpanded(true);
         if (detail === "open-pin") {
           pinnedRef.current = true;
           summaryPinnedRef.current = true;
@@ -153,6 +155,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
         summaryPinnedRef.current = false;
         setOpen(false);
         setSummaryOpen(false);
+        setAllExpanded(false);
       }
     };
     window.addEventListener("kanle:dock-all", onDockAll);
@@ -176,12 +179,9 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
 
   const tocBody = (
     <>
-      <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-wechat-text">
-        <List className="h-4 w-4 text-wechat-nickname" />
-        章节目录
-      </h3>
+      <h3 className="mb-4 text-[13px] font-medium tracking-wide text-wechat-text">章节目录</h3>
       {headings.length === 0 ? (
-        <p className="py-4 text-center text-xs text-wechat-time">暂无标题</p>
+        <p className="py-5 text-center text-xs text-wechat-time">暂无标题</p>
       ) : (
         <nav className="space-y-0.5">
           {headings.map((h) => (
@@ -189,17 +189,17 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
               key={h.id}
               href={`#${h.id}`}
               onClick={(e) => handleClick(e, h)}
-              className={`block rounded-md px-2 py-1.5 text-[13px] leading-snug transition-colors ${
-                h.level === 3 ? "ml-3" : ""
+              className={`relative block rounded-lg py-1.5 pr-2 text-[12.5px] leading-[1.7] transition-colors ${
+                h.level === 3 ? "pl-5" : "pl-3"
               } ${
                 activeId === h.id
-                  ? "bg-wechat-nickname/10 font-medium text-wechat-nickname"
-                  : "text-wechat-time hover:bg-wechat-hover hover:text-wechat-text dark:hover:bg-white/5"
+                  ? "font-medium text-wechat-text"
+                  : "text-wechat-time hover:text-wechat-text"
               }`}
-              style={{
-                paddingLeft: h.level === 3 ? "1.5rem" : "0.5rem",
-              }}
             >
+              {activeId === h.id && (
+                <span className="absolute left-0 top-2 h-3.5 w-[2px] rounded-full bg-wechat-text" />
+              )}
               <span className="line-clamp-2">{h.text}</span>
             </a>
           ))}
@@ -213,18 +213,15 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
       <aside className="hidden lg:z-30 lg:block lg:fixed lg:top-6 lg:right-[calc(50%+324px)] lg:w-[220px] xl:w-[260px]">
         <div
           ref={containerRef}
-          className="no-scrollbar lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
+          className="no-scrollbar space-y-3 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain"
         >
-          <div className={`sidebar-card p-4 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <div className="sidebar-card p-5">
             {tocBody}
           </div>
           {summary && (
-            <div className={`sidebar-card mt-3 p-4 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-              <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-wechat-text">
-                <Sparkles className="h-4 w-4 text-wechat-nickname" />
-                AI 概括
-              </h4>
-              <div className="space-y-1.5 text-[12px] leading-5 text-wechat-text-secondary">
+            <div className="sidebar-card p-5">
+              <h4 className="mb-3 text-[11px] font-medium tracking-[0.12em] text-wechat-time">AI 概括</h4>
+              <div className="space-y-2 text-[12.5px] leading-[1.8] text-wechat-text-secondary">
                 {summary.split(/\n+/).filter(Boolean).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
@@ -271,7 +268,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   return (
     <div
       ref={dockRef}
-      className={`hidden xl:fixed xl:right-[calc(50%+314px)] xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`hidden xl:fixed ${allExpanded ? "xl:right-[calc(50%+267px)]" : "xl:right-[calc(50%+314px)]"} xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}
       onMouseEnter={() => {
         cancelClose();
         cancelSummaryClose();
@@ -292,7 +289,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
         aria-label="展开章节目录"
         aria-expanded={open}
         title="章节目录"
-        className={`dock-bead ${open ? "is-active" : ""}`}
+        className={`dock-bead ${open ? "is-active" : ""} ${allExpanded ? "invisible" : ""}`}
       >
         <List className="relative h-[18px] w-[18px]" />
       </button>
@@ -309,7 +306,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
           aria-label="展开 AI 文章概括"
           aria-expanded={summaryOpen}
           title="AI 概括"
-          className={`dock-bead ${summaryOpen ? "is-active" : ""}`}
+          className={`dock-bead ${summaryOpen ? "is-active" : ""} ${allExpanded ? "invisible" : ""}`}
         >
           <Sparkles className="relative h-[18px] w-[18px]" />
         </button>
@@ -323,7 +320,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
       >
         <div
           ref={tocPanelRef}
-          className="w-[280px] rounded-2xl border border-black/[0.06] bg-wechat-white transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.08]"
+          className="article-side-card w-[280px] overflow-hidden rounded-2xl transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             opacity: open ? 1 : 0,
             pointerEvents: open ? "auto" : "none",
@@ -343,18 +340,15 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
           onPointerDown={pinSummary}
         >
           <div
-            className="w-[280px] rounded-2xl border border-black/[0.06] bg-wechat-white p-4 transition-[opacity,transform] duration-300 dark:border-white/[0.08]"
+            className="article-side-card w-[280px] p-4 transition-[opacity,transform] duration-300"
             style={{
               opacity: summaryOpen ? 1 : 0,
               pointerEvents: summaryOpen ? "auto" : "none",
               transform: summaryOpen ? "scale(1)" : "scale(0.98)",
             }}
           >
-            <h4 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-wechat-text">
-              <Sparkles className="h-4 w-4 text-wechat-nickname" />
-              AI 概括
-            </h4>
-            <div className="max-h-[60vh] space-y-1.5 overflow-y-auto text-[12px] leading-5 text-wechat-text-secondary">
+            <h4 className="mb-3 text-[11px] font-medium tracking-[0.12em] text-wechat-time">AI 概括</h4>
+            <div className="max-h-[60vh] space-y-2 overflow-y-auto text-[12.5px] leading-[1.8] text-wechat-text-secondary">
               {summary.split(/\n+/).filter(Boolean).map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}

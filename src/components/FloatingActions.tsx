@@ -41,8 +41,8 @@ export default function FloatingActions({ liftAboveBottomBar = false }: { liftAb
         dockToCenter ? "md:right-auto md:left-[calc(50%+314px)]" : ""
       } ${
         liftAboveBottomBar
-          ? "bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
-          : "bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
+          ? "bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] md:bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
+          : "bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
       } ${
         visible
           ? "translate-y-0 opacity-100 pointer-events-auto"

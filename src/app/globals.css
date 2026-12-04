@@ -1976,6 +1976,19 @@ img.inline-emoji.emoji-error {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
+/* 文章详情页左侧目录 / AI 概括：和侧栏同一套轻玻璃卡片 */
+.article-side-card {
+  border-radius: 18px;
+  border: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.36));
+  box-shadow: none;
+  backdrop-filter: blur(26px) saturate(165%);
+}
+
+.dark .article-side-card {
+  background: linear-gradient(155deg, rgba(50, 50, 56, 0.62), rgba(24, 24, 28, 0.72));
+}
+
 /* Frosted glass beads: day = clear glass, night = matte gray. */
 .dock-bead {
   position: relative;
@@ -2154,28 +2167,39 @@ img[src*="cravatar.com"] {
   70% { opacity: 0.06; }
   100% { transform: scale(2.2); opacity: 0; }
 }
-/* All-expanded state: keep every section as its own glass card, not one old sidebar. */
+/* 全部展开：保留每一栏独立卡片，但每张卡片本身是磨砂玻璃。
+   面板保持透明，卡片之间的间距才会真正分开。 */
 .kanle-dock-panel.is-all {
   background: transparent !important;
-  box-shadow: none !important;
   border: 0 !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+}
+
+/* 全部展开时，侧栏顶边和中间信息流顶边对齐 */
+@media (min-width: 1280px) {
+  [data-dock-root]:has(.kanle-dock-panel.is-all) {
+    top: 24px !important;
+  }
+  .kanle-dock-panel.is-all > div {
+    padding-top: 0 !important;
+  }
 }
 
 .kanle-dock-panel.is-all .sidebar-card {
+  /* 每一栏独立磨砂卡片：只有卡片自身 blur，外层 panel 不再有玻璃包裹 */
   border: 0 !important;
   border-radius: 16px !important;
-  background: var(--wechat-white) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5)) !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(24px) saturate(155%) !important;
 }
 
 .dark .kanle-dock-panel.is-all .sidebar-card {
   border: 0 !important;
-  background: var(--wechat-white) !important;
+  background: linear-gradient(155deg, rgba(50, 50, 56, 0.68), rgba(24, 24, 28, 0.76)) !important;
   box-shadow: none !important;
+  backdrop-filter: blur(24px) saturate(155%) !important;
 }
 /* 全部展开时只保留一个缩小按钮，右下角工具也暂时让位。 */
 body:has(.kanle-dock-panel.is-all) #misc {

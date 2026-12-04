@@ -821,7 +821,7 @@ export default function AdminSettings() {
                 value={form.videoProxyUrl}
                 onChange={(e) => setForm({ ...form, videoProxyUrl: e.target.value })}
                 className="w-full rounded-xl border border-adm-border bg-adm-input py-2.5 pl-10 pr-3 text-sm text-adm-text transition-colors focus:border-adm-text-secondary focus:bg-adm-input-focus focus:outline-none focus:ring-1 focus:ring-adm-text-secondary"
-                placeholder="https://apii.xianyuw.cn/api/v1/video-proxy?url="
+                placeholder="https://your-proxy.example.com/?url="
               />
             </div>
           )}
@@ -829,7 +829,7 @@ export default function AdminSettings() {
           <p className="mt-1.5 text-xs leading-5 text-adm-text-tertiary">
             直链：浏览器直接播放抖音/快手 CDN。
             <br />
-            本站代理：走 <code className="rounded bg-adm-input px-1 py-0.5 text-[11px]">admin.kanle.net/api/video/proxy?url=</code>。
+            本站代理：由本站后端统一转发视频，适合直链被平台拦截时使用。
             <br />
             第三方代理：填写接口地址，支持以 <code className="rounded bg-adm-input px-1 py-0.5 text-[11px]">?url=</code> 或 <code className="rounded bg-adm-input px-1 py-0.5 text-[11px]">{`{url}`}</code> 结尾。
           </p>

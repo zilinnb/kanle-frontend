@@ -42,7 +42,7 @@ import {
 import { cravatarUrl } from "@/lib/avatar";
 import { getGlobalAudio } from "@/lib/global-audio";
 import { useMusicPlayer } from "@/lib/music-player-store";
-import { Post, MUSIC_PLUGIN_LABELS, type PostLocation, type PostImage, type PostVideo, type PostDouban } from "@/lib/mock-data";
+import { Post, MUSIC_PLUGIN_LABELS, MUSIC_SOURCE_LABELS, type PostLocation, type PostImage, type PostVideo, type PostDouban } from "@/lib/mock-data";
 import { isLivePhoto, getImageSrc } from "@/lib/post-image";
 import { uploadImage, toHttps } from "@/lib/upload";
 import { getImageUrl, useSiteSettings } from "@/lib/site-settings-store";
@@ -218,7 +218,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
 
   // Fetch friend links + douban existence check（音乐数据由 GlobalMusicManager 全局管理）
   useEffect(() => {
-    fetch(`${API_URL}/friends`)
+    fetch(`${API_URL}/friends?_=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : { data: [], pagination: { hasMore: false } }))
       .then((data: { data: FriendLink[]; pagination?: { hasMore: boolean } }) => {
         setFriendLinks(data.data || []);
@@ -708,42 +708,41 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Tab 切换：友链 / 友圈 / 影单 + 三点菜单 */}
-            <div className="flex shrink-0 items-center gap-1 border-b border-wechat-border px-3 py-2 dark:border-white/10">
-              {/* 胶囊式 tab */}
-              <div className="flex gap-1">
+            <div className="flex shrink-0 items-center border-b border-black/[0.045] px-4 dark:border-white/[0.07]">
+              {/* 轻量文字 tab：和影单卡片保持同一套细线语言 */}
+              <div className="flex items-center gap-6">
                 <button
                   onClick={() => setFriendsTab("friends")}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`relative -mb-px border-b-2 pb-3 pt-3 text-[13px] font-medium transition-colors ${
                     friendsTab === "friends"
-                      ? "bg-wechat-text text-wechat-white dark:bg-white dark:text-black"
-                      : "bg-wechat-bubble text-wechat-time hover:text-wechat-text dark:bg-white/5"
+                      ? "border-wechat-text text-wechat-text"
+                      : "border-transparent text-wechat-time hover:text-wechat-text"
                   }`}
                 >
                   友链
                 </button>
-                {/* 友圈 tab */}
                 <button
                   onClick={() => setFriendsTab("rss")}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`relative -mb-px border-b-2 pb-3 pt-3 text-[13px] font-medium transition-colors ${
                     friendsTab === "rss"
-                      ? "bg-wechat-text text-wechat-white dark:bg-white dark:text-black"
-                      : "bg-wechat-bubble text-wechat-time hover:text-wechat-text dark:bg-white/5"
+                      ? "border-wechat-text text-wechat-text"
+                      : "border-transparent text-wechat-time hover:text-wechat-text"
                   }`}
                 >
                   友圈
                 </button>
                 {/* 影单 tab：没有豆瓣数据时隐藏（加载中仍显示以避免闪烁） */}
                 {(hasDouban || !doubanLoaded) && (
-                <button
-                  onClick={() => setFriendsTab("douban")}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    friendsTab === "douban"
-                      ? "bg-wechat-text text-wechat-white dark:bg-white dark:text-black"
-                      : "bg-wechat-bubble text-wechat-time hover:text-wechat-text dark:bg-white/5"
-                  }`}
-                >
-                  影单
-                </button>
+                  <button
+                    onClick={() => setFriendsTab("douban")}
+                    className={`relative -mb-px border-b-2 pb-3 pt-3 text-[13px] font-medium transition-colors ${
+                      friendsTab === "douban"
+                        ? "border-wechat-text text-wechat-text"
+                        : "border-transparent text-wechat-time hover:text-wechat-text"
+                    }`}
+                  >
+                    影单
+                  </button>
                 )}
               </div>
               <div className="ml-auto flex items-center gap-0.5">
@@ -811,15 +810,15 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
             </div>
 
             {/* Content */}
-            <div key={friendsTab} className="animate-content-fade-in flex-1 overflow-y-auto px-2 pb-2 md:max-h-[80vh]">
+            <div key={friendsTab} className="animate-content-fade-in flex-1 overflow-y-auto px-4 pb-4 pt-2 md:max-h-[80vh]">
               {friendsTab === "friends" ? (
                 <>
                   {!friendsLoaded ? (
                     <div className="space-y-1">
                       {[...Array(5)].map((_, i) => (
-                        <div key={i} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
-                          <div className="h-10 w-10 shrink-0 animate-pulse rounded-[8px] bg-wechat-bubble dark:bg-white/5" />
-                          <div className="flex-1 space-y-1.5">
+                        <div key={i} className="flex items-center gap-3 py-3">
+                          <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-wechat-bubble dark:bg-white/5" />
+                          <div className="flex-1 space-y-2">
                             <div className="h-3.5 w-1/3 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                             <div className="h-2.5 w-1/2 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                           </div>
@@ -827,21 +826,21 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                       ))}
                     </div>
                   ) : friendLinks.length === 0 ? (
-                    <div className="py-8 text-center text-sm text-wechat-time">暂无友情链接</div>
+                    <div className="py-10 text-center text-sm text-wechat-time">暂无友情链接</div>
                   ) : (
-                    <ul>
+                    <ul className="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
                       {friendLinks.map((link) => (
                         <li key={link.id}>
                           <a
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-wechat-hover"
+                            className="group flex items-center gap-3 py-3"
                           >
-                            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-wechat-bubble">
-                              {resolveFriendAvatar(link, 80) ? (
+                            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-wechat-bubble dark:bg-white/5">
+                              {resolveFriendAvatar(link, 88) ? (
                                 <LazyImage
-                                  src={resolveFriendAvatar(link, 80)}
+                                  src={resolveFriendAvatar(link, 88)}
                                   alt={link.name}
                                   className="h-full w-full object-cover"
                                 />
@@ -852,22 +851,22 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[14px] font-medium text-wechat-nickname">
+                              <p className="truncate text-[14px] font-medium text-wechat-text transition-colors group-hover:text-wechat-nickname">
                                 {link.name}
                               </p>
                               {link.desc && (
-                                <p className="truncate text-xs text-wechat-time">{link.desc}</p>
+                                <p className="mt-0.5 truncate text-[11px] text-wechat-time">{link.desc}</p>
                               )}
                             </div>
-                            <ExternalLink className="h-4 w-4 shrink-0 text-wechat-time" />
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
                           </a>
                         </li>
                       ))}
                       {friendsLoadingMore &&
                         [...Array(3)].map((_, i) => (
-                          <li key={`fsk-${i}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
-                            <div className="h-10 w-10 shrink-0 animate-pulse rounded-[8px] bg-wechat-bubble dark:bg-white/5" />
-                            <div className="flex-1 space-y-1.5">
+                          <li key={`fsk-${i}`} className="flex items-center gap-3 py-3">
+                            <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-wechat-bubble dark:bg-white/5" />
+                            <div className="flex-1 space-y-2">
                               <div className="h-3.5 w-1/3 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                               <div className="h-2.5 w-1/2 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                             </div>
@@ -882,9 +881,9 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                   {!rssLoaded ? (
                     <div className="space-y-1">
                       {[...Array(5)].map((_, i) => (
-                        <div key={i} className="flex items-start gap-3 rounded-lg px-2 py-2.5">
-                          <div className="h-10 w-10 shrink-0 animate-pulse rounded-[8px] bg-wechat-bubble dark:bg-white/5" />
-                          <div className="flex-1 space-y-1.5">
+                        <div key={i} className="flex items-start gap-3 py-3">
+                          <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-wechat-bubble dark:bg-white/5" />
+                          <div className="flex-1 space-y-2">
                             <div className="h-3.5 w-2/3 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                             <div className="h-2.5 w-1/2 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                           </div>
@@ -892,26 +891,24 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                       ))}
                     </div>
                   ) : rssArticles.length === 0 ? (
-                    <div className="py-8 text-center text-sm text-wechat-time">暂无友圈文章</div>
+                    <div className="py-10 text-center text-sm text-wechat-time">暂无友圈文章</div>
                   ) : (
-                    <ul>
+                    <ul className="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
                       {rssArticles.map((article) => (
                         <li key={article.id}>
                           <a
                             href={article.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-wechat-hover"
+                            className="group flex items-start gap-3 py-3"
                           >
-                            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[8px] bg-wechat-bubble">
-                              {/* 默认头像（底层），加载失败时自动显示 */}
+                            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-wechat-bubble dark:bg-white/5">
                               <div className="flex h-full w-full items-center justify-center">
                                 <Rss className="h-4 w-4 text-wechat-time" />
                               </div>
-                              {/* 实际头像（上层），加载失败时隐藏 */}
-                              {(article.thumbnail || (article.source && resolveRssSourceAvatar(article.source, 80))) && (
+                              {(article.thumbnail || (article.source && resolveRssSourceAvatar(article.source, 88))) && (
                                 <img
-                                  src={article.thumbnail || resolveRssSourceAvatar(article.source!, 80)}
+                                  src={article.thumbnail || resolveRssSourceAvatar(article.source!, 88)}
                                   alt={article.title}
                                   className="absolute inset-0 h-full w-full object-cover"
                                   onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -919,13 +916,13 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="line-clamp-2 text-[14px] font-medium leading-snug text-wechat-nickname">
+                              <p className="line-clamp-2 text-[14px] font-medium leading-[1.55] text-wechat-text transition-colors group-hover:text-wechat-nickname">
                                 {article.title}
                               </p>
                               {article.desc && (
-                                <p className="mt-0.5 line-clamp-1 text-xs text-wechat-time">{article.desc}</p>
+                                <p className="mt-1 line-clamp-1 text-[11px] text-wechat-time">{article.desc}</p>
                               )}
-                              <div className="mt-0.5 flex items-center gap-1 text-[11px] text-wechat-time">
+                              <div className="mt-1 flex items-center gap-1 text-[11px] text-wechat-time/80">
                                 {article.source?.name && <span className="truncate">{article.source.name}</span>}
                                 {article.source?.name && article.pubDate && <span>·</span>}
                                 {article.pubDate && (
@@ -933,15 +930,15 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                                 )}
                               </div>
                             </div>
-                            <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-wechat-time" />
+                            <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
                           </a>
                         </li>
                       ))}
                       {rssLoadingMore &&
                         [...Array(3)].map((_, i) => (
-                          <li key={`rsk-${i}`} className="flex items-start gap-3 rounded-lg px-2 py-2.5">
-                            <div className="h-10 w-10 shrink-0 animate-pulse rounded-[8px] bg-wechat-bubble dark:bg-white/5" />
-                            <div className="flex-1 space-y-1.5">
+                          <li key={`rsk-${i}`} className="flex items-start gap-3 py-3">
+                            <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-wechat-bubble dark:bg-white/5" />
+                            <div className="flex-1 space-y-2">
                               <div className="h-3.5 w-2/3 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                               <div className="h-2.5 w-1/2 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                             </div>
@@ -1459,6 +1456,12 @@ export function PublishModal({
               ...item,
               __platform: entry.value.platform,
               __sourceName: entry.value.sourceName,
+              __sourceKey: item.source || String(item.id || "").split("|")[0] || item.sourceLabel || entry.value.platform,
+              __sourceLabel:
+                item.sourceLabel ||
+                MUSIC_SOURCE_LABELS[item.source] || MUSIC_SOURCE_LABELS[String(item.id || "").split("|")[0]] ||
+                item.source ||
+                entry.value.sourceName,
             }))
           : []
       );
@@ -1480,7 +1483,7 @@ export function PublishModal({
       // 提取搜索结果中的所有插件特定字段（非标准字段），作为 extra 透传
       const standardFields = new Set([
         "id", "platform", "title", "artist", "album", "artwork", "url", "lrc", "rawLrc", "duration",
-        "__platform", "__sourceName",
+        "__platform", "__sourceName", "__sourceKey", "__sourceLabel",
       ]);
       const platform = item.__platform || selectedPlatform;
       const extra: Record<string, any> = {};
@@ -1745,7 +1748,7 @@ export function PublishModal({
   const { closing, handleClose } = useExitAnimation(onClose, 250);
   const musicResultGroups = Object.entries(
     searchResults.reduce<Record<string, any[]>>((groups, item) => {
-      const platform = item.__platform || selectedPlatform || "unknown";
+      const platform = item.__sourceKey || item.__platform || selectedPlatform || "unknown";
       (groups[platform] ||= []).push(item);
       return groups;
     }, {})
@@ -2513,7 +2516,7 @@ export function PublishModal({
                   </div>
 
                   {/* Search results */}
-                  <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="h-0 min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {searching && (
                       <div className="space-y-2">
                         {[...Array(4)].map((_, i) => (
@@ -2552,7 +2555,7 @@ export function PublishModal({
                                   : "bg-wechat-bubble text-wechat-text-secondary hover:bg-wechat-hover dark:bg-white/5 dark:text-gray-300"
                               }`}
                             >
-                              {PLATFORM_MAP[platform] || items[0]?.__sourceName || platform} {items.length}
+                              {items[0]?.__sourceLabel || PLATFORM_MAP[platform] || items[0]?.__sourceName || platform} {items.length}
                             </button>
                           ))}
                         </div>
@@ -2560,7 +2563,7 @@ export function PublishModal({
                           <div key={platform}>
                             <div className="mb-1.5 flex items-center gap-2 px-1">
                               <span className="text-xs font-semibold text-wechat-text dark:text-gray-200">
-                                {PLATFORM_MAP[platform] || items[0]?.__sourceName || platform}
+                                {items[0]?.__sourceLabel || PLATFORM_MAP[platform] || items[0]?.__sourceName || platform}
                               </span>
                               <span className="text-[10px] text-wechat-time">{items.length} 首</span>
                             </div>

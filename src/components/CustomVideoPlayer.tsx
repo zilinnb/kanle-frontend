@@ -73,6 +73,8 @@ export default function CustomVideoPlayer({
   const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastClickRef = useRef<number>(0);
   const seekingRef = useRef(false);
+  // 拖动进度条后的 6 秒内，即使短暂缓冲也不要误判为“链接失效”去重新解析。
+  const seekGuardUntilRef = useRef(0);
 
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -266,6 +268,7 @@ export default function CustomVideoPlayer({
     e.stopPropagation();
     (e.target as Element).setPointerCapture(e.pointerId);
     seekingRef.current = true;
+    seekGuardUntilRef.current = Date.now() + 6000;
     setSeeking(true);
     const v = videoRef.current;
     if (v) {
@@ -302,10 +305,17 @@ export default function CustomVideoPlayer({
     }
     const v = videoRef.current;
     if (v) {
-      // 以最终指针位置为准，避免拖动过程中的 seek 被后续 timeupdate 覆盖。
-      const finalTime = getTimeFromPointer(e.clientX);
+      // 只接受落在进度条范围内的最终坐标；pointerup 在条外/坐标为 0 时沿用拖动中的位置，
+      // 否则会把视频错误地 seek 回 0。
+      const rect = progressRef.current?.getBoundingClientRect();
+      const inside =
+        rect &&
+        e.clientX >= rect.left - 2 &&
+        e.clientX <= rect.right + 2;
+      const finalTime = inside ? getTimeFromPointer(e.clientX) : v.currentTime;
       v.currentTime = Math.min(Math.max(finalTime, 0), v.duration || finalTime);
       setCurrentTime(v.currentTime);
+      seekGuardUntilRef.current = Date.now() + 6000;
       if (wasPlayingBeforeSeekRef.current) {
         v.play().catch(() => setPlaying(false));
       }
@@ -326,6 +336,7 @@ export default function CustomVideoPlayer({
     const v = videoRef.current;
     if (!v || !duration) return;
     v.currentTime = Math.min(Math.max(v.currentTime + delta, 0), duration);
+    seekGuardUntilRef.current = Date.now() + 6000;
     showControls();
   }, [duration, showControls]);
 
@@ -436,6 +447,8 @@ export default function CustomVideoPlayer({
       return;
     }
     const timer = setTimeout(() => {
+      // 正在拖动，或刚拖动完仍在缓冲：这是 seek 的正常等待，不是坏链，不触发重新解析。
+      if (seekingRef.current || Date.now() < seekGuardUntilRef.current) return;
       if (!stalledFiredRef.current) {
         stalledFiredRef.current = true;
         onStalled?.();

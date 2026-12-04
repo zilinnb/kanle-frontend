@@ -92,7 +92,7 @@ export default async function Home() {
       <div className="md:pt-6">
         <div
           id="scroll-root"
-          className="center-scroll-mask md:fixed md:inset-x-0 md:top-6 md:z-10 md:h-[calc(100vh-48px)] md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="center-scroll-mask md:fixed md:left-[calc(50%-300px)] md:top-6 md:z-10 md:h-[calc(100vh-48px)] md:w-[600px] md:overflow-y-auto md:rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <main className="relative w-full bg-wechat-white pb-8 md:mx-auto md:w-[600px] md:rounded-2xl md:pb-12">
             <TopBar coverHeight={300} />
