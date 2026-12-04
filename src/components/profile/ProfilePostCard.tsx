@@ -194,7 +194,7 @@ export default function ProfilePostCard({ post }: ProfilePostCardProps) {
   if (kind === "text") {
     return (
       <article
-        onClick={goDetail}
+        data-route-loading="detail" onClick={goDetail}
         className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
       >
         <div className="max-w-[320px] rounded-md bg-wechat-bubble px-2.5 py-1.5 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
@@ -226,7 +226,7 @@ export default function ProfilePostCard({ post }: ProfilePostCardProps) {
   return (
     <article
       className="flex cursor-pointer items-start gap-3 px-4 py-1.5 transition-opacity active:opacity-80 sm:px-5 md:px-6"
-      onClick={goDetail}
+      data-route-loading="detail" onClick={goDetail}
     >
       {/* Left: thumbnail */}
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded bg-black/5 dark:bg-white/5">
@@ -295,7 +295,7 @@ function ProfileMusicCard({ post, cover, goDetail }: { post: Post; cover: string
 
   return (
     <article
-      onClick={goDetail}
+      data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
@@ -355,7 +355,7 @@ function ProfileLinkCard({ post, cover, goDetail }: { post: Post; cover: string;
   if (!hasContent) {
     return (
       <article
-        onClick={goDetail}
+        data-route-loading="detail" onClick={goDetail}
         className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
       >
         <div className="flex max-w-[280px] w-full items-center gap-2.5 transition-opacity active:opacity-80">
@@ -386,7 +386,7 @@ function ProfileLinkCard({ post, cover, goDetail }: { post: Post; cover: string;
   // 有文本内容时：灰色背景容器，文本在上方，链接行在下方
   return (
     <article
-      onClick={goDetail}
+      data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
@@ -434,7 +434,7 @@ function ProfileArticleCard({ post, cover, goDetail }: { post: Post; cover: stri
       .trim();
   return (
     <article
-      onClick={goDetail}
+      data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
       <div
@@ -484,7 +484,7 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
 
   return (
     <article
-      onClick={goDetail}
+      data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">

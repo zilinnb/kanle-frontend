@@ -385,6 +385,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
             {clippable && measured && (
               <button
                 type="button"
+                data-route-loading="article"
                 onClick={() => {
                   // 文章类型：点击展开直接跳转到文章详情页
                   if (isArticle) {

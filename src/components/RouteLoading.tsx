@@ -53,7 +53,20 @@ export default function RouteLoading() {
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const anchor = (event.target as Element | null)?.closest?.("a");
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.("a");
+      const marked = target?.closest?.("[data-route-loading]");
+
+      if (!anchor && !marked) return;
+
+      // 卡片通过 router.push 跳转，不是 <a>；但卡片里的点赞/菜单等按钮不触发加载
+      if (marked && !anchor) {
+        const nested = target?.closest?.('button, a, [role="button"]');
+        if (nested && nested !== marked) return;
+        schedule();
+        return;
+      }
+
       if (!(anchor instanceof HTMLAnchorElement)) return;
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
