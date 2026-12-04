@@ -80,6 +80,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   const [friendsLoadingMore, setFriendsLoadingMore] = useState(false);
   const friendsLoadingRef = useRef(false);
   const friendsSentinelRef = useRef<HTMLDivElement>(null);
+  const friendsPausedRef = useRef(false);
   const allFriendLinksRef = useRef<FriendLink[]>([]);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
 
@@ -347,9 +348,28 @@ export default function Sidebar({ owner }: SidebarProps) {
   }, [friendsPage, friendsHasMore]);
 
   const collapseFriends = useCallback(() => {
+    // 收起后暂停自动加载，否则 sentinel 仍在视口内会立刻再次展开，
+    // 表现就是点一下闪一下又回来。
+    friendsPausedRef.current = true;
     setFriendsPage(1);
     setFriendLinks(allFriendLinksRef.current.slice(0, 5));
     setFriendsHasMore(allFriendLinksRef.current.length > 5);
+  }, []);
+
+  // 用户重新滚动友链面板时恢复自动加载
+  useEffect(() => {
+    const target: HTMLElement | Window = sidebarScrollRef.current || window;
+    const resume = () => {
+      friendsPausedRef.current = false;
+    };
+    target.addEventListener("scroll", resume, { passive: true });
+    window.addEventListener("wheel", resume, { passive: true });
+    window.addEventListener("touchmove", resume, { passive: true });
+    return () => {
+      target.removeEventListener("scroll", resume);
+      window.removeEventListener("wheel", resume);
+      window.removeEventListener("touchmove", resume);
+    };
   }, []);
 
   // 友链滚动到底部自动加载
@@ -359,7 +379,7 @@ export default function Sidebar({ owner }: SidebarProps) {
     if (!sentinel) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) loadMoreFriends();
+        if (entries[0].isIntersecting && !friendsPausedRef.current) loadMoreFriends();
       },
       { root: null, rootMargin: "160px" }
     );
