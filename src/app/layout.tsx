@@ -159,12 +159,129 @@ export default async function RootLayout({
           <DesktopDecorationsGate />
           <RouteLoading />
           <RouteTransition />
-          <SiteIntro />
           <GlobalMusicManager />
           <MusicFloatingCard />
           <div id="site-shell">{children}</div>
           <EmojiFadeController />
         </ThemeProvider>
+
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){
+  try {
+    if (location.pathname.indexOf('/admin') === 0) return;
+    var doc = document.documentElement;
+    // 挂在 <html> 下、React 的 <body> 根之外，水合重建页面时也不会被替换。
+    var root = document.createElement('div');
+    root.id = 'site-intro';
+    root.className = 'site-intro';
+    root.setAttribute('aria-hidden', 'true');
+    root.innerHTML = '<div class="site-intro-mask"></div>'
+      + '<div class="site-intro-chat">'
+      + '<div class="site-intro-row site-intro-row--user">'
+      + '<div class="site-intro-bubble site-intro-bubble--user">'
+      + '<span id="site-intro-prefix"></span>'
+      + '<span id="site-intro-tail" class="site-intro-underline"></span>'
+      + '<span id="site-intro-cursor" class="site-intro-cursor"></span>'
+      + '</div></div>'
+      + '<div class="site-intro-row site-intro-row--ai">'
+      + '<div class="site-intro-bubble site-intro-bubble--ai">'
+      + '<span id="site-intro-dot" class="site-intro-dot"></span>'
+      + '</div></div></div>';
+    doc.appendChild(root);
+    var finished = false;
+    doc.classList.add('site-intro-active');
+    var classObserver = new MutationObserver(function() {
+      if (!finished && !doc.classList.contains('site-intro-active')) {
+        doc.classList.add('site-intro-active');
+      }
+    });
+    classObserver.observe(doc, { attributes: true, attributeFilter: ['class'] });
+    var prefixEl = document.getElementById('site-intro-prefix');
+    var tailEl = document.getElementById('site-intro-tail');
+    var cursorEl = document.getElementById('site-intro-cursor');
+    var dotEl = document.getElementById('site-intro-dot');
+    if (!prefixEl || !tailEl || !dotEl) return;
+
+    function firstFive(value) {
+      var clean = String(value || '').replace(/^[\\s:：,，。.!！?？]+/, '').replace(/\\s+/g, ' ').trim();
+      var chars = Array.from(clean).slice(0, 5).join('');
+      return (chars || '内容') + '...';
+    }
+
+    function buildMessage() {
+      var path = location.pathname;
+      var hash = '';
+      try { hash = decodeURIComponent(location.hash || ''); } catch (e) { hash = location.hash || ''; }
+      if (path === '/') return { prefix: '', tail: '打开朋友圈' };
+      if (path.indexOf('/archives') === 0) return { prefix: '', tail: '打开归档' };
+      if (hash.indexOf('#comment-') === 0) {
+        var comment = document.getElementById(hash.slice(1));
+        var contentEl = comment && comment.querySelector('[data-comment-content]');
+        var content = contentEl ? (contentEl.textContent || '').trim() : '';
+        if (!content) return null;
+        return { prefix: '', tail: '打开' + firstFive(content) + '评论' };
+      }
+      if (path.indexOf('/articles/') === 0 || path.indexOf('/moments/') === 0) {
+        var h1 = document.querySelector('h1');
+        var title = (h1 && h1.textContent ? h1.textContent : document.title || '').trim();
+        if (!title || title === 'kanle' || title.length < 2) return null;
+        return { prefix: '打开', tail: firstFive(title) };
+      }
+      return { prefix: '', tail: '打开' + firstFive(document.title) };
+    }
+
+    var started = false;
+    function start(message) {
+      if (started) return;
+      started = true;
+      prefixEl.textContent = message.prefix;
+      tailEl.textContent = '';
+      var chars = Array.from(message.tail);
+      var index = 0;
+      var typeTimer = setInterval(function() {
+        index += 1;
+        tailEl.textContent = chars.slice(0, index).join('');
+        if (index >= chars.length) {
+          clearInterval(typeTimer);
+          if (cursorEl) cursorEl.style.display = 'none';
+          setTimeout(function() {
+            root.classList.add('site-intro-ai-visible');
+            try {
+              var rect = dotEl.getBoundingClientRect();
+              doc.style.setProperty('--site-intro-x', (rect.left + rect.width / 2) + 'px');
+              doc.style.setProperty('--site-intro-y', (rect.top + rect.height / 2) + 'px');
+            } catch (e) {}
+            setTimeout(function() {
+              doc.classList.add('site-intro-revealing');
+              root.classList.add('site-intro--reveal');
+              setTimeout(function() {
+                finished = true;
+                classObserver.disconnect();
+                doc.classList.remove('site-intro-active', 'site-intro-revealing');
+                doc.style.removeProperty('--site-intro-x');
+                doc.style.removeProperty('--site-intro-y');
+                if (root.parentNode) root.parentNode.removeChild(root);
+              }, 2300);
+            }, 900);
+          }, 260);
+        }
+      }, 68);
+    }
+
+    var tries = 0;
+    function resolve() {
+      var message = buildMessage();
+      if (message) { start(message); return; }
+      tries += 1;
+      if (tries < 25) setTimeout(resolve, 120);
+      else start({ prefix: '', tail: '打开' + firstFive(document.title) });
+    }
+    setTimeout(resolve, 80);
+  } catch (e) {}
+})();`,
+          }}
+        />
       </body>
     </html>
   );
