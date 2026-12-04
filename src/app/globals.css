@@ -2991,7 +2991,7 @@ html:not(.site-intro-active) .site-intro {
   }
 }
 
-/* AJAX 切页：不加透明度，避免整屏发白；内容卡片从右侧滑入 */
-.page-fade-in #scroll-root {
-  animation: kanle-page-slide-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+/* AJAX 切页：顶栏保持不动，只有内容层从右向左滑入，不使用透明度渐显 */
+.page-fade-in .page-slide-content {
+  animation: kanle-page-slide-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }

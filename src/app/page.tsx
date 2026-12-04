@@ -94,18 +94,20 @@ export default async function Home() {
         >
           <main className="relative w-full bg-wechat-white pb-8 md:mx-auto md:w-[600px] md:rounded-2xl md:pb-12">
             <TopBar coverHeight={300} />
-            <CoverHeader user={owner} avatarHref="/archives" coverUrls={coverUrls} />
+            <div className="page-slide-content">
+              <CoverHeader user={owner} avatarHref="/archives" coverUrls={coverUrls} />
 
-            <div className="md:hidden">
-              <AdminNotifications />
+              <div className="md:hidden">
+                <AdminNotifications />
+              </div>
+
+              <PostList
+                initialPosts={postsData.data}
+                initialHasMore={postsData.hasMore}
+                initialPage={1}
+              />
+              <Footer />
             </div>
-
-            <PostList
-              initialPosts={postsData.data}
-              initialHasMore={postsData.hasMore}
-              initialPage={1}
-            />
-            <Footer />
           </main>
         </div>
 

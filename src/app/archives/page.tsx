@@ -109,7 +109,7 @@ export default async function ProfilePage() {
         >
           <div className="md:mx-auto md:w-[600px] md:rounded-2xl md:bg-wechat-white">
             <ProfileTopBar coverHeight={300} />
-            <main className="relative w-full bg-wechat-white pb-8 md:pb-12">
+            <main className="page-slide-content relative w-full bg-wechat-white pb-8 md:pb-12">
               <ProfileFadeIn>
                 <CoverHeader user={owner} coverUrls={coverUrls} />
 
