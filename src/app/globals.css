@@ -3022,3 +3022,8 @@ html:not(.site-intro-active) .site-intro {
 .page-slide-out-right {
   animation: kanle-page-slide-out-right 0.18s ease-in both;
 }
+
+/* 只让封面以下的列表/正文平移，封面和顶栏保持不动 */
+.page-content-transition {
+  animation: kanle-page-slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}

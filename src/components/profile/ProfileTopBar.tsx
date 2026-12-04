@@ -153,7 +153,7 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
       if (window.history.length > 1) router.back();
       else router.push("/");
     };
-    const content = document.querySelector<HTMLElement>(".page-slide-content");
+    const content = document.querySelector<HTMLElement>(".page-content-transition");
     if (content) {
       content.classList.add("page-slide-out-right");
       setTimeout(goBack, 180);
