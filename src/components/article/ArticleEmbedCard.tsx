@@ -37,7 +37,7 @@ export default function ArticleEmbedCard({ article, className }: ArticleEmbedCar
         )}
       </div>
       {/* 右侧内容 */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-2">
+      <div className="flex min-w-0 flex-1 flex-col justify-center bg-white/35 px-3 dark:bg-white/[0.04]">
         <p className="line-clamp-1 text-[14px] font-medium leading-[20px] text-black/[0.87] dark:text-white/90 md:text-[15px] md:leading-[21px]">
           {article.title || "文章"}
         </p>

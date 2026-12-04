@@ -383,7 +383,7 @@ export default function ArticleEmbedContent({
         }
         if (seg.kind === "article") {
           return (
-            <ArticleEmbedCard key={i} article={seg.payload} className="my-3 max-w-none" />
+            <ArticleEmbedCard key={i} article={seg.payload} className="my-3" />
           );
         }
         return (

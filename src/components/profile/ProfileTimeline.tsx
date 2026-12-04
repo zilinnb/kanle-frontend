@@ -176,33 +176,29 @@ export default function ProfileTimeline({
 
   // 用户真正滚动过之后才允许自动加载，避免首屏内容不足时 sentinel 一上来就连续拉完全部。
   useEffect(() => {
-    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-    const target: HTMLElement | Window = isDesktop
-      ? document.getElementById("scroll-root") || window
-      : window;
-    const onScroll = () => {
+    const arm = () => {
       hasUserScrolledRef.current = true;
     };
-    target.addEventListener("scroll", onScroll, { passive: true });
-    target.addEventListener("wheel", onScroll, { passive: true });
-    target.addEventListener("touchmove", onScroll, { passive: true });
+    // 内层 scroll-root 的 scroll 不冒泡，用 capture 才能稳定捕获。
+    window.addEventListener("scroll", arm, { passive: true, capture: true });
+    window.addEventListener("wheel", arm, { passive: true });
+    window.addEventListener("touchmove", arm, { passive: true });
     return () => {
-      target.removeEventListener("scroll", onScroll);
-      target.removeEventListener("wheel", onScroll);
-      target.removeEventListener("touchmove", onScroll);
+      window.removeEventListener("scroll", arm, { capture: true });
+      window.removeEventListener("wheel", arm);
+      window.removeEventListener("touchmove", arm);
     };
   }, []);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-    const root = isDesktop ? document.getElementById("scroll-root") : null;
+    // root 用视口：桌面滚动的虽是内层 scroll-root，sentinel 进入视口时也能正确触发。
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasUserScrolledRef.current) loadMore();
       },
-      { root, rootMargin: "180px" }
+      { root: null, rootMargin: "200px" }
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
