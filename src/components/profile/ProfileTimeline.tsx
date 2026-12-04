@@ -47,6 +47,8 @@ export default function ProfileTimeline({
   const [error, setError] = useState(false);
   const [ads, setAds] = useState<Post[]>([]);
   const loadingRef = useRef(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const hasUserScrolledRef = useRef(false);
   const fetchSettings = useSiteSettings((s) => s.fetchSettings);
   const adOnArchives = useSiteSettings((s) => s.adOnArchives);
   const settingsLoaded = useSiteSettings((s) => s.loaded);
@@ -172,6 +174,40 @@ export default function ProfileTimeline({
 
 
 
+  // 用户真正滚动过之后才允许自动加载，避免首屏内容不足时 sentinel 一上来就连续拉完全部。
+  useEffect(() => {
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const target: HTMLElement | Window = isDesktop
+      ? document.getElementById("scroll-root") || window
+      : window;
+    const onScroll = () => {
+      hasUserScrolledRef.current = true;
+    };
+    target.addEventListener("scroll", onScroll, { passive: true });
+    target.addEventListener("wheel", onScroll, { passive: true });
+    target.addEventListener("touchmove", onScroll, { passive: true });
+    return () => {
+      target.removeEventListener("scroll", onScroll);
+      target.removeEventListener("wheel", onScroll);
+      target.removeEventListener("touchmove", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+    const root = isDesktop ? document.getElementById("scroll-root") : null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasUserScrolledRef.current) loadMore();
+      },
+      { root, rootMargin: "180px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore]);
+
   const { pinnedPosts, groups } = useMemo(() => {
     const pinned = posts.filter((p) => p.pinned);
     const baseTimelinePosts = posts.filter((p) => !p.pinned);
@@ -247,19 +283,14 @@ export default function ProfileTimeline({
             })}
           </div>
         ))}
-        {hasMore && (
-          <div className="flex items-center justify-center py-5">
-            <button
-              type="button"
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="rounded-full px-5 py-2 text-[13px] text-wechat-time transition-colors hover:bg-black/[0.04] hover:text-wechat-text disabled:opacity-50 dark:hover:bg-white/[0.06]"
-            >
-              {loadingMore ? "加载中..." : "加载更多"}
-            </button>
+        {loadingMore && (
+          <div className="flex items-center justify-center py-5 text-[13px] text-wechat-time">
+            <span className="animate-pulse">正在加载中...</span>
           </div>
         )}
       </div>
+
+      <div ref={sentinelRef} className="h-1" />
 
       {error && (
         <div className="py-6 text-center">

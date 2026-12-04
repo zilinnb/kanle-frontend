@@ -17,10 +17,10 @@ export default function ArticleEmbedCard({ article, className }: ArticleEmbedCar
   return (
     <Link
       href={url}
-      className={`mt-2 flex w-full max-w-[360px] items-stretch overflow-hidden rounded-[8px] border border-wechat-border bg-wechat-bubble transition-colors hover:bg-wechat-hover md:max-w-[400px] ${className || ""}`}
+      className={`mt-2 flex w-full max-w-[240px] items-stretch overflow-hidden rounded-[8px] bg-[#f2f2f2] transition-colors hover:bg-[#eaeaea] dark:bg-white/[0.06] dark:hover:bg-white/[0.09] md:max-w-[280px] ${className || ""}`}
     >
       {/* 左侧封面 */}
-      <div className="relative h-[72px] w-[54px] shrink-0 overflow-hidden bg-black/5 dark:bg-white/5 md:h-[80px] md:w-[60px]">
+      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden bg-black/5 dark:bg-white/5 md:h-[80px] md:w-[80px]">
         {(article.cover || defaultCover) ? (
           <LazyImage
             src={getImageUrl(article.cover || defaultCover)}
@@ -37,12 +37,12 @@ export default function ArticleEmbedCard({ article, className }: ArticleEmbedCar
         )}
       </div>
       {/* 右侧内容 */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1">
-        <p className="line-clamp-1 text-[14px] font-medium leading-[20px] text-wechat-text dark:text-white/90 md:text-[15px] md:leading-[21px]">
+      <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-2">
+        <p className="line-clamp-1 text-[14px] font-medium leading-[20px] text-black/[0.87] dark:text-white/90 md:text-[15px] md:leading-[21px]">
           {article.title || "文章"}
         </p>
         {article.excerpt && (
-          <p className="mt-0.5 line-clamp-1 text-[12px] leading-[15px] text-wechat-time dark:text-white/50 md:text-[13px] md:leading-[16px]">
+          <p className="mt-1 line-clamp-2 text-[12px] leading-[1.45] text-black/50 dark:text-white/50">
             {article.excerpt}
           </p>
         )}
