@@ -153,7 +153,23 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
       if (window.history.length > 1) router.back();
       else router.push("/");
     };
-    goBack();
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (callback: () => Promise<void>) => unknown;
+      }
+    ).startViewTransition;
+    if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      goBack();
+      return;
+    }
+    try {
+      startViewTransition.call(document, () => new Promise<void>((resolve) => {
+        goBack();
+        window.setTimeout(resolve, 600);
+      }));
+    } catch {
+      goBack();
+    }
   };
 
   const frosted = bgAlpha > 0.5;
