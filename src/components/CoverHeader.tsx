@@ -52,9 +52,15 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
     .map(unwrapVideoProxy)
     .filter(Boolean);
 
-  // 可见背景索引：-1 表示还没选好；本次页面加载内固定，不再自动轮换
-  const [visibleIdx, setVisibleIdx] = useState(-1);
-  const [mediaLoaded, setMediaLoaded] = useState(false);
+  // 客户端跳转时直接复用上一页封面，避免先空白再加载。
+  const initialCoverIdx =
+    allCovers.length === 0
+      ? -1
+      : cachedCoverIdx >= 0 && cachedCoverIdx < allCovers.length
+        ? cachedCoverIdx
+        : 0;
+  const [visibleIdx, setVisibleIdx] = useState(initialCoverIdx);
+  const [mediaLoaded, setMediaLoaded] = useState(allCovers.length > 0);
   const coverVideoRef = useRef<HTMLVideoElement>(null);
   const coverFocusOwnerRef = useRef({});
   const videoProxyMode = useSiteSettings((s) => s.videoProxyMode);
@@ -97,7 +103,6 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
     }
     cachedCoverIdx = idx;
     setVisibleIdx(idx);
-    setMediaLoaded(false);
     setVideoMuted(true);
     setCoverVideoPlaying(false);
   }, [coverKey]);
@@ -268,7 +273,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
               onPause={() => setCoverVideoPlaying(false)}
               onError={handleCoverVideoError}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
-                mediaLoaded ? "opacity-100" : "opacity-0"
+                "opacity-100"
               }`}
               style={
                 isDesktop
@@ -286,7 +291,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
               onLoad={() => setMediaLoaded(true)}
               onError={() => setMediaLoaded(true)}
               className={`object-cover transition-opacity duration-700 ease-out ${
-                mediaLoaded ? "opacity-100" : "opacity-0"
+                "opacity-100"
               }`}
               style={
                 isDesktop

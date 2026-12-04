@@ -149,21 +149,16 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
   };
 
   const handleBack = () => {
-    const el = document.getElementById("profile-content");
-    if (el && !el.classList.contains("opacity-0")) {
-      el.classList.remove("profile-fade-in");
-      el.classList.add("profile-fade-out");
-      el.addEventListener(
-        "animationend",
-        () => {
-          if (window.history.length > 1) router.back();
-          else router.push("/");
-        },
-        { once: true }
-      );
-    } else {
+    const goBack = () => {
       if (window.history.length > 1) router.back();
       else router.push("/");
+    };
+    const content = document.querySelector<HTMLElement>(".page-slide-content");
+    if (content) {
+      content.classList.add("page-slide-out-right");
+      setTimeout(goBack, 180);
+    } else {
+      goBack();
     }
   };
 
