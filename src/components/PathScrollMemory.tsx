@@ -56,15 +56,18 @@ export default function PathScrollMemory() {
       writeStore(memoryRef.current);
     };
 
+    const saveBeforeClick = () => save();
+
     const root = document.getElementById("scroll-root");
     root?.addEventListener("scroll", save, { passive: true });
     window.addEventListener("scroll", save, { passive: true });
     window.addEventListener("pagehide", save);
+    document.addEventListener("click", saveBeforeClick, true);
     return () => {
-      save();
       root?.removeEventListener("scroll", save);
       window.removeEventListener("scroll", save);
       window.removeEventListener("pagehide", save);
+      document.removeEventListener("click", saveBeforeClick, true);
     };
   }, []);
 

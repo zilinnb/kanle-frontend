@@ -56,21 +56,15 @@ export default function SiteIntro() {
 
   // 生成当前页面对应的消息；评论内容需要等 DOM 出现。
   useEffect(() => {
-    // 只有完整加载/刷新时 head 内联脚本才会加 site-intro-active。
-    // Ajax 导航如果让根组件重新挂载，也不能再次播放进入动画。
-    if (!document.documentElement.classList.contains("site-intro-active")) {
-      setStep("done");
-      return;
-    }
     if (isAdmin) {
       document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
       setStep("done");
       return;
     }
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
+    // 只有完整加载/刷新时 head 内联脚本才会加 site-intro-active。
+    // Ajax 导航若让根组件重新挂载，class 已被移除，不会再播放。
+    if (!document.documentElement.classList.contains("site-intro-active")) {
       setStep("done");
       return;
     }

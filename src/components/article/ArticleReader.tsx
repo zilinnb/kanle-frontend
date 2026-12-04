@@ -210,7 +210,7 @@ export default function ArticleReader({ post }: ArticleReaderProps) {
         <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-white/10 dark:text-gray-400">
           {articleTypeLabel}
         </span>
-        <span>
+        <span suppressHydrationWarning>
           {authorName}{" "}
           <Link href="/" className="text-wechat-link hover:underline">
             {siteName}

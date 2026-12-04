@@ -75,16 +75,21 @@ export default function FeedScrollMemory() {
       };
     };
 
+    // 点击前立刻记录当前位置。文章卡片是 router.push，不一定是 <a>，
+    // 只靠 unmount 时读取会读到下一页的滚动容器，导致位置变成 0。
+    const saveBeforeClick = () => save();
+
     const root = document.getElementById("scroll-root");
     root?.addEventListener("scroll", save, { passive: true });
     window.addEventListener("scroll", save, { passive: true });
     window.addEventListener("pagehide", save);
+    document.addEventListener("click", saveBeforeClick, true);
     document.addEventListener("click", captureNext, true);
     return () => {
-      save();
       root?.removeEventListener("scroll", save);
       window.removeEventListener("scroll", save);
       window.removeEventListener("pagehide", save);
+      document.removeEventListener("click", saveBeforeClick, true);
       document.removeEventListener("click", captureNext, true);
     };
   }, []);

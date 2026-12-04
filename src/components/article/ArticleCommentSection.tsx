@@ -1006,7 +1006,7 @@ export default function ArticleCommentSection({
                         {parent.region}
                       </span>
                     )}
-                    <span className="text-[12px] text-wechat-time md:text-[13px]">
+                    <span suppressHydrationWarning className="text-[12px] text-wechat-time md:text-[13px]">
                       {formatRelativeTime(parent.createdAt)}
                     </span>
                   </div>
@@ -1100,7 +1100,7 @@ export default function ArticleCommentSection({
                                   {reply.region && (
                                     <span className="text-[11px] text-wechat-time">{reply.region}</span>
                                   )}
-                                  <span className="text-[11px] text-wechat-time">
+                                  <span suppressHydrationWarning className="text-[11px] text-wechat-time">
                                     {formatRelativeTime(reply.createdAt)}
                                   </span>
                                 </div>
