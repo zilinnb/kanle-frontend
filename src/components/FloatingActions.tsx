@@ -45,7 +45,7 @@ export default function FloatingActions({ liftAboveBottomBar = false }: { liftAb
           : "bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
       } ${
         visible
-          ? "translate-y-0 opacity-100 pointer-events-auto"
+          ? "translate-y-0 opacity-100 pointer-events-auto dock-revealed"
           : "translate-y-4 opacity-0 pointer-events-none"
       }`}
     >

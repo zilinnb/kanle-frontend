@@ -183,7 +183,7 @@ export default function ArticleListSidebar() {
     <div
       ref={dockRef}
       data-dock-root
-      className={`hidden xl:flex xl:fixed xl:z-30 xl:flex-row-reverse xl:items-center xl:gap-3 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${activeDock === "all" ? "xl:right-[calc(50%+308px)] xl:top-6 xl:translate-y-0" : "xl:right-[calc(50%+314px)] xl:top-[35%] xl:-translate-y-1/2"} ${dockRevealed ? "opacity-100 translate-x-0 scale-100 dock-revealed" : "pointer-events-none opacity-0 -translate-x-10 scale-[0.62]"}`}
+      className={`hidden xl:flex xl:fixed xl:z-30 xl:flex-row-reverse xl:items-center xl:gap-3 transition-[opacity,transform,filter] duration-[600ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${activeDock === "all" ? "xl:right-[calc(50%+308px)] xl:top-6 xl:translate-y-0" : "xl:right-[calc(50%+314px)] xl:top-[35%] xl:-translate-y-1/2"} ${dockRevealed ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0 dock-revealed" : "pointer-events-none opacity-0 translate-x-8 translate-y-2 scale-[0.58] blur-[1.5px]"}`}
       onMouseEnter={() => {
         setHovered(true);
         cancelClose();

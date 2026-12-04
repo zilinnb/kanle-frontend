@@ -268,7 +268,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   return (
     <div
       ref={dockRef}
-      className={`hidden xl:fixed ${allExpanded ? "xl:right-[calc(50%+267px)]" : "xl:right-[calc(50%+314px)]"} xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-opacity duration-300 ${revealed ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`hidden xl:fixed ${allExpanded ? "xl:right-[calc(50%+267px)]" : "xl:right-[calc(50%+314px)]"} xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-[opacity,transform,filter] duration-[600ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${revealed ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0 dock-revealed" : "pointer-events-none opacity-0 translate-x-8 translate-y-2 scale-[0.58] blur-[1.5px]"}`}
       onMouseEnter={() => {
         cancelClose();
         cancelSummaryClose();
