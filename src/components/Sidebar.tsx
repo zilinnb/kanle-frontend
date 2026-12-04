@@ -13,6 +13,7 @@ import { SocialIcon, getSocialPlatform } from "@/components/SocialIcons";
 import AdminNotifications from "@/components/AdminNotifications";
 import NotificationBadge from "@/components/NotificationBadge";
 import { useDockReveal } from "@/lib/use-dock-reveal";
+import { spawnDockWaterDrop } from "@/lib/dock-water-drop";
 import { getApiUrl } from "@/lib/api-fetch";
 
 interface FriendLink {
@@ -521,6 +522,21 @@ export default function Sidebar({ owner }: SidebarProps) {
   }
 
   const dockRevealed = revealed || activeDock !== null;
+  const prevDockRevealedRef = useRef(dockRevealed);
+
+  useEffect(() => {
+    const wasRevealed = prevDockRevealedRef.current;
+    prevDockRevealedRef.current = dockRevealed;
+    if (!wasRevealed || dockRevealed || activeDock) return;
+
+    const beads = Array.from(
+      dockRef.current?.querySelectorAll<HTMLElement>(".dock-bead") || []
+    ).filter((bead) => bead.getBoundingClientRect().width > 0);
+    const timers = beads.map((bead, index) =>
+      window.setTimeout(() => spawnDockWaterDrop(bead, "right"), index * 45)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [dockRevealed, activeDock]);
 
   return (
     <div

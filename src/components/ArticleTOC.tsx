@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { List, Sparkles } from "lucide-react";
 import { useDockReveal } from "@/lib/use-dock-reveal";
+import { spawnDockWaterDrop } from "@/lib/dock-water-drop";
 import { useSiteSettings } from "@/lib/site-settings-store";
 
 interface Heading {
@@ -28,6 +29,21 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   const pinnedRef = useRef(false);
   const summaryPinnedRef = useRef(false);
   const { revealed } = useDockReveal();
+  const prevRevealedRef = useRef(revealed);
+
+  useEffect(() => {
+    const wasRevealed = prevRevealedRef.current;
+    prevRevealedRef.current = revealed;
+    if (!wasRevealed || revealed) return;
+
+    const beads = Array.from(
+      dockRef.current?.querySelectorAll<HTMLElement>(".dock-bead") || []
+    ).filter((bead) => bead.getBoundingClientRect().width > 0);
+    const timers = beads.map((bead, index) =>
+      window.setTimeout(() => spawnDockWaterDrop(bead, "left"), index * 45)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [revealed]);
 
   useEffect(() => {
     if (!tocPanelRef.current) return;

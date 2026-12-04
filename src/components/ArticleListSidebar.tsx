@@ -8,6 +8,7 @@ import { useSiteSettings, getImageUrl } from "@/lib/site-settings-store";
 import LazyImage from "./LazyImage";
 import DoubanSidebar from "./DoubanSidebar";
 import { useDockReveal } from "@/lib/use-dock-reveal";
+import { spawnDockWaterDrop } from "@/lib/dock-water-drop";
 import { getApiUrl } from "@/lib/api-fetch";
 
 const API_URL = getApiUrl();
@@ -176,6 +177,21 @@ export default function ArticleListSidebar() {
   const showDouban = !doubanLoaded || hasDouban;
   const showSidebar = showArticles || showDouban;
   const dockRevealed = revealed || activeDock !== null;
+  const prevDockRevealedRef = useRef(dockRevealed);
+
+  useEffect(() => {
+    const wasRevealed = prevDockRevealedRef.current;
+    prevDockRevealedRef.current = dockRevealed;
+    if (!wasRevealed || dockRevealed || activeDock) return;
+
+    const beads = Array.from(
+      dockRef.current?.querySelectorAll<HTMLElement>(".dock-bead") || []
+    ).filter((bead) => bead.getBoundingClientRect().width > 0);
+    const timers = beads.map((bead, index) =>
+      window.setTimeout(() => spawnDockWaterDrop(bead, "left"), index * 45)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [dockRevealed, activeDock]);
 
   if (!showSidebar) return null;
 
