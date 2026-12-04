@@ -1014,6 +1014,7 @@ export default function ArticleCommentSection({
                   <div className="mt-1 flex items-end justify-between gap-3">
                     <div
                       className="min-w-0 flex-1 text-[14px] leading-[1.6] text-wechat-text dark:text-gray-200 md:text-[15px]"
+                      data-comment-content
                       dangerouslySetInnerHTML={{ __html: renderTextWithEmoji(parent.content) }}
                     />
                     <div className="flex shrink-0 items-center gap-4 pb-0.5">
@@ -1106,6 +1107,7 @@ export default function ArticleCommentSection({
                                 <div className="mt-0.5 flex items-end justify-between gap-2">
                                   <div
                                     className="min-w-0 flex-1 text-[13px] leading-[1.5] text-wechat-text dark:text-gray-200"
+                                    data-comment-content
                                     dangerouslySetInnerHTML={{ __html: renderTextWithEmoji(reply.content) }}
                                   />
                                   <div className="flex shrink-0 items-center gap-3 pb-0.5">

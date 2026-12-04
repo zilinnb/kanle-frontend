@@ -39,8 +39,10 @@ export default function ArticleAISummary({ summary }: { summary: string }) {
           setOpen(true);
         }}
         aria-label="查看 AI 概括"
-        className={`misc-btn dock-bead z-40 transition-all duration-300 ${
-          visible || open ? "translate-y-0 opacity-100 dock-revealed" : "pointer-events-none translate-y-2 opacity-0"
+        className={`misc-btn dock-bead z-40 transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${
+          visible || open
+            ? "translate-y-0 scale-100 opacity-100 dock-revealed"
+            : "pointer-events-none translate-y-2 scale-90 opacity-0"
         }`}
         style={{
           position: "fixed",

@@ -7,51 +7,56 @@ const WELCOME = "欢迎来到我的朋友圈";
 const TYPE_INTERVAL = 68;
 const TYPE_START_DELAY = 180;
 const REPLY_HOLD = 950;
-const INTRO_SEEN_KEY = "kanle_intro_seen_v1";
 
 type IntroStep = "typing" | "reply" | "reveal" | "done";
 
+function firstFive(text: string): string {
+  const clean = (text || "")
+    .replace(/^[：:\s]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${Array.from(clean).slice(0, 5).join("") || "内容"}...`;
+}
+
+/** 根据当前完整页面生成 AI 回复文案 */
+function buildReplyText(): string {
+  const path = window.location.pathname;
+  if (path === "/") return "打开朋友圈";
+  if (path.startsWith("/archives")) return "打开归档";
+
+  const hash = decodeURIComponent(window.location.hash || "");
+  if (hash.startsWith("#comment-")) {
+    const id = hash.slice(1);
+    const commentEl = document.getElementById(id);
+    const contentEl = commentEl?.querySelector<HTMLElement>("[data-comment-content]");
+    const content = (contentEl?.textContent || "").trim();
+    if (content) return `打开${firstFive(content)}评论`;
+    return `打开${firstFive("")}评论`;
+  }
+
+  const title = (document.title || "").trim();
+  return `打开${firstFive(title)}`;
+}
+
 /**
- * 首页首次进入动画：
- * 1. 右侧打字机输出「欢迎来到我的朋友圈」
- * 2. 左侧 AI 气泡出现呼吸点（双方都不显示头像）
- * 3. 从 AI 呼吸点的位置向外展开整页
- *
- * 只有第一次访问首页时播放；刷新、从其他页面进入都不播放。
+ * 完整加载页面时的对话进入动画：
+ * 用户消息打字机 → AI 根据当前页面回复 → AI 呼吸点 → 从点展开页面。
+ * 仅完整刷新/直接打开时出现，客户端路由（骨架屏）不触发。
  */
 export default function SiteIntro() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin") ?? false;
-  const isHome = pathname === "/";
   const [step, setStep] = useState<IntroStep>("typing");
   const [typed, setTyped] = useState("");
+  const [replyText, setReplyText] = useState("打开页面");
   const [pageReady, setPageReady] = useState(false);
   const dotRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!isHome || isAdmin) {
+    if (isAdmin) {
       document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
       setStep("done");
       return;
-    }
-
-    let hasSeen = false;
-    try {
-      hasSeen = localStorage.getItem(INTRO_SEEN_KEY) === "1";
-    } catch {
-      // localStorage 不可用时，本次仍展示一次
-    }
-    if (hasSeen) {
-      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
-      setStep("done");
-      return;
-    }
-
-    // 标记已看，后续刷新不再播放
-    try {
-      localStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      // ignore
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +70,33 @@ export default function SiteIntro() {
     let index = 0;
     let typeTimer: ReturnType<typeof setInterval> | null = null;
     let replyTimer: ReturnType<typeof setTimeout> | null = null;
+    let contextTimer: ReturnType<typeof setInterval> | null = null;
+    let contextAttempts = 0;
+
+    const resolveContext = () => {
+      if (cancelled) return;
+      const text = buildReplyText();
+      setReplyText(text);
+      const commentHash = window.location.hash.startsWith("#comment-");
+      const commentResolved = commentHash
+        ? !!document.querySelector(`${window.location.hash} [data-comment-content]`)
+        : false;
+      if (commentHash && commentResolved && contextTimer) {
+        clearInterval(contextTimer);
+        contextTimer = null;
+      }
+    };
+
+    // 评论内容在页面渲染后才存在，做几次短轮询。
+    resolveContext();
+    contextTimer = setInterval(() => {
+      contextAttempts += 1;
+      resolveContext();
+      if (contextAttempts >= 10 && contextTimer) {
+        clearInterval(contextTimer);
+        contextTimer = null;
+      }
+    }, 160);
 
     const startTimer = setTimeout(() => {
       typeTimer = setInterval(() => {
@@ -84,12 +116,12 @@ export default function SiteIntro() {
       clearTimeout(startTimer);
       if (typeTimer) clearInterval(typeTimer);
       if (replyTimer) clearTimeout(replyTimer);
+      if (contextTimer) clearInterval(contextTimer);
     };
-  }, [isHome, isAdmin]);
+  }, [isAdmin]);
 
-  // 等页面真正加载完成，避免展开后还是骨架
   useEffect(() => {
-    if (!isHome || isAdmin) return;
+    if (isAdmin) return;
     if (document.readyState === "complete") {
       setPageReady(true);
       return;
@@ -101,7 +133,7 @@ export default function SiteIntro() {
       window.removeEventListener("load", onLoad);
       clearTimeout(fallback);
     };
-  }, [isHome, isAdmin]);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (step !== "reply" || !pageReady) return;
@@ -132,7 +164,7 @@ export default function SiteIntro() {
     return () => clearTimeout(timer);
   }, [step]);
 
-  if (isAdmin || !isHome || step === "done") return null;
+  if (isAdmin || step === "done") return null;
   const revealing = step === "reveal";
 
   return (
@@ -150,6 +182,7 @@ export default function SiteIntro() {
         {(step === "reply" || step === "reveal") && (
           <div className="site-intro-row site-intro-row--ai">
             <div className="site-intro-bubble site-intro-bubble--ai">
+              <span className="site-intro-ai-reply">{replyText}</span>
               <span ref={dotRef} className="site-intro-dot" />
             </div>
           </div>

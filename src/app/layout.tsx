@@ -138,7 +138,7 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{if(location.pathname!=='/')return;if(localStorage.getItem('kanle_intro_seen_v1')==='1')return;var d=document.documentElement;d.classList.add('site-intro-active');setTimeout(function(){if(!d.classList.contains('site-intro-revealing')){d.classList.add('site-intro-revealing');setTimeout(function(){d.classList.remove('site-intro-active','site-intro-revealing')},2500)}},5000)}catch(e){}})();",
+              "(function(){try{if(location.pathname.indexOf('/admin')===0)return;var d=document.documentElement;d.classList.add('site-intro-active');setTimeout(function(){if(!d.classList.contains('site-intro-revealing')){d.classList.add('site-intro-revealing');setTimeout(function(){d.classList.remove('site-intro-active','site-intro-revealing')},2500)}},5000)}catch(e){}})();",
           }}
         />
       </head>

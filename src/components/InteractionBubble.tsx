@@ -216,6 +216,7 @@ export default function InteractionBubble({
                       )}
                       <span
                         className="text-wechat-text"
+                        data-comment-content
                         dangerouslySetInnerHTML={{ __html: renderTextWithEmoji("：" + comment.content) }}
                       />
                     </div>
@@ -257,6 +258,7 @@ export default function InteractionBubble({
                     )}
                     <span
                       className="text-wechat-text"
+                      data-comment-content
                       dangerouslySetInnerHTML={{ __html: renderTextWithEmoji("：" + comment.content) }}
                     />
                   </div>
