@@ -139,8 +139,27 @@ export default async function RootLayout({
         )}
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{if(location.pathname.indexOf('/admin')===0)return;var d=document.documentElement;d.classList.add('site-intro-active');setTimeout(function(){if(d.classList.contains('site-intro-active')&&!d.classList.contains('site-intro-revealing')){d.classList.add('site-intro-revealing');setTimeout(function(){d.classList.remove('site-intro-active','site-intro-revealing')},2600)}},9000)}catch(e){}})();",
+            __html: `(function(){try{
+  if(location.pathname.indexOf('/admin')===0)return;
+  var d=document.documentElement;
+  d.classList.add('site-intro-active');
+  var root=document.getElementById('site-intro');
+  if(!root){
+    root=document.createElement('div');
+    root.id='site-intro';
+    root.className='site-intro';
+    root.setAttribute('aria-hidden','true');
+    root.innerHTML='<div class="site-intro-mask" style="position:absolute;inset:0;background:var(--wechat-bg,#f5f5f5)"></div>'
+      +'<div class="site-intro-chat">'
+      +'<div class="site-intro-row site-intro-row--user"><div class="site-intro-bubble site-intro-bubble--user">'
+      +'<span id="site-intro-prefix"></span><span id="site-intro-tail" class="site-intro-underline"></span>'
+      +'<span id="site-intro-cursor" class="site-intro-cursor"></span></div></div>'
+      +'<div class="site-intro-row site-intro-row--ai"><div class="site-intro-bubble site-intro-bubble--ai">'
+      +'<span id="site-intro-dot" class="site-intro-dot"></span></div></div></div>';
+    d.appendChild(root);
+  }
+  setTimeout(function(){if(d.classList.contains('site-intro-active')&&!d.classList.contains('site-intro-revealing')){d.classList.add('site-intro-revealing');setTimeout(function(){d.classList.remove('site-intro-active','site-intro-revealing')},2600)}},12000);
+}catch(e){}})();`,
           }}
         />
       </head>
@@ -171,24 +190,27 @@ export default async function RootLayout({
   try {
     if (location.pathname.indexOf('/admin') === 0) return;
     var doc = document.documentElement;
-    // 挂在 <html> 下、React 的 <body> 根之外，水合重建页面时也不会被替换。
-    var root = document.createElement('div');
-    root.id = 'site-intro';
-    root.className = 'site-intro';
-    root.setAttribute('aria-hidden', 'true');
-    root.innerHTML = '<div class="site-intro-mask"></div>'
-      + '<div class="site-intro-chat">'
-      + '<div class="site-intro-row site-intro-row--user">'
-      + '<div class="site-intro-bubble site-intro-bubble--user">'
-      + '<span id="site-intro-prefix"></span>'
-      + '<span id="site-intro-tail" class="site-intro-underline"></span>'
-      + '<span id="site-intro-cursor" class="site-intro-cursor"></span>'
-      + '</div></div>'
-      + '<div class="site-intro-row site-intro-row--ai">'
-      + '<div class="site-intro-bubble site-intro-bubble--ai">'
-      + '<span id="site-intro-dot" class="site-intro-dot"></span>'
-      + '</div></div></div>';
-    doc.appendChild(root);
+    // head 里已经先创建了遮罩，确保首屏不会先闪出页面内容。
+    var root = document.getElementById('site-intro');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'site-intro';
+      root.className = 'site-intro';
+      root.setAttribute('aria-hidden', 'true');
+      root.innerHTML = '<div class="site-intro-mask"></div>'
+        + '<div class="site-intro-chat">'
+        + '<div class="site-intro-row site-intro-row--user">'
+        + '<div class="site-intro-bubble site-intro-bubble--user">'
+        + '<span id="site-intro-prefix"></span>'
+        + '<span id="site-intro-tail" class="site-intro-underline"></span>'
+        + '<span id="site-intro-cursor" class="site-intro-cursor"></span>'
+        + '</div></div>'
+        + '<div class="site-intro-row site-intro-row--ai">'
+        + '<div class="site-intro-bubble site-intro-bubble--ai">'
+        + '<span id="site-intro-dot" class="site-intro-dot"></span>'
+        + '</div></div></div>';
+      doc.appendChild(root);
+    }
     var finished = false;
     doc.classList.add('site-intro-active');
     var classObserver = new MutationObserver(function() {
@@ -202,6 +224,13 @@ export default async function RootLayout({
     var cursorEl = document.getElementById('site-intro-cursor');
     var dotEl = document.getElementById('site-intro-dot');
     if (!prefixEl || !tailEl || !dotEl) return;
+
+    // 等页面真正加载完再展开，避免动画结束后才看到页面闪一下。
+    var pageReady = document.readyState === 'complete';
+    if (!pageReady) {
+      window.addEventListener('load', function() { pageReady = true; }, { once: true });
+      setTimeout(function() { pageReady = true; }, 4000);
+    }
 
     function firstFive(value) {
       var clean = String(value || '').replace(/^[\\s:：,，。.!！?？]+/, '').replace(/\\s+/g, ' ').trim();
@@ -245,7 +274,11 @@ export default async function RootLayout({
         if (index >= chars.length) {
           clearInterval(typeTimer);
           if (cursorEl) cursorEl.style.display = 'none';
-          setTimeout(function() {
+          var enterAi = function() {
+            if (!pageReady) {
+              setTimeout(enterAi, 120);
+              return;
+            }
             root.classList.add('site-intro-ai-visible');
             try {
               var rect = dotEl.getBoundingClientRect();
@@ -263,10 +296,11 @@ export default async function RootLayout({
                 doc.style.removeProperty('--site-intro-y');
                 if (root.parentNode) root.parentNode.removeChild(root);
               }, 2300);
-            }, 900);
-          }, 260);
+            }, 1100);
+          };
+          setTimeout(enterAi, 260);
         }
-      }, 68);
+      }, 80);
     }
 
     var tries = 0;

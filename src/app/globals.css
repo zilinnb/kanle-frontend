@@ -2842,11 +2842,7 @@ html:not(.site-intro-active) .site-intro {
   50%, 100% { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .site-intro {
-    display: none;
-  }
-}
+/* 进入动画始终播放：不再因系统“减少动态效果”而直接隐藏。 */
 /* 手机端：mask 展开在部分移动浏览器上会触发布局/合成层闪屏，
    改为稳定的整层淡出，不再裁切页面，固定栏也不会重新布局。 */
 @media (max-width: 767px) {
