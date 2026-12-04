@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -227,11 +229,7 @@ export default function AdminBlacklist() {
   );
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-adm-text-tertiary" />
-      </div>
-    );
+    return <AdminPageSkeleton />;
   }
 
   return (

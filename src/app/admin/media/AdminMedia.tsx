@@ -305,7 +305,7 @@ export default function AdminMedia() {
           {Array.from({ length: 12 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-square animate-pulse rounded-lg bg-adm-input"
+              className="aspect-square animate-breathe rounded-lg bg-adm-input"
             />
           ))}
         </div>

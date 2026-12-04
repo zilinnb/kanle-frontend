@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -549,11 +551,7 @@ export default function AdminSettings() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-adm-border border-t-adm-text" />
-      </div>
-    );
+    return <AdminPageSkeleton />;
   }
 
   return (

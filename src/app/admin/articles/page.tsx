@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api-fetch";
 import { toAbsoluteUrl } from "@/lib/upload";
 import { formatArticleTime } from "@/lib/mock-data";
 import { useSiteSettings } from "@/lib/site-settings-store";
+import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
 
 interface ArticleListItem {
   id: string;
@@ -202,9 +203,7 @@ export default function AdminArticlesPage() {
 
       {/* Article list */}
       {loading ? (
-        <div className="flex h-40 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-adm-text-tertiary" />
-        </div>
+        <AdminPageSkeleton rows={4} cards={0} showHeader={false} />
       ) : articles.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-adm-border py-20">
           <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-adm-input">
