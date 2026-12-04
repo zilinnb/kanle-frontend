@@ -1976,6 +1976,15 @@ img.inline-emoji.emoji-error {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
+/* 手机影单：sticky 头部必须完全盖住下面滚动的封面，避免出现白条 */
+.douban-mobile-sticky {
+  background-color: var(--wechat-white);
+}
+
+.dark .douban-mobile-sticky {
+  background-color: #232328 !important;
+}
+
 /* 文章详情页左侧目录 / AI 概括：和侧栏同一套轻玻璃卡片 */
 .article-side-card {
   border-radius: 18px;

@@ -240,7 +240,7 @@ export default function DoubanSidebar({
       <div
         className={
           embedded
-            ? "sticky top-0 z-10 -mx-2 bg-wechat-white px-2 pt-1 pb-1 dark:bg-[#232328]"
+            ? "douban-mobile-sticky sticky top-0 z-20 -mx-4 bg-wechat-white px-4 pt-3 pb-2 dark:bg-[#232328]"
             : "mt-4"
         }
       >

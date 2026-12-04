@@ -265,7 +265,7 @@ export default function ArticleReader({ post }: ArticleReaderProps) {
 
       {/* 底部固定栏 — portal 到 body，避免被 scroll-root 的 mask/overflow 裁切 */}
       {barMounted && createPortal(
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-wechat-white pb-[env(safe-area-inset-bottom)] md:left-[calc(50%-300px)] md:right-auto md:w-[600px] md:rounded-b-2xl md:pb-0">
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-black/5 bg-wechat-white pb-[env(safe-area-inset-bottom)] md:left-[calc(50%-300px)] md:right-auto md:w-[600px] md:rounded-b-2xl md:pb-0 dark:border-white/10 dark:bg-[#232328]">
         <div className="flex items-center justify-between px-4 py-2 md:py-3">
           {/* 左：头像 + 昵称（移动端也显示） */}
           <div className="flex min-w-0 items-center gap-2">
