@@ -1167,7 +1167,7 @@ export default function ArticleCommentSection({
                 onClick={() => setVisibleThreadCount((count) => count + 8)}
                 className="rounded-full px-4 py-2 text-[13px] text-wechat-time transition-colors hover:bg-black/[0.04] hover:text-wechat-text dark:hover:bg-white/[0.06]"
               >
-                查看更多留言（还有 {threads.length - visibleThreadCount} 条）
+                查看更多留言
               </button>
             </div>
           )}

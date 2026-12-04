@@ -102,10 +102,10 @@ export default async function Loading() {
         </div>
 
         {/* 桌面右侧 Sidebar 骨架（友链 + 登录） */}
-        <aside className="hidden lg:block lg:fixed lg:top-6 lg:left-[calc(50%+324px)] lg:w-[220px] xl:w-[260px]">
+        <aside className={`hidden lg:block lg:fixed lg:w-[220px] xl:w-[260px] ${minimal ? "lg:top-[35%] lg:left-[calc(50%+314px)] lg:-translate-y-1/2" : "lg:top-6 lg:left-[calc(50%+324px)]"}`}>
           {minimal ? (
-            /* 简约模式：右侧实际是小球，骨架也用小球占位 */
-            <div className="flex flex-col items-center gap-3 pt-6">
+            /* 简约模式：右侧实际是小球，骨架也用小球占位，位置与真实球组一致 */
+            <div className="flex flex-col items-start gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className={`h-10 w-10 rounded-full ${BLOCK}`} />
               ))}

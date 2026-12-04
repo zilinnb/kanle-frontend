@@ -207,7 +207,7 @@ export default function PostList({ initialPosts, initialHasMore, initialPage }: 
       {/* 加载中指示器 — 紧凑文字，不占大量空间 */}
       {loadingMore && (
         <div className="flex items-center justify-center py-4 text-[13px] text-wechat-time">
-          加载中...
+          <span className="animate-pulse">正在加载中...</span>
         </div>
       )}
 

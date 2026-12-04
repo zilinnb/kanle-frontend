@@ -176,19 +176,29 @@ export default function ProfileTimeline({
 
   // 用户真正滚动过之后才允许自动加载，避免首屏内容不足时 sentinel 一上来就连续拉完全部。
   useEffect(() => {
-    const arm = () => {
+    const root = document.getElementById("scroll-root");
+    const target: HTMLElement | Window = root || window;
+
+    const onScroll = () => {
       hasUserScrolledRef.current = true;
+      const sentinel = sentinelRef.current;
+      if (!sentinel) return;
+      const rect = sentinel.getBoundingClientRect();
+      const viewportBottom = root
+        ? root.getBoundingClientRect().bottom
+        : window.innerHeight;
+      if (rect.top <= viewportBottom + 260) loadMore();
     };
-    // 内层 scroll-root 的 scroll 不冒泡，用 capture 才能稳定捕获。
-    window.addEventListener("scroll", arm, { passive: true, capture: true });
-    window.addEventListener("wheel", arm, { passive: true });
-    window.addEventListener("touchmove", arm, { passive: true });
+
+    target.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onScroll, { passive: true });
+    window.addEventListener("touchmove", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", arm, { capture: true });
-      window.removeEventListener("wheel", arm);
-      window.removeEventListener("touchmove", arm);
+      target.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onScroll);
+      window.removeEventListener("touchmove", onScroll);
     };
-  }, []);
+  }, [loadMore]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
