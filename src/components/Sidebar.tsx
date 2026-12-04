@@ -887,7 +887,10 @@ export default function Sidebar({ owner }: SidebarProps) {
                   </div>
                 )}
                 <div ref={friendsSentinelRef} className="h-1" />
-                {friendsPage > 1 && !friendsLoadingMore && (
+                {friendsPage > 1 &&
+                  !friendsHasMore &&
+                  allFriendLinksRef.current.length > 5 &&
+                  !friendsLoadingMore && (
                   <div className="flex items-center justify-center pt-2 text-[11px]">
                     <button
                       type="button"
