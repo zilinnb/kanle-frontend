@@ -210,14 +210,18 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
           <button
             type="button"
             onClick={handleBack}
-            className={`-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors sm:-ml-1.5 ${iconClass}`}
+            className={`back-button-enter -ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors sm:-ml-1.5 ${iconClass}`}
+            style={{ viewTransitionName: "back-button" } as React.CSSProperties}
             aria-label="返回"
           >
             <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.5} />
           </button>
 
           {/* Right: music player */}
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div
+            className="flex min-w-0 items-center gap-1.5"
+            style={{ viewTransitionName: "music-player" } as React.CSSProperties}
+          >
             {(!musicLoaded && !activePostMusic) || switching ? (
               <div className={`flex items-center gap-1.5 rounded-full pl-1 pr-2 ${darkUI ? "bg-black/[0.045] text-gray-700 dark:border-white/[0.06] dark:bg-white/10 dark:text-gray-200" : "bg-white/15 text-white backdrop-blur-sm"}`}>
                 <div className="h-7 w-7 shrink-0 animate-pulse rounded-full bg-current/25" />
