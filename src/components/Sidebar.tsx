@@ -13,7 +13,6 @@ import { SocialIcon, getSocialPlatform } from "@/components/SocialIcons";
 import AdminNotifications from "@/components/AdminNotifications";
 import NotificationBadge from "@/components/NotificationBadge";
 import { useDockReveal } from "@/lib/use-dock-reveal";
-import { spawnDockWaterDrop } from "@/lib/dock-water-drop";
 import { getApiUrl } from "@/lib/api-fetch";
 
 interface FriendLink {
@@ -522,28 +521,13 @@ export default function Sidebar({ owner }: SidebarProps) {
   }
 
   const dockRevealed = revealed || activeDock !== null;
-  const prevDockRevealedRef = useRef(dockRevealed);
-
-  useEffect(() => {
-    const wasRevealed = prevDockRevealedRef.current;
-    prevDockRevealedRef.current = dockRevealed;
-    if (!wasRevealed || dockRevealed || activeDock) return;
-
-    const beads = Array.from(
-      dockRef.current?.querySelectorAll<HTMLElement>(".dock-bead") || []
-    ).filter((bead) => bead.getBoundingClientRect().width > 0);
-    const timers = beads.map((bead, index) =>
-      window.setTimeout(() => spawnDockWaterDrop(bead, "right"), index * 45)
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [dockRevealed, activeDock]);
 
   return (
     <div
       ref={dockRef}
       data-sidebar
       data-dock-root
-      className={`hidden xl:flex xl:fixed xl:z-30 xl:items-center xl:gap-3 transition-[opacity,transform,filter] duration-[600ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${activeDock === "all" ? "xl:left-[calc(50%+308px)] xl:top-6 xl:translate-y-0" : "xl:left-[calc(50%+314px)] xl:top-[35%] xl:-translate-y-1/2"} ${dockRevealed ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0 dock-revealed" : "pointer-events-none opacity-0 -translate-x-8 translate-y-2 scale-[0.58] blur-[1.5px]"}`}
+      className={`dock-beads hidden xl:flex xl:fixed xl:z-30 xl:items-center xl:gap-3 ${activeDock === "all" ? "xl:left-[calc(50%+308px)] xl:top-6 xl:translate-y-0" : "xl:left-[calc(50%+314px)] xl:top-[35%] xl:-translate-y-1/2"} ${dockRevealed ? "dock-beads--shown dock-revealed" : "dock-beads--hidden pointer-events-none"}`}
       onMouseEnter={() => {
         setHovered(true);
         cancelDockClose();

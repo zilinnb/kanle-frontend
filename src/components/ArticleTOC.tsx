@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { List, Sparkles } from "lucide-react";
 import { useDockReveal } from "@/lib/use-dock-reveal";
-import { spawnDockWaterDrop } from "@/lib/dock-water-drop";
 import { useSiteSettings } from "@/lib/site-settings-store";
 
 interface Heading {
@@ -29,21 +28,6 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   const pinnedRef = useRef(false);
   const summaryPinnedRef = useRef(false);
   const { revealed } = useDockReveal();
-  const prevRevealedRef = useRef(revealed);
-
-  useEffect(() => {
-    const wasRevealed = prevRevealedRef.current;
-    prevRevealedRef.current = revealed;
-    if (!wasRevealed || revealed) return;
-
-    const beads = Array.from(
-      dockRef.current?.querySelectorAll<HTMLElement>(".dock-bead") || []
-    ).filter((bead) => bead.getBoundingClientRect().width > 0);
-    const timers = beads.map((bead, index) =>
-      window.setTimeout(() => spawnDockWaterDrop(bead, "left"), index * 45)
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [revealed]);
 
   useEffect(() => {
     if (!tocPanelRef.current) return;
@@ -284,7 +268,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   return (
     <div
       ref={dockRef}
-      className={`hidden xl:fixed ${allExpanded ? "xl:right-[calc(50%+267px)]" : "xl:right-[calc(50%+314px)]"} xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 transition-[opacity,transform,filter] duration-[600ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${revealed ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0 dock-revealed" : "pointer-events-none opacity-0 translate-x-8 translate-y-2 scale-[0.58] blur-[1.5px]"}`}
+      className={`dock-beads hidden xl:fixed ${allExpanded ? "xl:right-[calc(50%+267px)]" : "xl:right-[calc(50%+314px)]"} xl:top-24 xl:z-30 xl:flex xl:flex-col xl:items-start xl:gap-2 ${revealed ? "dock-beads--shown dock-revealed" : "dock-beads--hidden pointer-events-none"}`}
       onMouseEnter={() => {
         cancelClose();
         cancelSummaryClose();
