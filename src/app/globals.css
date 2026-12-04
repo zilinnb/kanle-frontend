@@ -2973,3 +2973,11 @@ html:not(.site-intro-active) .site-intro {
   color: var(--wechat-text);
   white-space: nowrap;
 }
+
+.site-intro-underline {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+}

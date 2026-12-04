@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import CoverHeader from "@/components/CoverHeader";
-import DesktopDecorations from "@/components/DesktopDecorations";
 import ProfileTopBar from "@/components/profile/ProfileTopBar";
 import SidebarMode from "@/components/SidebarMode";
 import LegacySidebar from "@/components/LegacySidebar";
@@ -102,7 +101,6 @@ export default async function ProfilePage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-wechat-bg">
-      <DesktopDecorations />
 
       <div className="md:pt-6">
         <div

@@ -1,5 +1,4 @@
 import CoverHeader from "@/components/CoverHeader";
-import DesktopDecorations from "@/components/DesktopDecorations";
 import PostList from "@/components/PostList";
 import TopBar from "@/components/TopBar";
 import SidebarMode from "@/components/SidebarMode";
@@ -86,7 +85,6 @@ export default async function Home() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-wechat-bg">
-      <DesktopDecorations />
       <DesktopWheelBridge />
 
       <div className="md:pt-6">

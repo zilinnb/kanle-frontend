@@ -16,23 +16,27 @@ function firstFive(text: string): string {
   return `${Array.from(clean).slice(0, 5).join("") || "内容"}...`;
 }
 
+type IntroMessage = { text: string; underlineFrom?: number };
+
 /** 根据当前完整页面生成消息文案 */
-function buildIntroText(): string {
+function buildIntroText(): IntroMessage {
   const path = window.location.pathname;
-  if (path === "/") return "打开朋友圈";
-  if (path.startsWith("/archives")) return "打开归档";
+  if (path === "/") return { text: "打开朋友圈" };
+  if (path.startsWith("/archives")) return { text: "打开归档" };
 
   const hash = decodeURIComponent(window.location.hash || "");
   if (hash.startsWith("#comment-")) {
     const commentEl = document.getElementById(hash.slice(1));
     const contentEl = commentEl?.querySelector<HTMLElement>("[data-comment-content]");
-    return `打开评论_${firstFive((contentEl?.textContent || "").trim())}`;
+    return { text: `打开${firstFive((contentEl?.textContent || "").trim())}评论` };
   }
 
   const title = (document.title || "").trim();
-  if (path.startsWith("/articles/")) return `打开文章_${firstFive(title)}`;
-  if (path.startsWith("/moments/")) return `打开动态_${firstFive(title)}`;
-  return `打开${firstFive(title)}`;
+  if (path.startsWith("/articles/") || path.startsWith("/moments/")) {
+    // “打开”两个字正常显示，后面的标题/内容用虚线下划线
+    return { text: `打开${firstFive(title)}`, underlineFrom: 2 };
+  }
+  return { text: `打开${firstFive(title)}` };
 }
 
 /**
@@ -46,6 +50,7 @@ export default function SiteIntro() {
   const [step, setStep] = useState<IntroStep>("typing");
   const [typed, setTyped] = useState("");
   const [introText, setIntroText] = useState("");
+  const [underlineFrom, setUnderlineFrom] = useState<number | null>(null);
   const [pageReady, setPageReady] = useState(false);
   const dotRef = useRef<HTMLSpanElement>(null);
 
@@ -70,7 +75,9 @@ export default function SiteIntro() {
 
     const resolve = () => {
       if (cancelled) return;
-      setIntroText(buildIntroText());
+      const message = buildIntroText();
+      setIntroText(message.text);
+      setUnderlineFrom(message.underlineFrom ?? null);
       // 评论锚点/动态标题可能在首屏后才出现；在前 900ms 内持续校正。
       if (performance.now() - startedAt < 2400) {
         resolveTimer = setTimeout(resolve, 120);
@@ -155,6 +162,19 @@ export default function SiteIntro() {
 
   if (isAdmin || step === "done") return null;
   const revealing = step === "reveal";
+  const typedChars = Array.from(typed);
+  const underlineIndex = underlineFrom ?? 0;
+  const richTyped =
+    underlineFrom !== null && typedChars.length > underlineIndex ? (
+      <>
+        <span>{typedChars.slice(0, underlineIndex).join("")}</span>
+        <span className="site-intro-underline">
+          {typedChars.slice(underlineIndex).join("")}
+        </span>
+      </>
+    ) : (
+      <span>{typed}</span>
+    );
 
   return (
     <div aria-hidden="true" className={`site-intro ${revealing ? "site-intro--reveal" : ""}`}>
@@ -163,7 +183,7 @@ export default function SiteIntro() {
       <div className="site-intro-chat">
         <div className="site-intro-row site-intro-row--user">
           <div className="site-intro-bubble site-intro-bubble--user">
-            <span>{typed}</span>
+            {richTyped}
             {step === "typing" && <span className="site-intro-cursor" />}
           </div>
         </div>
