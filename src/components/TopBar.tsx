@@ -1035,15 +1035,13 @@ export function LoginModal({
   return createPortal(
     <div
       data-modal="overlay"
-      className={`fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] md:items-center md:p-4 ${closing ? "animate-overlay-out" : "animate-overlay-in"}`}
+      className={`fixed inset-0 z-[100] flex items-start justify-center bg-black/45 p-0 backdrop-blur-[2px] md:items-center md:p-4 ${closing ? "animate-overlay-out" : "animate-overlay-in"}`}
       onClick={handleClose}
     >
       <div
-        className={`w-full max-w-[420px] overflow-hidden rounded-t-[26px] border-t border-black/[0.06] bg-wechat-white pb-[calc(env(safe-area-inset-bottom)+1.5rem)] md:rounded-2xl md:border md:pb-0 dark:border-white/10 dark:bg-[#232328] ${closing ? "animate-sheet-down md:animate-modal-out" : "animate-sheet-up md:animate-modal-in"}`}
+        className={`w-full max-w-[420px] overflow-hidden rounded-b-[26px] border-b border-black/[0.06] bg-wechat-white pb-6 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:rounded-2xl md:border md:pb-0 md:pt-0 dark:border-white/10 dark:bg-[#232328] ${closing ? "animate-sheet-to-top md:animate-modal-out" : "animate-sheet-from-top md:animate-modal-in"}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-3 h-1 w-9 rounded-full bg-black/10 md:hidden dark:bg-white/10" />
-
         <div className="relative px-6 pb-1 pt-5">
           <div className="flex items-center gap-3 pr-8">
             {resolvedIcon ? (
@@ -1088,7 +1086,7 @@ export function LoginModal({
                 onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
                 placeholder="输入用户名或邮箱"
                 autoComplete="username"
-                className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-[#07c160] dark:border-white/10 dark:focus:border-[#07c160]"
+                className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-wechat-text dark:border-white/10 dark:focus:border-wechat-text"
               />
             </label>
 
@@ -1104,7 +1102,7 @@ export function LoginModal({
                   onKeyDown={(e) => e.key === "Enter" && canSubmit && handleSubmit()}
                   placeholder="输入密码"
                   autoComplete="current-password"
-                  className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pr-9 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-[#07c160] dark:border-white/10 dark:focus:border-[#07c160]"
+                  className="w-full border-0 border-b border-black/[0.08] bg-transparent pb-2.5 pr-9 pt-1 text-[15px] text-wechat-text outline-none placeholder:text-wechat-time focus:border-wechat-text dark:border-white/10 dark:focus:border-wechat-text"
                 />
                 <button
                   type="button"
@@ -1130,7 +1128,7 @@ export function LoginModal({
             disabled={loading}
             className={`mt-6 w-full rounded-xl py-3.5 text-[15px] font-medium transition-all active:scale-[0.99] ${
               canSubmit
-                ? "bg-[#07c160] text-white hover:bg-[#06ad56] disabled:cursor-not-allowed disabled:opacity-60"
+                ? "bg-wechat-text text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-white/90"
                 : "bg-black/[0.04] text-wechat-time dark:bg-white/[0.06]"
             }`}
           >

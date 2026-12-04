@@ -658,7 +658,7 @@ export default function ArticleCommentSection({
           </div>
         )}
         {/* 灰色输入容器 — 与底部编辑器同风格 */}
-        <div className="rounded-md bg-gray-100 dark:bg-[#232328]">
+        <div className="rounded-md bg-gray-50 dark:bg-white/[0.06]">
           <div className="relative">
             <div
               ref={inlineEditorRef}
@@ -868,7 +868,7 @@ export default function ArticleCommentSection({
               </div>
 
               {/* 灰色输入框 + 表情图标 */}
-              <div ref={inputContainerRef} className="rounded-md bg-gray-100 dark:bg-[#232328]">
+              <div ref={inputContainerRef} className="rounded-md bg-gray-50 dark:bg-white/[0.06]">
                 <div className="relative">
                   <div
                     ref={editorRef}
