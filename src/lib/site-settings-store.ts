@@ -61,11 +61,25 @@ interface SiteSettingsState {
   fetchSettings: () => Promise<void>;
   /** 强制重新拉取设置（忽略 loaded 缓存），用于管理员保存后立即生效 */
   refreshSettings: () => Promise<void>;
+  /**
+   * 在客户端 mount 后应用 localStorage 中缓存的展示型字段
+   *（siteName/faviconUrl/cdnProxyUrl），用于消除 SSR 与首次客户端渲染之间的
+   * 水合不一致（React #418）。store 初始值恒为默认值，此动作在 hydration 完成
+   * 之后触发，属于合法的状态更新，不参与水合比对。
+   */
+  applyCachedDisplay: () => void;
 }
 
 const DEFAULT_SITE_NAME = "朋友圈博客";
 
-/** 从 localStorage 读取缓存的 siteName/faviconUrl/cdnProxyUrl，避免页面初次渲染时闪烁 */
+/**
+ * 从 localStorage 读取缓存的 siteName/faviconUrl/cdnProxyUrl。
+ *
+ * 注意：此函数仅在客户端 mount 之后（applyCachedDisplay）调用，
+ * 不在 store 初始化阶段调用——否则 SSR 返回默认值、客户端首次渲染返回缓存值，
+ * 会让任何在 SSR 可见 JSX 中渲染 {siteName} 的组件（如 ArticleReader）
+ * 触发 React #418 文本水合不一致。
+ */
 function loadCachedDisplay(): { siteName: string; faviconUrl: string; cdnProxyUrl: string } {
   if (typeof window === "undefined") {
     return { siteName: DEFAULT_SITE_NAME, faviconUrl: "", cdnProxyUrl: "" };
@@ -99,16 +113,17 @@ function cacheDisplay(siteName: string, faviconUrl: string, cdnProxyUrl: string)
   }
 }
 
-const cachedDisplay = loadCachedDisplay();
+// store 初始值恒为默认值（与 SSR 一致），localStorage 缓存在客户端 mount
+// 后通过 applyCachedDisplay() 应用，避免水合不一致（React #418）。
 
 export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   postCollapseLength: 150,
   darkModeEnabled: false,
   darkModeStartTime: "18:00",
   darkModeEndTime: "06:00",
-  siteName: cachedDisplay.siteName,
-  faviconUrl: cachedDisplay.faviconUrl,
-  cdnProxyUrl: cachedDisplay.cdnProxyUrl,
+  siteName: DEFAULT_SITE_NAME,
+  faviconUrl: "",
+  cdnProxyUrl: "",
   videoProxyMode: "local",
   videoProxyUrl: "",
   backgroundVideoSources: {},
@@ -187,7 +202,7 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
         })(),
         loaded: true,
       });
-      cacheDisplay(finalSiteName, finalFaviconUrl, data.cdnProxyUrl ?? cachedDisplay.cdnProxyUrl);
+      cacheDisplay(finalSiteName, finalFaviconUrl, data.cdnProxyUrl ?? get().cdnProxyUrl);
     } catch {
       set({ loaded: true });
     }
@@ -195,6 +210,15 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   refreshSettings: async () => {
     set({ loaded: false });
     await get().fetchSettings();
+  },
+  applyCachedDisplay: () => {
+    if (typeof window === "undefined") return;
+    const cached = loadCachedDisplay();
+    set({
+      siteName: cached.siteName,
+      faviconUrl: cached.faviconUrl,
+      cdnProxyUrl: cached.cdnProxyUrl,
+    });
   },
 }));
 

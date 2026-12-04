@@ -232,10 +232,12 @@ export default async function RootLayout({
       setTimeout(function() { pageReady = true; }, 4000);
     }
 
-    function firstFive(value) {
+    function clipText(value, count) {
       var clean = String(value || '').replace(/^[\\s:：,，。.!！?？]+/, '').replace(/\\s+/g, ' ').trim();
-      var chars = Array.from(clean).slice(0, 5).join('');
-      return (chars || '内容') + '...';
+      var all = Array.from(clean);
+      var chars = all.slice(0, count || 5).join('');
+      if (!chars) chars = '内容';
+      return all.length > (count || 5) ? chars + '...' : chars;
     }
 
     function buildMessage() {
@@ -249,15 +251,15 @@ export default async function RootLayout({
         var contentEl = comment && comment.querySelector('[data-comment-content]');
         var content = contentEl ? (contentEl.textContent || '').trim() : '';
         if (!content) return null;
-        return { prefix: '', tail: '打开' + firstFive(content) + '评论' };
+        return { prefix: '', tail: '打开' + clipText(content, 5) + '评论' };
       }
       if (path.indexOf('/articles/') === 0 || path.indexOf('/moments/') === 0) {
         var h1 = document.querySelector('h1');
         var title = (h1 && h1.textContent ? h1.textContent : document.title || '').trim();
         if (!title || title === 'kanle' || title.length < 2) return null;
-        return { prefix: '打开', tail: firstFive(title) };
+        return { prefix: '打开', tail: clipText(title, 12) };
       }
-      return { prefix: '', tail: '打开' + firstFive(document.title) };
+      return { prefix: '', tail: '打开' + clipText(document.title, 12) };
     }
 
     var started = false;
@@ -296,11 +298,11 @@ export default async function RootLayout({
                 doc.style.removeProperty('--site-intro-y');
                 if (root.parentNode) root.parentNode.removeChild(root);
               }, 2300);
-            }, 1100);
+            }, 2200);
           };
           setTimeout(enterAi, 260);
         }
-      }, 80);
+      }, 95);
     }
 
     var tries = 0;
@@ -309,7 +311,7 @@ export default async function RootLayout({
       if (message) { start(message); return; }
       tries += 1;
       if (tries < 25) setTimeout(resolve, 120);
-      else start({ prefix: '', tail: '打开' + firstFive(document.title) });
+      else start({ prefix: '', tail: '打开' + clipText(document.title, 12) });
     }
     setTimeout(resolve, 80);
   } catch (e) {}
