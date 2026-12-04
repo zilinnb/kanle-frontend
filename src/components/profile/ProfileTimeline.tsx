@@ -46,7 +46,6 @@ export default function ProfileTimeline({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [ads, setAds] = useState<Post[]>([]);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
   const fetchSettings = useSiteSettings((s) => s.fetchSettings);
   const adOnArchives = useSiteSettings((s) => s.adOnArchives);
@@ -171,20 +170,7 @@ export default function ProfileTimeline({
     }
   }, [page, hasMore, ownerId]);
 
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-    const root = isDesktop ? document.getElementById("scroll-root") : null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) loadMore();
-      },
-      { root, rootMargin: "100px" }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [loadMore]);
+
 
   const { pinnedPosts, groups } = useMemo(() => {
     const pinned = posts.filter((p) => p.pinned);
@@ -261,15 +247,19 @@ export default function ProfileTimeline({
             })}
           </div>
         ))}
-        {loadingMore && (
-          <div className="flex items-center justify-center py-4 text-[13px] text-wechat-time">
-            加载中...
+        {hasMore && (
+          <div className="flex items-center justify-center py-5">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="rounded-full px-5 py-2 text-[13px] text-wechat-time transition-colors hover:bg-black/[0.04] hover:text-wechat-text disabled:opacity-50 dark:hover:bg-white/[0.06]"
+            >
+              {loadingMore ? "加载中..." : "加载更多"}
+            </button>
           </div>
         )}
       </div>
-
-      {/* Sentinel for IntersectionObserver */}
-      <div ref={sentinelRef} className="h-1" />
 
       {error && (
         <div className="py-6 text-center">

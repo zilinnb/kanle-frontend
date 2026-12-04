@@ -66,6 +66,7 @@ export default function ArticleCommentSection({
   const [inlineError, setInlineError] = useState("");
   // 回复折叠状态：默认折叠，点击"N条回复"展开
   const [expandedThreads, setExpandedThreads] = useState<Set<string>>(new Set());
+  const [visibleThreadCount, setVisibleThreadCount] = useState(8);
   const inlineEditorRef = useRef<HTMLDivElement>(null);
   const inlineSavedRange = useRef<Range | null>(null);
 
@@ -971,7 +972,7 @@ export default function ArticleCommentSection({
       {/* 评论列表 — 线程化分组：顶级评论 + 可折叠回复 */}
       {commentCount > 0 ? (
         <div className="mt-4 space-y-4">
-          {threads.map((thread, threadIndex) => {
+          {threads.slice(0, visibleThreadCount).map((thread, threadIndex) => {
             const parent = thread.parent;
             const replies = thread.replies;
             const isExpanded = expandedThreads.has(parent.id);
@@ -1159,6 +1160,17 @@ export default function ArticleCommentSection({
               </div>
             );
           })}
+          {threads.length > visibleThreadCount && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setVisibleThreadCount((count) => count + 8)}
+                className="rounded-full px-4 py-2 text-[13px] text-wechat-time transition-colors hover:bg-black/[0.04] hover:text-wechat-text dark:hover:bg-white/[0.06]"
+              >
+                查看更多留言（还有 {threads.length - visibleThreadCount} 条）
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <p className="mt-4 text-center text-[13px] text-wechat-time">还没有留言，快来抢沙发~</p>

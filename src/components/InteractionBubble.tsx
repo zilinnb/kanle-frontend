@@ -111,7 +111,7 @@ export default function InteractionBubble({
   hideLikes = false,
   showAvatars = false,
 }: InteractionBubbleProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(COMMENT_COLLAPSE_THRESHOLD - 1);
 
   if (likes.length === 0 && comments.length === 0) return null;
 
@@ -147,10 +147,8 @@ export default function InteractionBubble({
     : normalizedLikes;
   const likesText = formatLikes(normalizedLikes);
 
-  const shouldCollapse = comments.length >= COMMENT_COLLAPSE_THRESHOLD;
-  const displayedComments = shouldCollapse && !expanded
-    ? comments.slice(0, COMMENT_COLLAPSE_THRESHOLD - 1)
-    : comments;
+  const shouldCollapse = comments.length > visibleCount;
+  const displayedComments = comments.slice(0, visibleCount);
 
   return (
     <div className="relative mt-[6px] rounded-[4px] bg-wechat-bubble px-3 py-2">
@@ -272,10 +270,10 @@ export default function InteractionBubble({
       {shouldCollapse && (
         <button
           type="button"
-          onClick={() => setExpanded((prev) => !prev)}
+          onClick={() => setVisibleCount((count) => count + 10)}
           className="mt-1.5 text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
         >
-          {expanded ? "收起" : "展开"}
+          查看更多评论（还有 {comments.length - visibleCount} 条）
         </button>
       )}
     </div>
