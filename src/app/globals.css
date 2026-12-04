@@ -2665,14 +2665,14 @@ body:has(.kanle-dock-panel.is-all) #misc {
   will-change: opacity;
 }
 
-/* ── 站点进入动画：黑灰呼吸点 → 从中心缓慢展开内容 ── */
+/* ── 站点进入动画：打字机欢迎语 → AI 呼吸点 → 从呼吸点展开整页 ── */
 html.site-intro-active #site-shell {
-  clip-path: circle(0% at 50% 50%);
-  opacity: 0.35;
+  clip-path: circle(0% at var(--site-intro-x, 50%) var(--site-intro-y, 50%));
+  opacity: 0.25;
 }
 
 html.site-intro-active.site-intro-revealing #site-shell {
-  clip-path: circle(150% at 50% 50%);
+  clip-path: circle(150% at var(--site-intro-x, 50%) var(--site-intro-y, 50%));
   opacity: 1;
   transition:
     clip-path 2.1s cubic-bezier(0.45, 0, 0.15, 1),
@@ -2705,18 +2705,87 @@ html.site-intro-active body {
   opacity: 0;
 }
 
-.site-intro-dot {
+.site-intro-chat {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  transition: opacity 0.45s ease;
+}
+
+.site-intro--reveal .site-intro-chat {
+  opacity: 0;
+}
+
+.site-intro-row {
+  display: flex;
+  width: min(360px, 100%);
+}
+
+.site-intro-row--user {
+  justify-content: flex-end;
+}
+
+.site-intro-row--ai {
+  justify-content: flex-start;
+}
+
+.site-intro-bubble {
+  max-width: 82%;
+  border-radius: 16px;
+  padding: 9px 13px;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 30px -18px rgba(0, 0, 0, 0.35);
+}
+
+.site-intro-bubble--user {
+  background: #95ec69;
+  color: #111;
+  border-bottom-right-radius: 5px;
+}
+
+.site-intro-bubble--ai {
+  display: flex;
+  min-width: 48px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  background: var(--wechat-bubble, #f2f2f2);
+  color: var(--wechat-text);
+  border-bottom-left-radius: 5px;
+}
+
+.site-intro-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: site-intro-cursor-blink 0.85s step-end infinite;
+}
+
+.site-intro-dot {
+  display: block;
   width: 9px;
   height: 9px;
-  margin: -4.5px 0 0 -4.5px;
   border-radius: 9999px;
   background: #3f3f46;
   box-shadow: 0 0 12px rgba(63, 63, 70, 0.28);
   animation: site-intro-breathe 1.4s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.dark .site-intro-bubble--user {
+  background: #3eb575;
+  color: #07120b;
 }
 
 .dark .site-intro-dot {
@@ -2727,11 +2796,11 @@ html.site-intro-active body {
 
 .site-intro--reveal .site-intro-dot {
   animation: none;
-  transform: scale(11);
+  transform: scale(2.4);
   opacity: 0;
   transition:
-    transform 1.4s cubic-bezier(0.35, 0, 0.15, 1),
-    opacity 1.1s ease 0.2s;
+    transform 0.9s cubic-bezier(0.35, 0, 0.15, 1),
+    opacity 0.8s ease;
 }
 
 @keyframes site-intro-breathe {
@@ -2758,6 +2827,11 @@ html.site-intro-active body {
     opacity: 0.95;
     box-shadow: 0 0 26px rgba(212, 212, 216, 0.28);
   }
+}
+
+@keyframes site-intro-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

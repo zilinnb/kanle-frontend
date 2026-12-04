@@ -1,88 +1,137 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type IntroPhase = "loading" | "reveal" | "done";
+const WELCOME = "欢迎来到我的朋友圈";
+const TYPE_INTERVAL = 68;
+const TYPE_START_DELAY = 180;
+const REPLY_HOLD = 950;
+
+type IntroStep = "typing" | "reply" | "reveal" | "done";
 
 /**
  * 站点进入动画：
- * 1. 中间一个圆点呼吸闪动
- * 2. 页面加载完成后，从中心向外逐渐展开
- * 3. 展开完成移除遮罩
- *
- * 只在首次完整加载时出现；客户端路由跳转不会重复触发。
+ * 1. 右侧打字机输出「欢迎来到我的朋友圈」
+ * 2. 左侧 AI 气泡出现呼吸点（双方都不显示头像）
+ * 3. 从 AI 呼吸点的位置向外展开整页
  */
 export default function SiteIntro() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin") ?? false;
-  const [phase, setPhase] = useState<IntroPhase>("loading");
+  const [step, setStep] = useState<IntroStep>("typing");
+  const [typed, setTyped] = useState("");
+  const [pageReady, setPageReady] = useState(false);
+  const dotRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
-
     if (isAdmin) {
-      root.classList.remove("site-intro-active", "site-intro-revealing");
-      setPhase("done");
+      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
+      setStep("done");
       return;
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      root.classList.add("site-intro-revealing");
-      setPhase("reveal");
+      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
+      setStep("done");
       return;
     }
 
-    let finished = false;
-    const startedAt = performance.now();
-    let revealTimer: ReturnType<typeof setTimeout> | null = null;
-    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
+    let index = 0;
+    let typeTimer: ReturnType<typeof setInterval> | null = null;
+    let replyTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const reveal = () => {
-      if (finished) return;
-      finished = true;
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      const minHold = 1200;
-      const wait = Math.max(0, minHold - (performance.now() - startedAt));
-      revealTimer = setTimeout(() => {
-        root.classList.add("site-intro-revealing");
-        setPhase("reveal");
-      }, wait);
-    };
-
-    if (document.readyState === "complete") {
-      reveal();
-    } else {
-      window.addEventListener("load", reveal, { once: true });
-    }
-    fallbackTimer = setTimeout(reveal, 2800);
+    const startTimer = setTimeout(() => {
+      typeTimer = setInterval(() => {
+        index += 1;
+        setTyped(WELCOME.slice(0, index));
+        if (index >= WELCOME.length) {
+          if (typeTimer) clearInterval(typeTimer);
+          replyTimer = setTimeout(() => {
+            if (!cancelled) setStep("reply");
+          }, 420);
+        }
+      }, TYPE_INTERVAL);
+    }, TYPE_START_DELAY);
 
     return () => {
-      window.removeEventListener("load", reveal);
-      if (revealTimer) clearTimeout(revealTimer);
-      if (fallbackTimer) clearTimeout(fallbackTimer);
+      cancelled = true;
+      clearTimeout(startTimer);
+      if (typeTimer) clearInterval(typeTimer);
+      if (replyTimer) clearTimeout(replyTimer);
+    };
+  }, [isAdmin]);
+
+  // 等页面真正加载完成，避免展开后还是骨架
+  useEffect(() => {
+    if (isAdmin) return;
+    if (document.readyState === "complete") {
+      setPageReady(true);
+      return;
+    }
+    const onLoad = () => setPageReady(true);
+    window.addEventListener("load", onLoad, { once: true });
+    const fallback = setTimeout(() => setPageReady(true), 3000);
+    return () => {
+      window.removeEventListener("load", onLoad);
+      clearTimeout(fallback);
     };
   }, [isAdmin]);
 
   useEffect(() => {
-    if (phase !== "reveal") return;
+    if (step !== "reply" || !pageReady) return;
+    const root = document.documentElement;
+    const dot = dotRef.current;
+    if (dot) {
+      const rect = dot.getBoundingClientRect();
+      root.style.setProperty("--site-intro-x", `${rect.left + rect.width / 2}px`);
+      root.style.setProperty("--site-intro-y", `${rect.top + rect.height / 2}px`);
+    }
+
     const timer = setTimeout(() => {
-      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
-      setPhase("done");
+      root.classList.add("site-intro-revealing");
+      setStep("reveal");
+    }, REPLY_HOLD);
+    return () => clearTimeout(timer);
+  }, [step, pageReady]);
+
+  useEffect(() => {
+    if (step !== "reveal") return;
+    const timer = setTimeout(() => {
+      const root = document.documentElement;
+      root.classList.remove("site-intro-active", "site-intro-revealing");
+      root.style.removeProperty("--site-intro-x");
+      root.style.removeProperty("--site-intro-y");
+      setStep("done");
     }, 2300);
     return () => clearTimeout(timer);
-  }, [phase]);
+  }, [step]);
 
-  if (isAdmin || phase === "done") return null;
+  if (isAdmin || step === "done") return null;
+  const revealing = step === "reveal";
 
   return (
-    <div
-      aria-hidden="true"
-      className={`site-intro ${phase === "reveal" ? "site-intro--reveal" : ""}`}
-    >
+    <div aria-hidden="true" className={`site-intro ${revealing ? "site-intro--reveal" : ""}`}>
       <div className="site-intro-mask" />
-      <span className="site-intro-dot" />
+
+      <div className="site-intro-chat">
+        <div className="site-intro-row site-intro-row--user">
+          <div className="site-intro-bubble site-intro-bubble--user">
+            <span>{typed}</span>
+            {step === "typing" && <span className="site-intro-cursor" />}
+          </div>
+        </div>
+
+        {(step === "reply" || step === "reveal") && (
+          <div className="site-intro-row site-intro-row--ai">
+            <div className="site-intro-bubble site-intro-bubble--ai">
+              <span ref={dotRef} className="site-intro-dot" />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
