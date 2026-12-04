@@ -2680,8 +2680,7 @@ html:not(.site-intro-active) .site-intro {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  pointer-events: auto;
-  touch-action: none;
+  pointer-events: none;
   overscroll-behavior: none;
 }
 
