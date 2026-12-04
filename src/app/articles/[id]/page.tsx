@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import ProfileTopBar from "@/components/profile/ProfileTopBar";
-import DesktopDecorations from "@/components/DesktopDecorations";
 import SidebarMode from "@/components/SidebarMode";
 import ArticleTOC from "@/components/ArticleTOC";
 import ArticleAISummary from "@/components/ArticleAISummary";
@@ -9,6 +8,7 @@ import FloatingActions from "@/components/FloatingActions";
 import Footer from "@/components/Footer";
 import DesktopFooter from "@/components/DesktopFooter";
 import EditPostModal from "@/components/EditPostModal";
+import PathScrollMemory from "@/components/PathScrollMemory";
 import ArticleReader from "@/components/article/ArticleReader";
 import ProfileFadeIn from "@/components/profile/ProfileFadeIn";
 import { owner as fallbackOwner, User, Post } from "@/lib/mock-data";
@@ -62,8 +62,7 @@ export default async function ArticleDetailPage({
   if (!post) notFound();
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-wechat-bg">
-      <DesktopDecorations />
+    <div className="relative min-h-screen overflow-x-hidden bg-wechat-white md:bg-transparent">
 
       <div className="md:pt-6">
         <div
@@ -73,7 +72,7 @@ export default async function ArticleDetailPage({
           <div className="w-full bg-wechat-white">
           <ProfileTopBar surfaceColor="white" initialBgAlpha={1} />
 
-          <main className="relative flex min-h-[calc(100vh-3rem)] w-full flex-col bg-wechat-white pb-24 pt-12 md:min-h-[calc(100vh-84px)] md:pb-12">
+          <main className="page-content-transition relative flex min-h-[calc(100vh-3rem)] w-full flex-col bg-wechat-white pb-24 pt-12 md:min-h-[calc(100vh-84px)] md:pb-12">
             <ProfileFadeIn>
               <div className="flex-1">
                 <ArticleReader post={post} />
@@ -95,6 +94,7 @@ export default async function ArticleDetailPage({
       <FloatingActions liftAboveBottomBar />
       <DesktopFooter />
       <EditPostModal />
+      <PathScrollMemory />
     </div>
   );
 }
