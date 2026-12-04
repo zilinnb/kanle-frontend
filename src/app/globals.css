@@ -2672,6 +2672,10 @@ body:has(.kanle-dock-panel.is-all) #misc {
   initial-value: 0px;
 }
 
+html:not(.site-intro-active) .site-intro {
+  display: none;
+}
+
 .site-intro {
   position: fixed;
   inset: 0;

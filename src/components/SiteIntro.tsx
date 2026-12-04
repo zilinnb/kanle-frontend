@@ -7,28 +7,51 @@ const WELCOME = "欢迎来到我的朋友圈";
 const TYPE_INTERVAL = 68;
 const TYPE_START_DELAY = 180;
 const REPLY_HOLD = 950;
+const INTRO_SEEN_KEY = "kanle_intro_seen_v1";
 
 type IntroStep = "typing" | "reply" | "reveal" | "done";
 
 /**
- * 站点进入动画：
+ * 首页首次进入动画：
  * 1. 右侧打字机输出「欢迎来到我的朋友圈」
  * 2. 左侧 AI 气泡出现呼吸点（双方都不显示头像）
  * 3. 从 AI 呼吸点的位置向外展开整页
+ *
+ * 只有第一次访问首页时播放；刷新、从其他页面进入都不播放。
  */
 export default function SiteIntro() {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin") ?? false;
+  const isHome = pathname === "/";
   const [step, setStep] = useState<IntroStep>("typing");
   const [typed, setTyped] = useState("");
   const [pageReady, setPageReady] = useState(false);
   const dotRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (!isHome || isAdmin) {
       document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
       setStep("done");
       return;
+    }
+
+    let hasSeen = false;
+    try {
+      hasSeen = localStorage.getItem(INTRO_SEEN_KEY) === "1";
+    } catch {
+      // localStorage 不可用时，本次仍展示一次
+    }
+    if (hasSeen) {
+      document.documentElement.classList.remove("site-intro-active", "site-intro-revealing");
+      setStep("done");
+      return;
+    }
+
+    // 标记已看，后续刷新不再播放
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // ignore
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,11 +85,11 @@ export default function SiteIntro() {
       if (typeTimer) clearInterval(typeTimer);
       if (replyTimer) clearTimeout(replyTimer);
     };
-  }, [isAdmin]);
+  }, [isHome, isAdmin]);
 
   // 等页面真正加载完成，避免展开后还是骨架
   useEffect(() => {
-    if (isAdmin) return;
+    if (!isHome || isAdmin) return;
     if (document.readyState === "complete") {
       setPageReady(true);
       return;
@@ -78,7 +101,7 @@ export default function SiteIntro() {
       window.removeEventListener("load", onLoad);
       clearTimeout(fallback);
     };
-  }, [isAdmin]);
+  }, [isHome, isAdmin]);
 
   useEffect(() => {
     if (step !== "reply" || !pageReady) return;
@@ -109,7 +132,7 @@ export default function SiteIntro() {
     return () => clearTimeout(timer);
   }, [step]);
 
-  if (isAdmin || step === "done") return null;
+  if (isAdmin || !isHome || step === "done") return null;
   const revealing = step === "reveal";
 
   return (
