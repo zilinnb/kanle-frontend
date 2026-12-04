@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { getGlobalAudio } from "@/lib/global-audio";
 import { useMusicPlayer } from "@/lib/music-player-store";
 import LyricPanel from "@/components/LyricPanel";
+import { capturePlayerRect, consumePlayerRect } from "@/lib/route-motion";
 
 interface ProfileTopBarProps {
   coverHeight?: number;
@@ -19,6 +20,25 @@ interface ProfileTopBarProps {
 
 export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, surfaceColor = "bg", scrollFade = false }: ProfileTopBarProps) {
   const router = useRouter();
+
+  useLayoutEffect(() => {
+    const pending = consumePlayerRect();
+    if (!pending) return;
+    const player = document.querySelector<HTMLElement>("[data-music-player]");
+    if (!player) return;
+    const rect = player.getBoundingClientRect();
+    const dx = pending.left - rect.left;
+    const dy = pending.top - rect.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    player.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: "translate(0, 0)" },
+      ],
+      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }, []);
+
   const [bgAlpha, setBgAlpha] = useState(scrollFade ? 0 : initialBgAlpha);
   const coverHeightRef = useRef(coverHeight);
   const lastTapRef = useRef(0);
@@ -153,21 +173,18 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
       if (window.history.length > 1) router.back();
       else router.push("/");
     };
-    const startViewTransition = (
-      document as Document & {
-        startViewTransition?: (callback: () => Promise<void>) => unknown;
-      }
-    ).startViewTransition;
-    if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      goBack();
-      return;
-    }
-    try {
-      startViewTransition.call(document, () => new Promise<void>((resolve) => {
-        goBack();
-        window.setTimeout(resolve, 600);
-      }));
-    } catch {
+    capturePlayerRect();
+    const backButton = document.querySelector<HTMLElement>("[data-back-button]");
+    if (backButton) {
+      backButton.animate(
+        [
+          { opacity: 1, transform: "translateX(0)" },
+          { opacity: 0, transform: "translateX(-8px)" },
+        ],
+        { duration: 160, easing: "ease-in", fill: "forwards" }
+      );
+      window.setTimeout(goBack, 140);
+    } else {
       goBack();
     }
   };
@@ -211,7 +228,7 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
             type="button"
             onClick={handleBack}
             className={`back-button-enter -ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors sm:-ml-1.5 ${iconClass}`}
-            style={{ viewTransitionName: "back-button" } as React.CSSProperties}
+            data-back-button
             aria-label="返回"
           >
             <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.5} />
@@ -220,7 +237,7 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
           {/* Right: music player */}
           <div
             className="flex min-w-0 items-center gap-1.5"
-            style={{ viewTransitionName: "music-player" } as React.CSSProperties}
+            data-music-player
           >
             {(!musicLoaded && !activePostMusic) || switching ? (
               <div className={`flex items-center gap-1.5 rounded-full pl-1 pr-2 ${darkUI ? "bg-black/[0.045] text-gray-700 dark:border-white/[0.06] dark:bg-white/10 dark:text-gray-200" : "bg-white/15 text-white backdrop-blur-sm"}`}>

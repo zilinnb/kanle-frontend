@@ -3086,3 +3086,13 @@ html:not(.site-intro-active) .site-intro {
 .back-button-enter {
   animation: vt-back-in 0.22s ease-out both;
 }
+
+@keyframes page-content-fade {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+/* 只让封面以下的内容轻微呼吸式淡入；封面、顶栏、背景不动 */
+.page-content-transition {
+  animation: page-content-fade 0.2s ease-out;
+}

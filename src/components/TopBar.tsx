@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -57,6 +57,7 @@ import DoubanPicker from "./DoubanPicker";
 import DoubanEmbedCard from "./article/DoubanEmbedCard";
 import DoubanSidebar from "./DoubanSidebar";
 import { getApiUrl } from "@/lib/api-fetch";
+import { consumePlayerRect } from "@/lib/route-motion";
 
 const API_URL = getApiUrl();
 const AUDIO_BASE = API_URL.replace("/api", "");
@@ -149,6 +150,26 @@ export interface LoggedInUser {
 
 export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   const router = useRouter();
+
+  // 从上一页记录的位置平移播放器，不冻结背景，不使用 View Transition
+  useLayoutEffect(() => {
+    const pending = consumePlayerRect();
+    if (!pending) return;
+    const player = document.querySelector<HTMLElement>("[data-music-player]");
+    if (!player) return;
+    const rect = player.getBoundingClientRect();
+    const dx = pending.left - rect.left;
+    const dy = pending.top - rect.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    player.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: "translate(0, 0)" },
+      ],
+      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }, []);
+
   const [scrollProgress, setScrollProgress] = useState(0);
   const [bgAlpha, setBgAlpha] = useState(0);
   const [showFriends, setShowFriends] = useState(false);
@@ -538,7 +559,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
           {(!musicLoaded || musicUrl || playlist.length > 0 || activePostMusic) && (
           <div
             className="flex min-w-0 items-center gap-1.5"
-            style={{ viewTransitionName: "music-player" } as React.CSSProperties}
+            data-music-player
           >
             {/* Music player + lyric */}
             {!musicLoaded || switching ? (
