@@ -2982,11 +2982,16 @@ html:not(.site-intro-active) .site-intro {
   text-decoration-color: currentColor;
 }
 
-@keyframes kanle-page-fade-in {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
+@keyframes kanle-page-slide-in {
+  from {
+    transform: translateX(28px);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-.page-fade-in {
-  animation: kanle-page-fade-in 0.22s ease-out both;
+/* AJAX 切页：不加透明度，避免整屏发白；内容卡片从右侧滑入 */
+.page-fade-in #scroll-root {
+  animation: kanle-page-slide-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
