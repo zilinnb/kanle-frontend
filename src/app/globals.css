@@ -2863,3 +2863,54 @@ html:not(.site-intro-active) .site-intro {
     transition: opacity 0.75s ease;
   }
 }
+
+/* ── 侧边圆球：水滴吸附 / 弹出 ── */
+.dock-bead {
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.dock-bead:hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.dock-bead:active {
+  transform: scale(0.9);
+  transition-duration: 0.16s;
+}
+
+@keyframes dock-bead-drop {
+  0% {
+    transform: scale(0.4) translateY(4px);
+    opacity: 0;
+  }
+  58% {
+    transform: scale(1.1) translateY(-1px);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(0.96) translateY(0);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.dock-revealed .dock-bead {
+  animation: dock-bead-drop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.dock-revealed .dock-bead:nth-of-type(2) {
+  animation-delay: 0.045s;
+}
+
+.dock-revealed .dock-bead:nth-of-type(3) {
+  animation-delay: 0.09s;
+}
+
+.dock-revealed .dock-bead:nth-of-type(4) {
+  animation-delay: 0.135s;
+}
