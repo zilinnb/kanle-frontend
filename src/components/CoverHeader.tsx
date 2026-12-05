@@ -359,7 +359,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
                 className="group flex items-end justify-end gap-3 outline-none focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent]"
                 aria-label={`进入${user.nickname}的归档`}
               >
-                <span className="route-breathe-profile mb-1 text-lg font-medium text-white drop-shadow md:text-xl">
+                <span className="mb-1 text-lg font-medium text-white drop-shadow md:text-xl">
                   {user.nickname}
                 </span>
                 <div data-cover-avatar className="route-breathe-profile relative h-[56px] w-[56px] shrink-0 translate-y-[42%] overflow-hidden rounded-[5px] sm:h-[60px] sm:w-[60px] md:h-[64px] md:w-[64px]">
@@ -375,7 +375,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
               </Link>
             ) : (
               <>
-                <span className="route-breathe-profile mb-1 text-lg font-medium text-white drop-shadow md:text-xl">
+                <span className="mb-1 text-lg font-medium text-white drop-shadow md:text-xl">
                   {user.nickname}
                 </span>
                 <div data-cover-avatar className="route-breathe-profile relative h-[56px] w-[56px] shrink-0 translate-y-[42%] overflow-hidden rounded-[5px] sm:h-[60px] sm:w-[60px] md:h-[64px] md:w-[64px]">
@@ -395,8 +395,8 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
       </div>
 
       {/* Bio - sits just below the avatar that extends into the body */}
-      <div className="mx-auto flex max-w-[600px] justify-end px-4 pb-2 pt-6 text-xs text-wechat-time sm:px-5 sm:pt-7 md:px-6 md:pb-3 md:pt-8">
-        <span className="route-breathe-profile max-w-[80%] truncate text-right">{user.bio}</span>
+      <div className="route-breathe-profile mx-auto flex max-w-[600px] justify-end px-4 pb-2 pt-6 text-xs text-wechat-time sm:px-5 sm:pt-7 md:px-6 md:pb-3 md:pt-8">
+        <span className="max-w-[80%] truncate text-right">{user.bio}</span>
       </div>
     </header>
   );
