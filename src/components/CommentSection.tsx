@@ -147,9 +147,13 @@ export default function CommentSection({
     setError("");
     setSubmitting(true);
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (currentUser?.isLoggedIn && currentUser.token) {
+        headers.Authorization = `Bearer ${currentUser.token}`;
+      }
       const res = await fetch(`${API_URL}/posts/${postId}/comments`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           authorName,
           email: authorEmail,
