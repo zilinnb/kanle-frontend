@@ -174,11 +174,9 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   const [showFriends, setShowFriends] = useState(false);
   const [friendsIconAnim, setFriendsIconAnim] = useState(false);
   const friendsIconTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const friendsOpenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return () => {
       if (friendsIconTimer.current) clearTimeout(friendsIconTimer.current);
-      if (friendsOpenTimer.current) clearTimeout(friendsOpenTimer.current);
     };
   }, []);
   const [friendsTab, setFriendsTab] = useState<"friends" | "douban" | "rss">("friends");
@@ -673,16 +671,13 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
               type="button"
               onClick={() => {
                 if (friendsIconTimer.current) clearTimeout(friendsIconTimer.current);
-                if (friendsOpenTimer.current) clearTimeout(friendsOpenTimer.current);
                 setFriendsIconAnim(false);
                 requestAnimationFrame(() => setFriendsIconAnim(true));
                 friendsIconTimer.current = setTimeout(() => setFriendsIconAnim(false), 900);
-                // 先让三根线依次消失/回来，再打开友链面板
-                friendsOpenTimer.current = setTimeout(() => {
-                  setFriendsTab(friendLinks.length === 0 && hasDouban ? "douban" : "friends");
-                  setShowUserMenu(false);
-                  setShowFriends(true);
-                }, 780);
+                // 立即打开面板，图标动效在底层播放，不阻塞交互
+                setFriendsTab(friendLinks.length === 0 && hasDouban ? "douban" : "friends");
+                setShowUserMenu(false);
+                setShowFriends(true);
               }}
               className={`friends-icon-button flex h-8 w-8 items-center justify-center rounded-full transition-colors md:hidden ${iconClass} ${
                 friendsIconAnim ? "friends-icon-button--tap" : ""
