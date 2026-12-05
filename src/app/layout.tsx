@@ -141,6 +141,9 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
   if(location.pathname.indexOf('/admin')===0)return;
+  try{if(sessionStorage.getItem('kanle-skip-intro')==='1')return;}catch(e){}
+  var navEntry=performance.getEntriesByType('navigation')[0];
+  if(navEntry&&navEntry.type==='back_forward')return;
   var d=document.documentElement;
   d.classList.add('site-intro-active');
   var root=document.getElementById('site-intro');
@@ -189,6 +192,14 @@ export default async function RootLayout({
             __html: `(function(){
   try {
     if (location.pathname.indexOf('/admin') === 0) return;
+    try {
+      if (sessionStorage.getItem('kanle-skip-intro') === '1') {
+        sessionStorage.removeItem('kanle-skip-intro');
+        return;
+      }
+    } catch (e) {}
+    var navEntry = performance.getEntriesByType('navigation')[0];
+    if (navEntry && navEntry.type === 'back_forward') return;
     var doc = document.documentElement;
     // head 里已经先创建了遮罩，确保首屏不会先闪出页面内容。
     var root = document.getElementById('site-intro');

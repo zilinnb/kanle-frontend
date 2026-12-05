@@ -3112,7 +3112,7 @@ html:not(.site-intro-active) .site-intro {
 
 @keyframes route-area-breathe {
   0%, 100% { opacity: 0; }
-  50% { opacity: 0.2; }
+  50% { opacity: 0.11; }
 }
 
 /* 发动态位置选择：可点击地图 + 自定义绿色定位针 */

@@ -169,6 +169,19 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
   };
 
   const handleBack = () => {
+    try {
+      sessionStorage.setItem("kanle-skip-intro", "1");
+      // SPA 返回不会重新加载页面，1.2 秒后清掉，避免影响下一次正常刷新
+      window.setTimeout(() => {
+        try {
+          sessionStorage.removeItem("kanle-skip-intro");
+        } catch {
+          // ignore
+        }
+      }, 1200);
+    } catch {
+      // ignore
+    }
     const goBack = () => {
       if (window.history.length > 1) router.back();
       else router.push("/");
