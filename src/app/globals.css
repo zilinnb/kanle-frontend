@@ -3157,3 +3157,52 @@ html:not(.site-intro-active) .site-intro {
 #site-intro:not(.site-intro-ai-visible) .site-intro-row--ai {
   display: none;
 }
+
+/* 站外链接确认弹窗：手机底部上滑，电脑居中弹入，关闭反向收起 */
+@keyframes external-link-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes external-link-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes external-link-sheet-in {
+  from { opacity: 0.7; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes external-link-sheet-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(100%); }
+}
+@keyframes external-link-pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes external-link-pop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+.external-link-backdrop-in {
+  animation: external-link-fade-in 0.2s ease-out both;
+}
+.external-link-backdrop-out {
+  animation: external-link-fade-out 0.2s ease-in both;
+}
+.external-link-panel-in {
+  animation: external-link-sheet-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.external-link-panel-out {
+  animation: external-link-sheet-out 0.2s ease-in both;
+}
+
+@media (min-width: 640px) {
+  .external-link-panel-in {
+    animation-name: external-link-pop-in;
+    animation-duration: 0.22s;
+  }
+  .external-link-panel-out {
+    animation-name: external-link-pop-out;
+  }
+}

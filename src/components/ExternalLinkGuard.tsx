@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Info, X } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings-store";
 
@@ -23,6 +23,25 @@ export default function ExternalLinkGuard() {
   const siteDomain = useSiteSettings((s) => s.domain);
   const [pendingUrl, setPendingUrl] = useState("");
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const closeModal = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+      setPendingUrl("");
+    }, 220);
+  }, [closing]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -73,6 +92,8 @@ export default function ExternalLinkGuard() {
 
       event.preventDefault();
       event.stopPropagation();
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      setClosing(false);
       setPendingUrl(url.href);
       setOpen(true);
     };
@@ -84,42 +105,51 @@ export default function ExternalLinkGuard() {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, closeModal]);
 
   if (!open) return null;
 
   const openLink = () => {
     if (!pendingUrl) return;
+    // 用户点击后立即打开新标签，避免被浏览器拦截
     window.open(pendingUrl, "_blank", "noopener,noreferrer");
-    setOpen(false);
-    setPendingUrl("");
+    closeModal();
   };
 
   return (
     <div
-      className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/45 px-5 backdrop-blur-sm"
+      className={`external-link-backdrop fixed inset-0 z-[10050] flex items-end justify-center bg-black/45 backdrop-blur-sm sm:items-center sm:px-5 ${
+        closing ? "external-link-backdrop-out" : "external-link-backdrop-in"
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="即将离开本站"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) setOpen(false);
+        if (event.target === event.currentTarget) closeModal();
       }}
     >
-      <div className="relative w-full max-w-[360px] rounded-2xl bg-white px-6 pb-5 pt-6 text-center shadow-2xl dark:bg-[#2a2a30]">
+      <div
+        className={`external-link-panel relative flex w-full max-w-none flex-col rounded-t-[22px] bg-white px-6 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-3 text-center shadow-2xl dark:bg-[#2a2a30] sm:max-w-[380px] sm:rounded-2xl sm:pb-5 sm:pt-6 ${
+          closing ? "external-link-panel-out" : "external-link-panel-in"
+        }`}
+      >
+        {/* 手机端拖动条 */}
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/10 dark:bg-white/15 sm:hidden" />
+
         <button
           type="button"
-          onClick={() => setOpen(false)}
-          className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-wechat-time transition-colors hover:bg-black/5 hover:text-wechat-text dark:hover:bg-white/10"
+          onClick={closeModal}
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-wechat-time transition-colors hover:bg-black/5 hover:text-wechat-text dark:hover:bg-white/10"
           aria-label="关闭"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#1296db] text-white">
+        <div className="mx-auto mt-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#1296db] text-white sm:mt-0">
           <Info className="h-8 w-8" />
         </div>
 
@@ -138,7 +168,7 @@ export default function ExternalLinkGuard() {
         <div className="mt-5 flex gap-3">
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={closeModal}
             className="h-10 flex-1 rounded-lg bg-wechat-bubble text-[14px] text-wechat-text transition-opacity hover:opacity-80 dark:bg-white/10 dark:text-gray-200"
           >
             取消
