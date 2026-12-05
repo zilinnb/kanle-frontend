@@ -23,6 +23,8 @@ interface CommentSectionProps {
   autoFocus?: boolean;
   /** 收起评论区（首页动态卡片使用） */
   onClose?: () => void;
+  /** 动态作者邮箱，用于前端拦截冒用管理员邮箱 */
+  ownerEmail?: string;
 }
 
 interface VisitorInfo {
@@ -46,6 +48,7 @@ export default function CommentSection({
   connected = false,
   autoFocus = false,
   onClose,
+  ownerEmail,
 }: CommentSectionProps) {
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [content, setContent] = useState("");
@@ -142,6 +145,16 @@ export default function CommentSection({
         replyToEmail = parent.email || "";
         replyToAuthor = parent.author;
       }
+    }
+
+    const normalizedOwnerEmail = String(ownerEmail || "").trim().toLowerCase();
+    if (
+      !currentUser?.isLoggedIn &&
+      normalizedOwnerEmail &&
+      authorEmail.trim().toLowerCase() === normalizedOwnerEmail
+    ) {
+      setError("管理员邮箱仅限管理员本人登录后使用，请更换邮箱");
+      return;
     }
 
     setError("");

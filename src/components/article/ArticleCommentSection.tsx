@@ -359,6 +359,17 @@ export default function ArticleCommentSection({
       authorWebsite = website;
     }
 
+    // 未登录访客不能冒用文章作者/站长的邮箱
+    const ownerEmail = String(post.author?.email || "").trim().toLowerCase();
+    if (
+      !currentUser?.isLoggedIn &&
+      ownerEmail &&
+      authorEmail.trim().toLowerCase() === ownerEmail
+    ) {
+      errorSetter("管理员邮箱仅限管理员本人登录后使用，请更换邮箱");
+      return false;
+    }
+
     errorSetter("");
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };

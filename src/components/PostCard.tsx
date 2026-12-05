@@ -610,6 +610,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
               setShowComments(false);
               setReplyTo(undefined);
             }}
+            ownerEmail={post.author?.email}
           />
         )}
       </div>
