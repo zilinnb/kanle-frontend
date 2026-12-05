@@ -3094,12 +3094,12 @@ html:not(.site-intro-active) .site-intro {
 
 /* AJAX 等待：内容区域覆盖一层灰色呼吸，像视频加载时的明暗心跳 */
 .page-content-transition,
-.route-breathe-area {
+.route-breathe-profile {
   position: relative;
 }
 
 .page-content-transition.route-area-breathing::after,
-.route-breathe-area.route-area-breathing::after {
+.route-breathe-profile.route-area-breathing::after {
   content: "";
   position: absolute;
   inset: 0;
