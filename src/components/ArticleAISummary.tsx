@@ -66,7 +66,7 @@ export default function ArticleAISummary({ summary }: { summary: string }) {
         type="button"
         onClick={openSheet}
         aria-label={open || closing ? "关闭 AI 概括" : "查看 AI 概括"}
-        className={`misc-btn dock-bead z-[75] transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${
+        className={`misc-btn dock-bead z-40 transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] will-change-transform ${
           visible || open || closing || forcedVisible
             ? "translate-y-0 scale-100 opacity-100 dock-revealed"
             : "pointer-events-none translate-y-2 scale-90 opacity-0"
