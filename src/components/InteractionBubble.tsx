@@ -148,6 +148,7 @@ export default function InteractionBubble({
   const likesText = formatLikes(normalizedLikes);
 
   const shouldCollapse = comments.length > visibleCount;
+  const expanded = visibleCount > COMMENT_COLLAPSE_THRESHOLD - 1;
   const displayedComments = comments.slice(0, visibleCount);
 
   return (
@@ -269,14 +270,27 @@ export default function InteractionBubble({
         )
       )}
 
-      {shouldCollapse && (
-        <button
-          type="button"
-          onClick={() => setVisibleCount((count) => count + 10)}
-          className="mt-1.5 text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
-        >
-          更多
-        </button>
+      {(shouldCollapse || expanded) && (
+        <div className="mt-1.5 flex items-center gap-3">
+          {shouldCollapse && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + 10)}
+              className="text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
+            >
+              更多
+            </button>
+          )}
+          {expanded && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount(COMMENT_COLLAPSE_THRESHOLD - 1)}
+              className="text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
+            >
+              收起
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

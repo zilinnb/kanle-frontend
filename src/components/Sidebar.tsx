@@ -361,9 +361,11 @@ export default function Sidebar({ owner }: SidebarProps) {
   const expandFriends = useCallback(() => {
     friendsPausedRef.current = false;
     setFriendsCollapsed(false);
-    setFriendsPage(1);
-    setFriendLinks(allFriendLinksRef.current.slice(0, 5));
-    setFriendsHasMore(allFriendLinksRef.current.length > 5);
+    const all = allFriendLinksRef.current;
+    const firstBatch = Math.min(10, all.length);
+    setFriendLinks(all.slice(0, firstBatch));
+    setFriendsPage(firstBatch <= 5 ? 1 : 2);
+    setFriendsHasMore(all.length > firstBatch);
   }, []);
 
   // 用户重新滚动友链面板时恢复自动加载

@@ -12,6 +12,31 @@ import { getApiUrl } from "@/lib/api-fetch";
 
 const API_URL = getApiUrl();
 
+function commentLikesStorageKey(postId: string): string {
+  return `kanle-comment-likes-${postId}`;
+}
+
+function readStoredCommentLikes(postId: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(commentLikesStorageKey(postId));
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function storeCommentLike(postId: string, commentId: string, liked: boolean): void {
+  try {
+    const set = readStoredCommentLikes(postId);
+    if (liked) set.add(commentId);
+    else set.delete(commentId);
+    localStorage.setItem(commentLikesStorageKey(postId), JSON.stringify([...set]));
+  } catch {
+    // ignore
+  }
+}
+
 interface ArticleCommentSectionProps {
   post: Post;
   comments: Comment[];
@@ -78,6 +103,34 @@ export default function ArticleCommentSection({
     }
     return map;
   });
+
+  // SSR 首屏评论不带当前访客的点赞状态；客户端拉取最新评论后要同步回来，
+  // 否则刷新后明明已点赞却显示未点赞。
+  useEffect(() => {
+    setCommentLikes((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      const stored = readStoredCommentLikes(post.id);
+      for (const c of comments) {
+        const server = {
+          likeCount: c.likeCount || 0,
+          meLiked: !!c.meLiked || stored.has(c.id),
+        };
+        const current = prev[c.id];
+        if (!current) {
+          next[c.id] = server;
+          changed = true;
+        } else if (
+          current.meLiked !== server.meLiked ||
+          current.likeCount !== server.likeCount
+        ) {
+          next[c.id] = server;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [comments, post.id]);
 
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRange = useRef<Range | null>(null);
@@ -507,11 +560,12 @@ export default function ArticleCommentSection({
     const current = commentLikes[commentId] || { likeCount: 0, meLiked: false };
     const newMeLiked = !current.meLiked;
     const newLikeCount = newMeLiked ? current.likeCount + 1 : Math.max(0, current.likeCount - 1);
-    // 乐观更新
+    // 乐观更新，同时写入本地缓存，刷新后即使 Cookie 身份丢失也能保持已赞状态
     setCommentLikes((prev) => ({
       ...prev,
       [commentId]: { likeCount: newLikeCount, meLiked: newMeLiked },
     }));
+    storeCommentLike(post.id, commentId, newMeLiked);
     try {
       const user = getCurrentUser();
       const name = user?.nickname || "访客";
@@ -529,6 +583,7 @@ export default function ArticleCommentSection({
       if (!res.ok) {
         // 回滚
         setCommentLikes((prev) => ({ ...prev, [commentId]: current }));
+        storeCommentLike(post.id, commentId, current.meLiked);
         return;
       }
       const data = await res.json();
@@ -538,6 +593,7 @@ export default function ArticleCommentSection({
       }));
     } catch {
       setCommentLikes((prev) => ({ ...prev, [commentId]: current }));
+      storeCommentLike(post.id, commentId, current.meLiked);
     }
   };
 
@@ -570,6 +626,12 @@ export default function ArticleCommentSection({
   const isLoggedIn = currentUser?.isLoggedIn;
   const showInfoForm = !isLoggedIn && (!currentUser || editing);
   const commentCount = comments.length;
+  const postAuthorEmail = (post.author?.email || "").toLowerCase();
+  const currentIsPostAuthor = !!(
+    currentUser?.email &&
+    postAuthorEmail &&
+    currentUser.email.toLowerCase() === postAuthorEmail
+  );
 
   // 按线程分组：顶级评论 + 其下所有回复（含跨级回复，如 C 回复 B 仍归入 A 的线程）
   // 通过 replyToId / replyTo 链向上查找根评论，确保整条对话归在一起
@@ -978,6 +1040,10 @@ export default function ArticleCommentSection({
             const isExpanded = expandedThreads.has(parent.id);
             const likeData = commentLikes[parent.id] || { likeCount: parent.likeCount || 0, meLiked: !!parent.meLiked };
             const isOrphan = !!parent.replyTo;
+            const isFirstComment = threadIndex === 0 && !isOrphan;
+            const authorLiked =
+              !!parent.authorLiked || (currentIsPostAuthor && likeData.meLiked);
+            const authorReplied = replies.some((reply) => reply.isAuthor);
 
             return (
               <div key={parent.id} id={`comment-${parent.id}`} className="flex gap-3 scroll-mt-20">
@@ -1047,9 +1113,13 @@ export default function ArticleCommentSection({
                       </button>
                     </div>
                   </div>
-                  {/* 首评标签（仅第一条顶级评论） */}
-                  {threadIndex === 0 && !isOrphan && (
-                    <div className="mt-1 text-[12px] text-[#07c160]">首评</div>
+                  {/* 评论标记：首评 → 作者赞过 → 作者回复过 */}
+                  {(isFirstComment || authorLiked || authorReplied) && (
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#07c160]">
+                      {isFirstComment && <span>首评</span>}
+                      {authorLiked && <span>作者赞过</span>}
+                      {authorReplied && <span>作者回复过</span>}
+                    </div>
                   )}
                   {/* 内联回复框 */}
                   {renderInlineReplyForm(parent)}
@@ -1071,6 +1141,8 @@ export default function ArticleCommentSection({
                       <div className="mt-2 space-y-3">
                         {replies.map((reply) => {
                           const replyLikeData = commentLikes[reply.id] || { likeCount: reply.likeCount || 0, meLiked: !!reply.meLiked };
+                          const replyAuthorLiked =
+                            !!reply.authorLiked || (currentIsPostAuthor && replyLikeData.meLiked);
                           // 直接回复顶级评论的：不显示"回复 @X"；回复其他回复的：显示
                           // 优先用 replyToId 精确比较，旧数据 fallback 到 author name 比较
                           const showReplyTo = reply.replyToId
@@ -1140,6 +1212,9 @@ export default function ArticleCommentSection({
                                     </button>
                                   </div>
                                 </div>
+                                {replyAuthorLiked && (
+                                  <div className="mt-1 text-[11px] text-[#07c160]">作者赞过</div>
+                                )}
                                 {renderInlineReplyForm(reply)}
                               </div>
                             </div>

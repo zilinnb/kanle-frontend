@@ -23,6 +23,8 @@ export interface Comment {
   meLiked?: boolean;
   /** 服务端标记：该评论是否由文章作者发布 */
   isAuthor?: boolean;
+  /** 服务端标记：文章作者/站长是否赞过这条评论 */
+  authorLiked?: boolean;
   /** 评论发布者的省份（IP 反查得到，仅显示用） */
   region?: string;
 }
