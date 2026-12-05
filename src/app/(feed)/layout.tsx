@@ -79,11 +79,13 @@ export default async function FeedLayout({ children }: { children: ReactNode }) 
         >
           <div className="md:mx-auto md:w-[600px] md:rounded-2xl md:bg-wechat-white">
             <FeedTopBar coverHeight={300} />
-            <FeedCover user={owner} coverUrls={coverUrls} />
-            <main className="relative w-full bg-wechat-white pb-8 md:pb-12">
-              <FeedPageTransition>{children}</FeedPageTransition>
-              <Footer />
-            </main>
+            <div className="route-breathe-area">
+              <FeedCover user={owner} coverUrls={coverUrls} />
+              <main className="relative w-full bg-wechat-white pb-8 md:pb-12">
+                <FeedPageTransition>{children}</FeedPageTransition>
+                <Footer />
+              </main>
+            </div>
           </div>
         </div>
 

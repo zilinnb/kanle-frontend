@@ -21,6 +21,8 @@ interface CommentSectionProps {
   connected?: boolean;
   /** 挂载时自动聚焦编辑器（详情页点击"评论"按钮后直接弹出手机键盘） */
   autoFocus?: boolean;
+  /** 收起评论区（首页动态卡片使用） */
+  onClose?: () => void;
 }
 
 interface VisitorInfo {
@@ -43,6 +45,7 @@ export default function CommentSection({
   onCommentAdded,
   connected = false,
   autoFocus = false,
+  onClose,
 }: CommentSectionProps) {
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [content, setContent] = useState("");
@@ -364,6 +367,18 @@ export default function CommentSection({
               aria-label="取消回复"
             >
               <X className="h-4 w-4" />
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex items-center gap-0.5 text-[12px] text-wechat-time transition-colors hover:text-wechat-text"
+              aria-label="收起评论"
+              title="收起评论"
+            >
+              <span>收起</span>
+              <ChevronUp className="h-3.5 w-3.5" />
             </button>
           )}
         </div>

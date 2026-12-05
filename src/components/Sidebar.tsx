@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { BookUser, Bell, Camera, ExternalLink, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound } from "lucide-react";
+import { BookUser, Bell, Camera, ChevronDown, ChevronUp, ExternalLink, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound } from "lucide-react";
 import { User as UserType } from "@/lib/mock-data";
 import { cravatarUrl } from "@/lib/avatar";
 import { getImageUrl } from "@/lib/site-settings-store";
@@ -78,6 +78,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   const [friendsPage, setFriendsPage] = useState(1);
   const [friendsHasMore, setFriendsHasMore] = useState(false);
   const [friendsLoadingMore, setFriendsLoadingMore] = useState(false);
+  const [friendsCollapsed, setFriendsCollapsed] = useState(false);
   const friendsLoadingRef = useRef(false);
   const friendsSentinelRef = useRef<HTMLDivElement>(null);
   const friendsPausedRef = useRef(false);
@@ -351,6 +352,15 @@ export default function Sidebar({ owner }: SidebarProps) {
     // 收起后暂停自动加载，否则 sentinel 仍在视口内会立刻再次展开，
     // 表现就是点一下闪一下又回来。
     friendsPausedRef.current = true;
+    setFriendsCollapsed(true);
+    setFriendsPage(1);
+    setFriendLinks(allFriendLinksRef.current.slice(0, 5));
+    setFriendsHasMore(allFriendLinksRef.current.length > 5);
+  }, []);
+
+  const expandFriends = useCallback(() => {
+    friendsPausedRef.current = false;
+    setFriendsCollapsed(false);
     setFriendsPage(1);
     setFriendLinks(allFriendLinksRef.current.slice(0, 5));
     setFriendsHasMore(allFriendLinksRef.current.length > 5);
@@ -887,18 +897,27 @@ export default function Sidebar({ owner }: SidebarProps) {
                   </div>
                 )}
                 <div ref={friendsSentinelRef} className="h-1" />
-                {friendsPage > 1 &&
-                  !friendsHasMore &&
-                  allFriendLinksRef.current.length > 5 &&
-                  !friendsLoadingMore && (
+                {(friendsCollapsed || friendLinks.length > 5) && (
                   <div className="flex items-center justify-center pt-2 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={collapseFriends}
-                      className="text-wechat-time/70 transition-colors hover:text-wechat-text"
-                    >
-                      收起
-                    </button>
+                    {friendsCollapsed ? (
+                      <button
+                        type="button"
+                        onClick={expandFriends}
+                        className="flex items-center gap-0.5 text-wechat-time/70 transition-colors hover:text-wechat-text"
+                      >
+                        展开全部
+                        <ChevronDown className="h-3 w-3" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={collapseFriends}
+                        className="flex items-center gap-0.5 text-wechat-time/70 transition-colors hover:text-wechat-text"
+                      >
+                        收起
+                        <ChevronUp className="h-3 w-3" />
+                      </button>
+                    )}
                   </div>
                 )}
               </>

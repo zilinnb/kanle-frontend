@@ -42,7 +42,13 @@ export default function RouteLoading() {
   }, [pathname]);
 
   useEffect(() => {
-    const areas = document.querySelectorAll<HTMLElement>(".page-content-transition");
+    // 首页/归档：封面 + 头像昵称签名 + 内容整体呼吸。
+    // 详情页没有封面，退回呼吸正文内容。
+    const coverAreas = document.querySelectorAll<HTMLElement>(".route-breathe-area");
+    const areas =
+      coverAreas.length > 0
+        ? coverAreas
+        : document.querySelectorAll<HTMLElement>(".page-content-transition");
     areas.forEach((area) => area.classList.toggle("route-area-breathing", pending));
     return () => {
       areas.forEach((area) => area.classList.remove("route-area-breathing"));

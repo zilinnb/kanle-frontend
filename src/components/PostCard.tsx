@@ -385,7 +385,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
             {clippable && measured && (
               <button
                 type="button"
-                data-route-loading="article"
+                data-route-loading={isArticle ? "article" : undefined}
                 onClick={() => {
                   // 文章类型：点击展开直接跳转到文章详情页
                   if (isArticle) {
@@ -606,6 +606,10 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
             onCommentAdded={(c) => setComments((prev) => [...prev, c])}
             connected={likes.length > 0 || comments.length > 0}
             autoFocus
+            onClose={() => {
+              setShowComments(false);
+              setReplyTo(undefined);
+            }}
           />
         )}
       </div>
