@@ -3098,42 +3098,21 @@ html:not(.site-intro-active) .site-intro {
   position: relative;
 }
 
-.page-content-transition.route-area-breathing,
-.route-breathe-profile.route-area-breathing {
-  overflow: hidden;
-}
-
-/* 轻轻的涟漪呼吸：双圈向外扩散，透明度很低，不压黑页面 */
+/* 轻呼吸：整块区域从透明到淡黑，再回到透明；颜色比之前浅很多 */
 .page-content-transition.route-area-breathing::after,
 .route-breathe-profile.route-area-breathing::after {
   content: "";
   position: absolute;
-  inset: -12%;
+  inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 50%,
-    transparent 0 24%,
-    rgba(0, 0, 0, 0.16) 31%,
-    transparent 39%,
-    rgba(0, 0, 0, 0.08) 52%,
-    transparent 61%
-  );
-  animation: route-ripple 1.8s ease-out infinite;
+  background: #000;
+  animation: route-area-breathe 1.35s ease-in-out infinite;
 }
 
-@keyframes route-ripple {
-  0% {
-    opacity: 0;
-    transform: scale(0.55);
-  }
-  28% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.45);
-  }
+@keyframes route-area-breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.2; }
 }
 
 /* 发动态位置选择：可点击地图 + 自定义绿色定位针 */
