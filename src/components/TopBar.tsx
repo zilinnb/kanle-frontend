@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   User,
   UserRound,
-  Contact,
   Play,
   Pause,
   SkipBack,
@@ -667,7 +666,16 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
               className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors md:hidden ${iconClass}`}
               aria-label="友链"
             >
-              <Contact className="h-[18px] w-[18px]" />
+              <svg
+                viewBox="0 0 1024 1024"
+                className="h-[18px] w-[18px]"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M448 464a48 48 0 1 1-96 0 48 48 0 0 1 96 0z m176-48a48 48 0 1 0 0 96 48 48 0 0 0 0-96z m272 64v384a32 32 0 0 1-52.288 24.768l-97.024-79.424-97.088 79.424a32 32 0 0 1-40.512 0L512 809.344l-97.088 79.424a32 32 0 0 1-40.512 0l-97.088-79.424-97.024 79.424A32 32 0 0 1 128 864V480a384 384 0 1 1 768 0z m-64 0a320 320 0 0 0-640 0v316.48l65.088-53.248a32 32 0 0 1 40.512 0l97.088 79.424 97.024-79.424a32 32 0 0 1 40.576 0l97.024 79.424 97.088-79.424a32 32 0 0 1 40.512 0L832 796.48V480z"
+                />
+              </svg>
             </button>
             )}
 
