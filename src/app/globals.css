@@ -3215,3 +3215,34 @@ html:not(.site-intro-active) .site-intro {
 .comment-error {
   animation: comment-error-in 0.18s ease-out both;
 }
+
+/* 手机版友链图标点击动效 */
+.friends-icon-button {
+  position: relative;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.friends-icon-button--tap .friends-icon-svg {
+  animation: friends-icon-tap 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.friends-icon-button--tap::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  pointer-events: none;
+  animation: friends-icon-ring 0.5s ease-out both;
+}
+
+@keyframes friends-icon-tap {
+  0% { transform: scale(1) rotate(0deg); }
+  28% { transform: scale(0.72) rotate(-10deg); }
+  62% { transform: scale(1.18) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes friends-icon-ring {
+  0% { opacity: 0.45; transform: scale(0.65); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
