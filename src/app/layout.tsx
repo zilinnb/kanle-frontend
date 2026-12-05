@@ -8,6 +8,7 @@ import SiteSettingsSync from "@/components/SiteSettingsSync";
 import DesktopDecorationsGate from "@/components/DesktopDecorationsGate";
 import RouteLoading from "@/components/RouteLoading";
 import RouteTransition from "@/components/RouteTransition";
+import ExternalLinkGuard from "@/components/ExternalLinkGuard";
 import SiteIntro from "@/components/SiteIntro";
 import EmojiFadeController from "@/components/EmojiFadeController";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -141,10 +142,22 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
   if(location.pathname.indexOf('/admin')===0)return;
-  try{if(sessionStorage.getItem('kanle-skip-intro')==='1')return;}catch(e){}
-  var navEntry=performance.getEntriesByType('navigation')[0];
-  if(navEntry&&navEntry.type==='back_forward')return;
   var d=document.documentElement;
+  var skipIntro=false;
+  try{if(sessionStorage.getItem('kanle-skip-intro')==='1')skipIntro=true;}catch(e){}
+  var navEntry=performance.getEntriesByType('navigation')[0];
+  if(skipIntro||(navEntry&&navEntry.type==='back_forward')){
+    // 返回时不要 AI 对话动画，但不能白屏：盖一层纯呼吸遮罩
+    var veil=document.createElement('div');
+    veil.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--wechat-bg,#f5f5f5)';
+    d.appendChild(veil);
+    try{veil.animate([{opacity:0.55},{opacity:1}],{duration:900,direction:'alternate',iterations:Infinity});}catch(e){}
+    var removeVeil=function(){if(veil.parentNode)veil.parentNode.removeChild(veil);};
+    if(document.readyState==='complete')setTimeout(removeVeil,300);
+    else window.addEventListener('load',function(){setTimeout(removeVeil,300);},{once:true});
+    setTimeout(removeVeil,5000);
+    return;
+  }
   d.classList.add('site-intro-active');
   var root=document.getElementById('site-intro');
   if(!root){
@@ -181,6 +194,7 @@ export default async function RootLayout({
           <DesktopDecorationsGate />
           <RouteLoading />
           <RouteTransition />
+          <ExternalLinkGuard />
           <GlobalMusicManager />
           <MusicFloatingCard />
           <div id="site-shell">{children}</div>

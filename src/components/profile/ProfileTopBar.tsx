@@ -182,6 +182,7 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
     } catch {
       // ignore
     }
+    window.dispatchEvent(new Event("kanle:route-pending"));
     const goBack = () => {
       if (window.history.length > 1) router.back();
       else router.push("/");

@@ -88,12 +88,20 @@ export default function RouteLoading() {
     };
 
     const onPopState = () => schedule();
+    const onBackPending = () => {
+      // 返回按钮先触发呼吸，再执行 router.back()
+      clearTimers();
+      setPending(true);
+      hideTimerRef.current = setTimeout(() => setPending(false), 6000);
+    };
 
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPopState);
+    window.addEventListener("kanle:route-pending", onBackPending);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("kanle:route-pending", onBackPending);
       clearTimers();
     };
   }, []);
