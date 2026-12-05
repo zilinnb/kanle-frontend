@@ -3206,3 +3206,12 @@ html:not(.site-intro-active) .site-intro {
     animation-name: external-link-pop-out;
   }
 }
+
+/* 评论错误提示：小红条轻弹出现 */
+@keyframes comment-error-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.comment-error {
+  animation: comment-error-in 0.18s ease-out both;
+}

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react
 import { Comment } from "@/lib/mock-data";
 import { cravatarUrl } from "@/lib/avatar";
 import { getCurrentUser, CurrentUser } from "@/lib/auth";
-import { X, Smile, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, X, Smile, ChevronDown, ChevronUp } from "lucide-react";
 import { EMOJI_LIST, editableToShortcode } from "@/lib/emoji";
 import { getApiUrl } from "@/lib/api-fetch";
 
@@ -535,7 +535,10 @@ export default function CommentSection({
       <div className="mt-1.5 flex items-center justify-between px-1">
         <span className="text-[13px] text-wechat-time">
           {error ? (
-            <span className="text-red-500 dark:text-red-400">{error}</span>
+            <span className="comment-error inline-flex max-w-full items-center gap-1 rounded-md bg-red-50 px-2 py-1 text-[12px] text-red-500 dark:bg-red-500/10 dark:text-red-400">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 break-words">{error}</span>
+            </span>
           ) : content.length > 0 ? (
             `${content.length} 字`
           ) : (

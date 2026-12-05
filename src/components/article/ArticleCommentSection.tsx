@@ -7,7 +7,7 @@ import { cravatarUrl } from "@/lib/avatar";
 import { findParentComment, findRootCommentId } from "@/lib/comment-utils";
 import { getCurrentUser, CurrentUser } from "@/lib/auth";
 import { EMOJI_LIST, editableToShortcode, renderTextWithEmoji } from "@/lib/emoji";
-import { Smile, ThumbsUp, X, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Smile, ThumbsUp, X, ChevronDown, ChevronUp } from "lucide-react";
 import { getApiUrl } from "@/lib/api-fetch";
 
 const API_URL = getApiUrl();
@@ -784,7 +784,10 @@ export default function ArticleCommentSection({
         <div className="mt-1.5 flex items-center justify-between px-1">
           <span className="text-[13px] text-wechat-time">
             {inlineError ? (
-              <span className="text-red-500 dark:text-red-400">{inlineError}</span>
+              <span className="comment-error inline-flex max-w-full items-center gap-1 rounded-md bg-red-50 px-2 py-1 text-[12px] text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <span className="min-w-0 break-words">{inlineError}</span>
+              </span>
             ) : inlineContent.length > 0 ? (
               `${inlineContent.length} 字`
             ) : (
@@ -1009,7 +1012,10 @@ export default function ArticleCommentSection({
               <div className="mt-1.5 flex items-center justify-between px-1">
                 <span className="text-[13px] text-wechat-time">
                   {error ? (
-                    <span className="text-red-500 dark:text-red-400">{error}</span>
+                    <span className="comment-error inline-flex max-w-full items-center gap-1 rounded-md bg-red-50 px-2 py-1 text-[12px] text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span className="min-w-0 break-words">{error}</span>
+                    </span>
                   ) : content.length > 0 ? (
                     `${content.length} 字`
                   ) : (
