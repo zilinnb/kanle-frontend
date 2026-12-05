@@ -3218,8 +3218,6 @@ html:not(.site-intro-active) .site-intro {
 
 /* 手机版友链图标点击动效 */
 .friends-icon-button {
-  position: relative;
-  overflow: visible;
   -webkit-tap-highlight-color: transparent;
 }
 .friends-icon-button--tap .friends-icon-bar {
@@ -3236,16 +3234,6 @@ html:not(.site-intro-active) .site-intro {
 .friends-icon-button--tap .friends-icon-bar-3 {
   animation-delay: 140ms;
 }
-.friends-icon-button--tap::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 9999px;
-  border: 1.5px solid currentColor;
-  pointer-events: none;
-  animation: friends-icon-ring 0.5s ease-out both;
-}
-
 @keyframes friends-bar-cycle {
   0% { transform: translateX(0); opacity: 1; }
   18% { transform: translateX(80%); opacity: 0; }
@@ -3254,7 +3242,3 @@ html:not(.site-intro-active) .site-intro {
   100% { transform: translateX(0); opacity: 1; }
 }
 
-@keyframes friends-icon-ring {
-  0% { opacity: 0.45; transform: scale(0.65); }
-  100% { opacity: 0; transform: scale(1.55); }
-}
