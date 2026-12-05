@@ -174,9 +174,11 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   const [showFriends, setShowFriends] = useState(false);
   const [friendsIconAnim, setFriendsIconAnim] = useState(false);
   const friendsIconTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const friendsOpenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return () => {
       if (friendsIconTimer.current) clearTimeout(friendsIconTimer.current);
+      if (friendsOpenTimer.current) clearTimeout(friendsOpenTimer.current);
     };
   }, []);
   const [friendsTab, setFriendsTab] = useState<"friends" | "douban" | "rss">("friends");
@@ -671,12 +673,16 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
               type="button"
               onClick={() => {
                 if (friendsIconTimer.current) clearTimeout(friendsIconTimer.current);
+                if (friendsOpenTimer.current) clearTimeout(friendsOpenTimer.current);
                 setFriendsIconAnim(false);
                 requestAnimationFrame(() => setFriendsIconAnim(true));
-                friendsIconTimer.current = setTimeout(() => setFriendsIconAnim(false), 480);
-                setFriendsTab(friendLinks.length === 0 && hasDouban ? "douban" : "friends");
-                setShowUserMenu(false);
-                setShowFriends(true);
+                friendsIconTimer.current = setTimeout(() => setFriendsIconAnim(false), 900);
+                // 先让三根线依次消失/回来，再打开友链面板
+                friendsOpenTimer.current = setTimeout(() => {
+                  setFriendsTab(friendLinks.length === 0 && hasDouban ? "douban" : "friends");
+                  setShowUserMenu(false);
+                  setShowFriends(true);
+                }, 780);
               }}
               className={`friends-icon-button flex h-8 w-8 items-center justify-center rounded-full transition-colors md:hidden ${iconClass} ${
                 friendsIconAnim ? "friends-icon-button--tap" : ""
@@ -690,8 +696,19 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                 aria-hidden="true"
               >
                 <path
+                  className="friends-icon-bar friends-icon-bar-1"
                   fill="currentColor"
-                  d="M256 170.666667a42.666667 42.666667 0 0 0-42.666667 42.666666 42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667 42.666667 42.666667 0 0 0-42.666667-42.666666zM170.666667 469.333333a42.666667 42.666667 0 0 0-42.666667 42.666667 42.666667 42.666667 0 0 0 42.666667 42.666667h426.666666a42.666667 42.666667 0 0 0 42.666667-42.666667 42.666667 42.666667 0 0 0-42.666667-42.666667zM512 768a42.666667 42.666667 0 0 0-42.666667 42.666667 42.666667 42.666667 0 0 0 42.666667 42.666666h341.333333a42.666667 42.666667 0 0 0 42.666667-42.666666 42.666667 42.666667 0 0 0-42.666667-42.666667z"
+                  d="M256 170.666667a42.666667 42.666667 0 0 0-42.666667 42.666666 42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667 42.666667 42.666667 0 0 0-42.666667-42.666666z"
+                />
+                <path
+                  className="friends-icon-bar friends-icon-bar-2"
+                  fill="currentColor"
+                  d="M170.666667 469.333333a42.666667 42.666667 0 0 0-42.666667 42.666667 42.666667 42.666667 0 0 0 42.666667 42.666667h426.666666a42.666667 42.666667 0 0 0 42.666667-42.666667 42.666667 42.666667 0 0 0-42.666667-42.666667z"
+                />
+                <path
+                  className="friends-icon-bar friends-icon-bar-3"
+                  fill="currentColor"
+                  d="M512 768a42.666667 42.666667 0 0 0-42.666667 42.666667 42.666667 42.666667 0 0 0 42.666667 42.666666h341.333333a42.666667 42.666667 0 0 0 42.666667-42.666666 42.666667 42.666667 0 0 0-42.666667-42.666667z"
                 />
               </svg>
             </button>
