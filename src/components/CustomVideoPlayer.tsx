@@ -724,6 +724,22 @@ export default function CustomVideoPlayer({
         </div>
       </div>
       )}
+
+      {/* 极简模式（首页/文章内嵌视频）：桌面端 hover 只显示声音开关 */}
+      {!controls && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleMute();
+          }}
+          aria-label={muted ? "取消静音" : "静音"}
+          title={muted ? "打开声音" : "静音"}
+          className="absolute bottom-2 right-2 z-20 hidden h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 hover:bg-black/75 group-hover:opacity-100 md:flex"
+        >
+          <VolumeIcon className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }

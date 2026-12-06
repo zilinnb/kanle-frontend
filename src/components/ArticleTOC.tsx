@@ -20,6 +20,8 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [allExpanded, setAllExpanded] = useState(false);
   const [tocPanelHeight, setTocPanelHeight] = useState(0);
+  // 点击章节后平滑滚动期间锁定 scroll spy，避免左侧指示线来回跳两次
+  const spyLockRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const tocPanelRef = useRef<HTMLDivElement>(null);
@@ -177,6 +179,7 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
     if (!scrollRoot) return;
 
     const onScroll = () => {
+      if (Date.now() < spyLockRef.current) return;
       const scrollRect = scrollRoot.getBoundingClientRect();
       let current = "";
       for (const h of headings) {
@@ -250,6 +253,8 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
     e.preventDefault();
     const targetEl = resolveHeadingElement(heading);
     if (!targetEl) return;
+    // 平滑滚动完成前不要让 scroll spy 反复改 activeId（否则指示线会上下跳）
+    spyLockRef.current = Date.now() + 900;
 
     const scrollRoot = document.getElementById("scroll-root");
     const rootIsRealScroller =
