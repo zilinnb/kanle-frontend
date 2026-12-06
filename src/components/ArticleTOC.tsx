@@ -42,16 +42,100 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
     const articleContent = document.querySelector(".article-content");
     if (!articleContent) return;
 
-    const els = Array.from(
-      articleContent.querySelectorAll("h2, h3")
-    ) as HTMLElement[];
+    type Candidate = { el: HTMLElement; text: string; level: 2 | 3 };
 
-    const items: Heading[] = els.map((el, i) => {
+    const candidates: Candidate[] = [];
+
+    // 1) 自己编辑器写的标准标题
+    articleContent.querySelectorAll<HTMLElement>("h1, h2, h3").forEach((el) => {
       const text = el.textContent?.trim() || "";
-      if (!el.id) {
-        el.id = `article-heading-${i}`;
-      }
-      return { id: el.id, text, level: el.tagName === "H2" ? 2 : 3, element: el };
+      if (!text) return;
+      candidates.push({
+        el,
+        text,
+        level: el.tagName === "H1" || el.tagName === "H2" ? 2 : 3,
+      });
+    });
+
+    // 2) 外部编辑器（秀米/公众号）常用带背景/边框/大字的 section/p 模拟标题，
+    //    这类内容没有 h1~h3，需要按视觉样式识别出来。
+    const richBlocks = articleContent.querySelectorAll<HTMLElement>(".article-rich-html");
+    richBlocks.forEach((rich) => {
+      const richRect = rich.getBoundingClientRect();
+      const nodes = rich.querySelectorAll<HTMLElement>(
+        "p, section, div, strong, b, span"
+      );
+
+      nodes.forEach((el) => {
+        const text = (el.textContent || "").trim();
+        if (text.length < 2 || text.length > 50) return;
+        if (el.querySelector("img, video, iframe, audio")) return;
+
+        const style = window.getComputedStyle(el);
+        const fontSize = parseFloat(style.fontSize) || 16;
+        const fontWeight = parseInt(style.fontWeight, 10) || 400;
+
+        // 向上找几层，识别“深色/彩色底块 + 白字”这类标题容器
+        let bgEl: HTMLElement | null = el;
+        let hasBackground = false;
+        let hasBorder = false;
+        for (let depth = 0; depth < 5 && bgEl && bgEl !== rich.parentElement; depth += 1) {
+          const s = window.getComputedStyle(bgEl);
+          const bg = s.backgroundColor;
+          if (bg && bg !== "transparent" && !/rgba?\([^)]*,\s*0\)$/.test(bg)) {
+            // 忽略整篇文章的纯白/纯浅色底，只把有颜色或有对比的底块当标题
+            const rgb = bg.match(/\d+/g)?.map(Number) || [];
+            const nearWhite =
+              rgb.length >= 3 && rgb[0] >= 240 && rgb[1] >= 240 && rgb[2] >= 240;
+            if (!nearWhite) hasBackground = true;
+          }
+          if (
+            (parseFloat(s.borderLeftWidth) || 0) >= 2 ||
+            (parseFloat(s.borderBottomWidth) || 0) >= 2
+          ) {
+            hasBorder = true;
+          }
+          bgEl = bgEl.parentElement;
+        }
+
+        const largeText = fontSize >= 18;
+        const strongText = fontWeight >= 700 && fontSize >= 16;
+        const headingLike = hasBackground || hasBorder || largeText || strongText;
+        if (!headingLike) return;
+
+        // 背景块标题通常内部还有一个同文本的 p，取最外层可点击区域
+        const rect = el.getBoundingClientRect();
+        if (rect.height <= 0 || rect.width <= 0) return;
+        // 跳过占据整页的大容器，避免把正文段落误判成标题
+        if (richRect.height > 0 && rect.height > richRect.height * 0.6) return;
+
+        candidates.push({
+          el,
+          text,
+          level: largeText || hasBackground ? 2 : 3,
+        });
+      });
+    });
+
+    // 按 DOM 顺序排列，并按文本去重（嵌套容器只保留最外层标题）
+    const unique: Candidate[] = [];
+    const seen = new Set<string>();
+    candidates
+      .filter((c) => c.el.isConnected)
+      .sort((a, b) => {
+        const position = a.el.compareDocumentPosition(b.el);
+        return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+      })
+      .forEach((c) => {
+        const key = c.text;
+        if (seen.has(key)) return;
+        seen.add(key);
+        unique.push(c);
+      });
+
+    const items: Heading[] = unique.map((c, i) => {
+      if (!c.el.id) c.el.id = `article-heading-${i}`;
+      return { id: c.el.id, text: c.text, level: c.level, element: c.el };
     });
 
     setHeadings(items.filter((h) => h.text.length > 0));
