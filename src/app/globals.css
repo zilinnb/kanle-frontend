@@ -3351,3 +3351,19 @@ html:not(.site-intro-active) .site-intro {
   width: 100% !important;
   margin: 12px 0;
 }
+
+/* ===== 第三方编辑器/公众号富文本在夜间模式的适配 =====
+ * 外部文章常写死白色背景和深色文字，无法靠变量覆盖。
+ * 用 invert + hue-rotate 统一反转明暗；图片/视频/iframe 再反转回来，
+ * 避免照片和封面颜色被破坏。
+ */
+.dark .article-rich-html {
+  filter: invert(1) hue-rotate(180deg);
+}
+.dark .article-rich-html img,
+.dark .article-rich-html video,
+.dark .article-rich-html iframe,
+.dark .article-rich-html canvas,
+.dark .article-rich-html svg {
+  filter: invert(1) hue-rotate(180deg);
+}
