@@ -113,6 +113,7 @@ export default function AdminArticlesPage() {
     if (!selectedIds.length || summarizing) return;
     setSummarizing(true);
     let done = 0;
+    let firstError = "";
     try {
       for (const id of selectedIds) {
         const article = articles.find((item) => item.id === id);
@@ -126,9 +127,16 @@ export default function AdminArticlesPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title: full.title || article.title, html: full.content || "" }),
           });
-          if (!summaryRes.ok) continue;
+          if (!summaryRes.ok) {
+            const err = await summaryRes.json().catch(() => ({}));
+            if (!firstError) firstError = err?.message || `AI 接口返回 ${summaryRes.status}`;
+            continue;
+          }
           const summaryData = await summaryRes.json().catch(() => ({}));
-          if (!summaryData.summary) continue;
+          if (!summaryData.summary) {
+            if (!firstError) firstError = "AI 未返回概括内容";
+            continue;
+          }
           const saveRes = await apiFetch(`/posts/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -140,14 +148,21 @@ export default function AdminArticlesPage() {
               prev.map((item) => (item.id === id ? { ...item, aiSummary: summaryData.summary } : item))
             );
           }
-        } catch {
+        } catch (err) {
           // 单篇失败不阻塞其余文章
+          if (!firstError) {
+            firstError = err instanceof Error ? err.message : "生成失败";
+          }
         }
       }
     } finally {
       setSummarizing(false);
       setSelectedIds([]);
-      alert(`已生成 ${done} 篇文章的 AI 概括`);
+      if (done > 0) {
+        alert(`已生成 ${done} 篇文章的 AI 概括`);
+      } else {
+        alert(firstError || "AI 概括生成失败，请检查 AI 接口配置");
+      }
     }
   };
   return (

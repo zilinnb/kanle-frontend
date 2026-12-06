@@ -49,6 +49,14 @@ export const RichHtml = Node.create({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(RichHtmlNodeView);
+    return ReactNodeViewRenderer(RichHtmlNodeView, {
+      // 富文本块内部是原生 contentEditable，ProseMirror 不要拦截点击/输入，
+      // 否则用户点进去无法获得光标。
+      stopEvent: ({ event }) => {
+        const target = event.target as HTMLElement | null;
+        return !!target?.closest?.(".rich-html-editable");
+      },
+      ignoreMutation: () => true,
+    });
   },
 });

@@ -3367,3 +3367,9 @@ html:not(.site-intro-active) .site-intro {
 .dark .article-rich-html svg {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* 富文本块内部可编辑：恢复鼠标事件与文本光标 */
+.rich-html-editable {
+  pointer-events: auto;
+  cursor: text;
+}

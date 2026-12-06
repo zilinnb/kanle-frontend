@@ -67,7 +67,15 @@ export default function RichHtmlNodeView({
         contentEditable
         suppressContentEditableWarning
         spellCheck={false}
-        onMouseDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => {
+          e.stopPropagation();
+          // ProseMirror 的 NodeView 点击可能先 preventDefault，手动把焦点交给可编辑区
+          requestAnimationFrame(() => contentRef.current?.focus());
+        }}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          requestAnimationFrame(() => contentRef.current?.focus());
+        }}
         onInput={scheduleSync}
         onBlur={syncToEditor}
         title="可直接编辑这里的文字"
