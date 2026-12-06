@@ -35,6 +35,8 @@ function enhanceBilibiliSrc(rawSrc: string): string {
 
 export default function VideoEmbedNodeView({
   node,
+  editor,
+  getPos,
   deleteNode,
   updateAttributes,
   selected,
@@ -70,6 +72,26 @@ export default function VideoEmbedNodeView({
   const stopInteraction = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+  };
+
+  /** 点击视频下方空白区域：确保后面有可输入段落，并把光标放进去 */
+  const focusAfterNode = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const pos = getPos();
+    if (typeof pos !== "number") return;
+    const after = pos + node.nodeSize;
+    const next = editor.state.doc.nodeAt(after);
+    if (next?.type.name === "paragraph") {
+      editor.chain().setTextSelection(after + 1).focus().run();
+    } else {
+      editor
+        .chain()
+        .insertContentAt(after, { type: "paragraph" })
+        .setTextSelection(after + 1)
+        .focus()
+        .run();
+    }
   };
 
   // ── B站嵌入：iframe 预览 ──
@@ -232,6 +254,15 @@ export default function VideoEmbedNodeView({
         {!video.embedCode && (video.source === "upload" || video.source === "url") && renderInline()}
         {!video.embedCode && !video.source && renderParse()}
       </div>
+
+      {/* 视频下方可点击空白：点击后直接继续输入，不再出现“点这里没光标” */}
+      <div
+        contentEditable={false}
+        className="mt-1 h-5 cursor-text"
+        onMouseDown={focusAfterNode}
+        aria-label="继续在视频后输入"
+        title="点击继续输入"
+      />
 
       {/* 编辑面板 */}
       {showPanel && (

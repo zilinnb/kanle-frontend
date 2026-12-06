@@ -3398,3 +3398,23 @@ html:not(.site-intro-active) .site-intro {
 .video-info-link:active {
   transform: translateX(1px) scale(0.995);
 }
+
+/* 文章内视频来源链接与动态页完全一致：灰色、无下划线、淡入淡出+轻微位移 */
+.article-content a.video-info-link,
+.rich-content a.video-info-link {
+  color: var(--wechat-time) !important;
+  text-decoration: none !important;
+  opacity: 1;
+  transition: color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+.article-content a.video-info-link:hover,
+.rich-content a.video-info-link:hover {
+  color: var(--wechat-text) !important;
+  text-decoration: none !important;
+  transform: translateX(2px);
+}
+.article-content a.video-info-link:active,
+.rich-content a.video-info-link:active {
+  opacity: 0.55;
+  transform: translateX(1px) scale(0.995);
+}
