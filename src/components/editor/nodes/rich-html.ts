@@ -15,7 +15,8 @@ export const RichHtml = Node.create({
   name: "richHtml",
   group: "block",
   atom: true,
-  draggable: true,
+  // 富文本整体禁止拖动：拖拽 atom 会在 drop 时复制一份完整文章，造成内容重复
+  draggable: false,
   selectable: true,
 
   addAttributes() {

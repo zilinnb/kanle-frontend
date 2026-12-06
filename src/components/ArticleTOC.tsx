@@ -12,6 +12,20 @@ interface Heading {
   element: HTMLElement;
 }
 
+/** 找到真正会滚动的祖先容器；文章页桌面端是 #scroll-root，其他情况是 window */
+function findScrollParent(el: HTMLElement): HTMLElement | null {
+  let node = el.parentElement;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const style = window.getComputedStyle(node);
+    const canScrollY =
+      (style.overflowY === "auto" || style.overflowY === "scroll" || style.overflowY === "overlay") &&
+      node.scrollHeight > node.clientHeight + 1;
+    if (canScrollY) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
 export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summary?: string }) {
   const minimal = useSiteSettings((s) => s.minimalMode);
   const [headings, setHeadings] = useState<Heading[]>([]);
@@ -144,8 +158,12 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(extractHeadings, 300);
-    return () => clearTimeout(timer);
+    // 富文本/视频等内容可能分多次 hydration，多扫描几次，
+    // 避免外部粘贴文章的标题在首次 300ms 时还没挂载出来。
+    const timers = [300, 900, 1800, 3000].map((delay) =>
+      setTimeout(extractHeadings, delay)
+    );
+    return () => timers.forEach((timer) => clearTimeout(timer));
   }, [extractHeadings]);
 
   // TopBar: top-6(24px) + h-12(48px) = 72px；scroll-root 从 top-6(24px) 开始
@@ -163,6 +181,15 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
       const tag = heading.level === 2 ? "h2" : "h3";
       const candidates = document.querySelectorAll(`.article-content ${tag}`);
       for (const el of candidates) {
+        if (el.textContent?.trim() === heading.text) {
+          return el as HTMLElement;
+        }
+      }
+      // 外部粘贴的标题可能不是 h2/h3，按文本在正文里兜底查找
+      const fallback = document.querySelectorAll(
+        ".article-content h1, .article-content h2, .article-content h3, .article-content h4, .article-content p, .article-content strong, .article-content span"
+      );
+      for (const el of fallback) {
         if (el.textContent?.trim() === heading.text) {
           return el as HTMLElement;
         }
@@ -256,24 +283,29 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
     // 平滑滚动完成前不要让 scroll spy 反复改 activeId（否则指示线会上下跳）
     spyLockRef.current = Date.now() + 900;
 
-    const scrollRoot = document.getElementById("scroll-root");
-    const rootIsRealScroller =
-      !!scrollRoot &&
-      window.getComputedStyle(scrollRoot).overflowY !== "visible" &&
-      scrollRoot.scrollHeight > scrollRoot.clientHeight + 1;
-
-    if (scrollRoot && rootIsRealScroller) {
-      const scrollRect = scrollRoot.getBoundingClientRect();
+    // 自动找真正滚动的祖先，不再硬编码 #scroll-root
+    const scroller = findScrollParent(targetEl);
+    if (scroller) {
+      const scrollRect = scroller.getBoundingClientRect();
       const headingRect = targetEl.getBoundingClientRect();
-      const top = scrollRoot.scrollTop + (headingRect.top - scrollRect.top) - SCROLL_OFFSET;
-      scrollRoot.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      const top = scroller.scrollTop + (headingRect.top - scrollRect.top) - SCROLL_OFFSET;
+      scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     } else {
-      // 手机端 #scroll-root 不承担滚动（window 滚动），需要直接滚 window
       const headingRect = targetEl.getBoundingClientRect();
       const top = window.scrollY + headingRect.top - SCROLL_OFFSET;
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
     setActiveId(heading.id);
+
+    // 极端情况下（自定义滚动容器判断失败 / 浏览器拦截 smooth），兜底原生滚动
+    window.setTimeout(() => {
+      const rect = targetEl.getBoundingClientRect();
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+      const visible = rect.top >= 0 && rect.top < viewportHeight - 40;
+      if (!visible) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 800);
   };
 
   const tocBody = (

@@ -136,13 +136,17 @@ export default function RichHtmlNodeView({
       className={`rich-html-node ${selected ? "is-selected" : ""}`}
       contentEditable={false}
       data-rich-html-node
-      data-drag-handle
     >
       <div
         ref={contentRef}
         className="article-rich-html rich-html-preview rich-html-editable"
         contentEditable
         suppressContentEditableWarning
+        draggable={false}
+        onDragStart={(e) => {
+          // 禁止把富文本内部选中的文字拖到别处，避免复制出多余内容
+          e.preventDefault();
+        }}
         spellCheck={false}
         onMouseDown={(e) => {
           e.stopPropagation();
