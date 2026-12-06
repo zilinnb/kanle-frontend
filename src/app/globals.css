@@ -36,12 +36,17 @@
   /* ImageGrid 单图尺寸 — 桌面端增大（配合 600px 卡片宽度） */
   --single-img-max: 280px;
   --single-img-height: 240px;
+  /* 单张实况图单独限制，避免比普通图显得过大 */
+  --single-live-max: 220px;
+  --single-live-height: 190px;
 }
 
 @media (min-width: 768px) {
   :root {
     --single-img-max: 320px;
     --single-img-height: 280px;
+    --single-live-max: 250px;
+    --single-live-height: 215px;
   }
 }
 
