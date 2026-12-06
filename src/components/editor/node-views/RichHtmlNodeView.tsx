@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { sanitizeHtml } from "@/lib/sanitize";
+import {
+  clearRichInsertionCaret,
+  setRichInsertionCaret,
+} from "@/lib/rich-caret";
 
 /**
  * 富文本块在编辑器内的可编辑预览。
@@ -13,6 +17,8 @@ import { sanitizeHtml } from "@/lib/sanitize";
  */
 export default function RichHtmlNodeView({
   node,
+  editor,
+  getPos,
   updateAttributes,
   selected,
 }: NodeViewProps) {
@@ -52,6 +58,77 @@ export default function RichHtmlNodeView({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(syncToEditor, 320);
   }, [syncToEditor]);
+
+  // 记录富文本内部的光标位置，供“在光标处插入视频/音乐/图片”使用
+  const captureCaret = useCallback(() => {
+    const el = contentRef.current;
+    const selection = window.getSelection();
+    if (!el || !selection || selection.rangeCount === 0) return;
+    const anchor = selection.anchorNode;
+    if (!anchor || !el.contains(anchor)) return;
+    const range = selection.getRangeAt(0);
+    const pos = getPos();
+    if (typeof pos !== "number") return;
+
+    const beforeRange = document.createRange();
+    const afterRange = document.createRange();
+    try {
+      beforeRange.selectNodeContents(el);
+      beforeRange.setEnd(range.startContainer, range.startOffset);
+      afterRange.selectNodeContents(el);
+      afterRange.setStart(range.startContainer, range.startOffset);
+    } catch {
+      return;
+    }
+    const serialize = (fragment: DocumentFragment) => {
+      const div = document.createElement("div");
+      div.appendChild(fragment);
+      return div.innerHTML;
+    };
+
+    setRichInsertionCaret({
+      editor,
+      nodePos: pos,
+      beforeHtml: serialize(beforeRange.cloneContents()),
+      afterHtml: serialize(afterRange.cloneContents()),
+      contentEl: el,
+      updatedAt: Date.now(),
+    });
+  }, [editor, getPos]);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    const onSelectionChange = () => {
+      const selection = window.getSelection();
+      const anchor = selection?.anchorNode;
+      if (anchor && el.contains(anchor)) {
+        captureCaret();
+        return;
+      }
+      // 光标移动到普通正文（富文本块之外）时，作废旧的光标位置
+      const anchorEl =
+        anchor && anchor.nodeType === Node.ELEMENT_NODE
+          ? (anchor as HTMLElement)
+          : anchor?.parentElement || null;
+      if (anchorEl?.closest(".ProseMirror")) {
+        clearRichInsertionCaret(editor);
+      }
+    };
+
+    document.addEventListener("selectionchange", onSelectionChange);
+    el.addEventListener("keyup", captureCaret);
+    el.addEventListener("mouseup", captureCaret);
+    el.addEventListener("input", captureCaret);
+    return () => {
+      document.removeEventListener("selectionchange", onSelectionChange);
+      el.removeEventListener("keyup", captureCaret);
+      el.removeEventListener("mouseup", captureCaret);
+      el.removeEventListener("input", captureCaret);
+      clearRichInsertionCaret(editor);
+    };
+  }, [captureCaret, editor]);
 
   return (
     <NodeViewWrapper

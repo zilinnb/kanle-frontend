@@ -21,6 +21,7 @@ import { DoubanEmbed } from "./editor/nodes/douban-embed";
 import { ArticleEmbed } from "./editor/nodes/article-embed";
 import { LinkCardNode } from "./editor/nodes/link-card";
 import { RichHtml } from "./editor/nodes/rich-html";
+import { Fragment } from "@tiptap/pm/model";
 import type { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import { ImageGroup, countToLayout, layoutMaxImages, type ImageGroupItem, type ImageGroupLayout } from "./editor/nodes/image-group";
@@ -42,6 +43,10 @@ import { markdownToHtml } from "@/lib/markdown";
 import { normalizeInlineEmoji } from "@/lib/emoji";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { localizePastedImages, shouldPasteAsRichHtml } from "@/lib/rich-html";
+import {
+  clearRichInsertionCaret,
+  getRichInsertionCaret,
+} from "@/lib/rich-caret";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 import type { PostMusic, PostVideo, PostDouban, LinkCard } from "@/lib/mock-data";
 
@@ -371,22 +376,60 @@ export default function ArticleEditor({
   const insertContentSafely = useCallback(
     (content: unknown) => {
       if (!editor) return;
-      const { state } = editor;
-      const selection = state.selection;
-      const selectedRich =
-        selection instanceof NodeSelection &&
-        selection.node.type.name === "richHtml";
+      const { state, schema } = editor;
+      const payload = content as any;
 
-      if (selectedRich) {
-        const pos = selection.to;
+      const contentNode = (() => {
+        if (payload?.type === "text") {
+          const marks = (payload.marks || [])
+            .map((mark: any) => schema.marks[mark.type]?.create(mark.attrs))
+            .filter(Boolean);
+          return schema.nodes.paragraph.create(
+            null,
+            schema.text(String(payload.text || ""), marks)
+          );
+        }
+        return schema.nodeFromJSON(payload);
+      })();
+
+      // 光标位于富文本块内部：把富文本在光标处拆成前后两段，
+      // 视频/音乐/图片插在中间，文章其余内容完整保留。
+      const caret = getRichInsertionCaret(editor);
+      if (caret) {
+        const currentNode = state.doc.nodeAt(caret.nodePos);
+        if (currentNode?.type.name === "richHtml") {
+          const children: PMNode[] = [];
+          if (caret.beforeHtml.trim()) {
+            children.push(schema.nodes.richHtml.create({ html: caret.beforeHtml }));
+          }
+          children.push(contentNode);
+          if (caret.afterHtml.trim()) {
+            children.push(schema.nodes.richHtml.create({ html: caret.afterHtml }));
+          } else {
+            children.push(schema.nodes.paragraph.create());
+          }
+          const tr = state.tr.replaceWith(
+            caret.nodePos,
+            caret.nodePos + currentNode.nodeSize,
+            Fragment.fromArray(children)
+          );
+          editor.view.dispatch(tr.scrollIntoView());
+          clearRichInsertionCaret(editor);
+          return;
+        }
+      }
+
+      const selection = state.selection;
+      // 选中任何块级节点时，不覆盖它，而是插到它后面
+      if (selection instanceof NodeSelection) {
         editor
           .chain()
-          .insertContentAt(pos, [content as any, { type: "paragraph" }])
+          .insertContentAt(selection.to, [contentNode.toJSON(), { type: "paragraph" }])
           .focus()
           .run();
         return;
       }
-      editor.chain().focus().insertContent(content as any).run();
+      editor.chain().focus().insertContent(contentNode.toJSON()).run();
     },
     [editor]
   );
