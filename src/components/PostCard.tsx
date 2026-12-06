@@ -10,7 +10,7 @@ import { resolveAvatar } from "@/lib/avatar";
 import { normalizeImages } from "@/lib/post-image";
 import { isCdnUrl } from "@/lib/upload";
 import { getCurrentUser } from "@/lib/auth";
-import { renderContent } from "@/lib/sanitize";
+import { renderContent, htmlToPlainText } from "@/lib/sanitize";
 import { useMusicPlayer, resolvePostMusicUrl } from "@/lib/music-player-store";
 import { useEditPost } from "@/lib/edit-post-store";
 import { useSiteSettings, getImageUrl } from "@/lib/site-settings-store";
@@ -55,7 +55,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
   const router = useRouter();
   const isArticle = post.type === "article";
   const articleDetailUrl = `/articles/${post.shortId || post.id}`;
-  const articleExcerpt = post.excerpt || stripRichEmbeds(post.content || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+  const articleExcerpt = (post.excerpt || "").trim() || htmlToPlainText(stripRichEmbeds(post.content || ""));
   const [likes, setLikes] = useState<Array<{ name: string; email?: string }>>(post.likes || []);
   const [liked, setLiked] = useState(false);
   const [liking, setLiking] = useState(false);

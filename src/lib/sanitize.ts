@@ -318,3 +318,35 @@ export function renderContent(content: string): string {
   const withEmoji = normalizeInlineEmoji(replaceEmojiShortcodes(html));
   return applyCdnToImgSrc(withEmoji);
 }
+
+/**
+ * 从富文本内容提取纯文本（用于首页文章卡片摘要）。
+ * 会先展开富文本块，避免把转义后的 HTML 源码当成摘要显示。
+ */
+export function htmlToPlainText(content: string): string {
+  if (!content) return "";
+  if (typeof document === "undefined") {
+    return content
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const expanded = expandRichHtml(normalizeMediaTags(content));
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div id="__plain">${expanded}</div>`, "text/html");
+  const root = doc.getElementById("__plain");
+  if (!root) return "";
+  root.querySelectorAll("script,style,noscript,template").forEach((node) => node.remove());
+  root.querySelectorAll("br").forEach((node) => node.replaceWith(" "));
+  root
+    .querySelectorAll("p,div,section,article,li,h1,h2,h3,h4,h5,h6,blockquote")
+    .forEach((node) => node.append(" "));
+  return (root.textContent || "").replace(/\s+/g, " ").trim();
+}
