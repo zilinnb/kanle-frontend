@@ -22,7 +22,7 @@ import { ArticleEmbed } from "./editor/nodes/article-embed";
 import { LinkCardNode } from "./editor/nodes/link-card";
 import { RichHtml } from "./editor/nodes/rich-html";
 import type { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import type { NodeSelection } from "@tiptap/pm/state";
+import { NodeSelection } from "@tiptap/pm/state";
 import { ImageGroup, countToLayout, layoutMaxImages, type ImageGroupItem, type ImageGroupLayout } from "./editor/nodes/image-group";
 import { SlashCommand } from "./editor/slash-command/slash-command";
 import { TrailingParagraph } from "./editor/extensions/trailing-paragraph";
@@ -363,6 +363,34 @@ export default function ArticleEditor({
     },
   });
 
+  /**
+   * 富文本块是可编辑的 atom；当光标还停留在被选中的富文本块上时，
+   * 直接 insertContent 会把整个富文本块替换掉，导致文章消失。
+   * 这里统一把插入位置改到富文本块之后，并补一个空段落。
+   */
+  const insertContentSafely = useCallback(
+    (content: unknown) => {
+      if (!editor) return;
+      const { state } = editor;
+      const selection = state.selection;
+      const selectedRich =
+        selection instanceof NodeSelection &&
+        selection.node.type.name === "richHtml";
+
+      if (selectedRich) {
+        const pos = selection.to;
+        editor
+          .chain()
+          .insertContentAt(pos, [content as any, { type: "paragraph" }])
+          .focus()
+          .run();
+        return;
+      }
+      editor.chain().focus().insertContent(content as any).run();
+    },
+    [editor]
+  );
+
   // Sync external value changes to editor (e.g., when loading article for editing)
   useEffect(() => {
     if (!editor) return;
@@ -393,11 +421,11 @@ export default function ArticleEditor({
       if (!url) return;
       const finalUrl = url.startsWith("http") ? url : `https://${url}`;
       if (editor.state.selection.empty) {
-        editor.chain().focus().insertContent({
+        insertContentSafely({
           type: "text",
           text: finalUrl,
           marks: [{ type: "link", attrs: { href: finalUrl, target: "_blank", rel: "noopener noreferrer" } }],
-        }).run();
+        });
       } else {
         editor.chain().focus().setLink({ href: finalUrl, target: "_blank", rel: "noopener noreferrer" }).run();
       }
@@ -437,10 +465,10 @@ export default function ArticleEditor({
       setUploading(true);
       try {
         const url = await uploadImage(file, token);
-        editor.chain().focus().setImage({
-          src: url,
-          alt: "",
-        } as any).run();
+        insertContentSafely({
+          type: "image",
+          attrs: { src: url, alt: "" },
+        });
         // Apply style via setAttributes (CustomImage supports style attr)
         // The style is applied through the image node's style attribute
       } catch (err) {
@@ -455,10 +483,10 @@ export default function ArticleEditor({
   // Insert image group
   const handleInsertImageGroup = useCallback(() => {
     if (!editor) return;
-    editor.chain().focus().insertContent({
+    insertContentSafely({
       type: "imageGroup",
       attrs: { images: [], layout: "triple" },
-    }).run();
+    });
   }, [editor]);
 
   const onFileChange = useCallback(
@@ -483,10 +511,10 @@ export default function ArticleEditor({
   const handleMusicConfirm = useCallback(
     (music: PostMusic) => {
       if (!editor) return;
-      editor.chain().focus().insertContent({
+      insertContentSafely({
         type: "musicEmbed",
         attrs: { payload: encodePayload(music) },
-      }).run();
+      });
       setShowMusicPanel(false);
     },
     [editor]
@@ -495,10 +523,10 @@ export default function ArticleEditor({
   const handleVideoConfirm = useCallback(
     (video: PostVideo) => {
       if (!editor) return;
-      editor.chain().focus().insertContent({
+      insertContentSafely({
         type: "videoEmbed",
         attrs: { payload: encodePayload(video) },
-      }).run();
+      });
       setShowVideoPanel(false);
     },
     [editor]
@@ -507,10 +535,10 @@ export default function ArticleEditor({
   const handleDoubanSelect = useCallback(
     (item: PostDouban) => {
       if (!editor) return;
-      editor.chain().focus().insertContent({
+      insertContentSafely({
         type: "doubanEmbed",
         attrs: { payload: encodePayload(item) },
-      }).run();
+      });
       setShowDoubanPicker(false);
     },
     [editor]
@@ -519,10 +547,10 @@ export default function ArticleEditor({
   const handleArticleSelect = useCallback(
     (article: ArticleEmbedData) => {
       if (!editor) return;
-      editor.chain().focus().insertContent({
+      insertContentSafely({
         type: "articleEmbed",
         attrs: { payload: encodePayload(article) },
-      }).run();
+      });
       setShowArticlePicker(false);
     },
     [editor]
@@ -531,7 +559,7 @@ export default function ArticleEditor({
   const handleLinkCardConfirm = useCallback(
     (card: LinkCard) => {
       if (!editor) return;
-      editor.chain().focus().insertContent({
+      insertContentSafely({
         type: "linkCard",
         attrs: {
           href: card.url,
@@ -540,7 +568,7 @@ export default function ArticleEditor({
           image: card.image ? toAbsoluteUrl(card.image) : "",
           siteName: card.siteName || "",
         },
-      }).run();
+      });
       setShowLinkCardPanel(false);
     },
     [editor]
