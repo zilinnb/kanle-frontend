@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { List, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { List, Sparkles, ChevronDown } from "lucide-react";
 import { useDockReveal } from "@/lib/use-dock-reveal";
 import { useSiteSettings } from "@/lib/site-settings-store";
 
@@ -34,6 +34,8 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [allExpanded, setAllExpanded] = useState(false);
   const [tocPanelHeight, setTocPanelHeight] = useState(0);
+  const [expandedParents, setExpandedParents] = useState<Set<string>>(new Set());
+  const [showAllChapters, setShowAllChapters] = useState(false);
   // 点击章节后平滑滚动期间锁定 scroll spy，避免左侧指示线来回跳两次
   const spyLockRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -165,6 +167,29 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
     );
     return () => timers.forEach((timer) => clearTimeout(timer));
   }, [extractHeadings]);
+
+  // 按层级整理：二级标题作为父项，三级标题收进父项
+  const tocGroups = useMemo(() => {
+    const groups: { parent: Heading; children: Heading[] }[] = [];
+    headings.forEach((heading) => {
+      if (heading.level === 2 || groups.length === 0) {
+        groups.push({ parent: heading, children: [] });
+      } else {
+        groups[groups.length - 1].children.push(heading);
+      }
+    });
+    return groups;
+  }, [headings]);
+
+  const hasNestedChapters = tocGroups.some((group) => group.children.length > 0);
+  const allNestedExpanded =
+    hasNestedChapters &&
+    tocGroups
+      .filter((group) => group.children.length > 0)
+      .every((group) => expandedParents.has(group.parent.id));
+  const visibleGroups =
+    showAllChapters || tocGroups.length <= 8 ? tocGroups : tocGroups.slice(0, 8);
+  const hiddenGroupCount = Math.max(0, tocGroups.length - 8);
 
   // TopBar: top-6(24px) + h-12(48px) = 72px；scroll-root 从 top-6(24px) 开始
   // 需要偏移 72-24=48px 才不被遮挡，再加 ~12px 视觉缓冲
@@ -315,25 +340,111 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
         <p className="py-5 text-center text-xs text-wechat-time">暂无标题</p>
       ) : (
         <nav className="space-y-0.5">
-          {headings.map((h) => (
-            <a
-              key={h.id}
-              href={`#${h.id}`}
-              onClick={(e) => handleClick(e, h)}
-              className={`relative block rounded-lg py-1.5 pr-2 text-[12.5px] leading-[1.7] transition-colors ${
-                h.level === 3 ? "pl-5" : "pl-3"
-              } ${
-                activeId === h.id
-                  ? "font-medium text-wechat-text"
-                  : "text-wechat-time hover:text-wechat-text"
-              }`}
+          {hasNestedChapters && (
+            <div className="mb-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  setExpandedParents(
+                    allNestedExpanded
+                      ? new Set()
+                      : new Set(
+                          tocGroups
+                            .filter((group) => group.children.length > 0)
+                            .map((group) => group.parent.id)
+                        )
+                  )
+                }
+                className="rounded-md px-1.5 py-0.5 text-[11px] text-wechat-time transition-colors hover:text-wechat-text"
+              >
+                {allNestedExpanded ? "收起子目录" : "展开子目录"}
+              </button>
+            </div>
+          )}
+
+          {visibleGroups.map(({ parent, children }) => {
+            const expanded = expandedParents.has(parent.id);
+            const active = activeId === parent.id;
+            return (
+              <div key={parent.id}>
+                <div className="flex items-center gap-0.5">
+                  <a
+                    href={`#${parent.id}`}
+                    onClick={(e) => handleClick(e, parent)}
+                    className={`relative block min-w-0 flex-1 rounded-lg py-1.5 pl-3 pr-2 text-[12.5px] leading-[1.7] transition-colors ${
+                      active
+                        ? "font-medium text-wechat-text"
+                        : "text-wechat-time hover:text-wechat-text"
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute left-0 top-2 h-3.5 w-[2px] rounded-full bg-wechat-text" />
+                    )}
+                    <span className="line-clamp-2">{parent.text}</span>
+                  </a>
+                  {children.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedParents((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(parent.id)) next.delete(parent.id);
+                          else next.add(parent.id);
+                          return next;
+                        })
+                      }
+                      aria-label={expanded ? "收起子章节" : "展开子章节"}
+                      aria-expanded={expanded}
+                      className="flex h-7 w-6 shrink-0 items-center justify-center rounded text-wechat-time transition-colors hover:bg-black/5 hover:text-wechat-text dark:hover:bg-white/10"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          expanded ? "" : "-rotate-90"
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+
+                {children.length > 0 && expanded && (
+                  <div className="space-y-0.5">
+                    {children.map((child) => {
+                      const childActive = activeId === child.id;
+                      return (
+                        <a
+                          key={child.id}
+                          href={`#${child.id}`}
+                          onClick={(e) => handleClick(e, child)}
+                          className={`relative block rounded-lg py-1.5 pl-6 pr-2 text-[12px] leading-[1.7] transition-colors ${
+                            childActive
+                              ? "font-medium text-wechat-text"
+                              : "text-wechat-time hover:text-wechat-text"
+                          }`}
+                        >
+                          {childActive && (
+                            <span className="absolute left-3 top-2 h-3.5 w-[2px] rounded-full bg-wechat-text" />
+                          )}
+                          <span className="line-clamp-2">{child.text}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {tocGroups.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllChapters((prev) => !prev)}
+              className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-[11px] text-wechat-time transition-colors hover:bg-black/5 hover:text-wechat-text dark:hover:bg-white/10"
             >
-              {activeId === h.id && (
-                <span className="absolute left-0 top-2 h-3.5 w-[2px] rounded-full bg-wechat-text" />
-              )}
-              <span className="line-clamp-2">{h.text}</span>
-            </a>
-          ))}
+              {showAllChapters
+                ? "收起部分章节"
+                : `展开剩余 ${hiddenGroupCount} 个章节`}
+            </button>
+          )}
         </nav>
       )}
     </>
