@@ -236,7 +236,8 @@ function expandRichHtml(html: string): string {
     if (markers.length === 0) break;
 
     for (const marker of markers) {
-      const raw = marker.textContent || "";
+      const raw =
+        marker.getAttribute("data-rich-html-content") || marker.textContent || "";
       if (!raw.trim()) {
         marker.remove();
         continue;

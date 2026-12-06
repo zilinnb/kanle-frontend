@@ -41,7 +41,7 @@ import { uploadImage, toAbsoluteUrl } from "@/lib/upload";
 import { markdownToHtml } from "@/lib/markdown";
 import { normalizeInlineEmoji } from "@/lib/emoji";
 import { sanitizeHtml } from "@/lib/sanitize";
-import { shouldPasteAsRichHtml } from "@/lib/rich-html";
+import { localizePastedImages, shouldPasteAsRichHtml } from "@/lib/rich-html";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 import type { PostMusic, PostVideo, PostDouban, LinkCard } from "@/lib/mock-data";
 
@@ -212,23 +212,33 @@ export default function ArticleEditor({
         }
 
         // 秀米 / 135 / 微信公众号的整篇复杂排版：
-        // 作为独立的富文本块原样保留，避免 Tiptap 拆散 section 和样式
+        // 作为独立的富文本块原样保留，避免 Tiptap 拆散 section 和样式。
+        // 粘贴时把第三方图片转存到本站媒体库，避免原图床失效。
         if (imageFiles.length === 0) {
           const pasteHtml = clipboardData.getData("text/html");
           if (pasteHtml && shouldPasteAsRichHtml(pasteHtml)) {
-            const safeHtml = sanitizeHtml(pasteHtml);
-            if (safeHtml.trim()) {
-              event.preventDefault();
-              const { state } = view;
-              const richNode = state.schema.nodes.richHtml.create(
-                null,
-                state.schema.text(safeHtml)
-              );
-              view.dispatch(
-                state.tr.replaceSelectionWith(richNode).scrollIntoView()
-              );
-              return true;
-            }
+            event.preventDefault();
+            const tk = tokenRef.current;
+            setUploading(true);
+            void (async () => {
+              try {
+                const localized = tk
+                  ? await localizePastedImages(pasteHtml, tk)
+                  : pasteHtml;
+                const safeHtml = sanitizeHtml(localized);
+                if (!safeHtml.trim()) return;
+                const { state } = view;
+                const richNode = state.schema.nodes.richHtml.create({
+                  html: safeHtml,
+                });
+                view.dispatch(
+                  state.tr.replaceSelectionWith(richNode).scrollIntoView()
+                );
+              } finally {
+                setUploading(false);
+              }
+            })();
+            return true;
           }
           return false;
         }
