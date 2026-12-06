@@ -1307,6 +1307,9 @@ export function PublishModal({
   const [loadingMusic, setLoadingMusic] = useState(false);
   const [checkingMusicKey, setCheckingMusicKey] = useState("");
   const [musicAvailability, setMusicAvailability] = useState<Record<string, "ok" | "fail">>({});
+  const [previewMusicUrls, setPreviewMusicUrls] = useState<Record<string, string>>({});
+  const [previewingMusicKey, setPreviewingMusicKey] = useState("");
+  const previewMusicAudioRef = useRef<HTMLAudioElement | null>(null);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   // 编辑模式：从 editPost.music 回填元数据，避免用户看到空白表单
   const [customMusicName, setCustomMusicName] = useState(editPost?.music?.name ?? "");
@@ -1605,16 +1608,11 @@ export function PublishModal({
   const musicResultKey = (item: any) =>
     `${item.__platform || selectedPlatform}-${String(item.id)}`;
 
-  /** 检查搜索结果是否真的能播放（解析地址 + 音频元数据探测） */
-  const checkMusicAvailability = async (item: any) => {
+  /** 检查搜索结果是否真的能播放（解析播放地址） */
+  const checkMusicAvailability = async (item: any): Promise<string | null> => {
     const key = musicResultKey(item);
-    if (checkingMusicKey) return;
+    if (checkingMusicKey) return null;
     setCheckingMusicKey(key);
-    setMusicAvailability((prev) => {
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
     try {
       const res = await fetch(`${API_URL}/music/preview`, {
         method: "POST",
@@ -1623,40 +1621,82 @@ export function PublishModal({
       });
       if (!res.ok) {
         setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
-        return;
+        return null;
       }
       const data = await res.json();
       const url = toHttps(String(data.mp3url || data.url || ""));
       if (!url) {
         setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
-        return;
+        return null;
       }
-      const ok = await new Promise<boolean>((resolve) => {
-        const audio = new Audio();
-        let settled = false;
-        const finish = (value: boolean) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          audio.removeAttribute("src");
-          audio.load();
-          resolve(value);
-        };
-        const timer = setTimeout(() => finish(false), 10000);
-        audio.preload = "metadata";
-        audio.addEventListener("loadedmetadata", () => finish(true), { once: true });
-        audio.addEventListener("canplay", () => finish(true), { once: true });
-        audio.addEventListener("error", () => finish(false), { once: true });
-        audio.src = url;
-        audio.load();
-      });
-      setMusicAvailability((prev) => ({ ...prev, [key]: ok ? "ok" : "fail" }));
+      setPreviewMusicUrls((prev) => ({ ...prev, [key]: url }));
+      setMusicAvailability((prev) => ({ ...prev, [key]: "ok" }));
+      return url;
     } catch {
       setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
+      return null;
     } finally {
       setCheckingMusicKey("");
     }
   };
+
+  const toggleMusicPreview = async (item: any) => {
+    const key = musicResultKey(item);
+    let audio = previewMusicAudioRef.current;
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = "auto";
+      previewMusicAudioRef.current = audio;
+      audio.addEventListener("ended", () => setPreviewingMusicKey(""));
+      audio.addEventListener("error", () => {
+        setPreviewingMusicKey("");
+        setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
+      });
+    }
+    if (previewingMusicKey === key && !audio.paused) {
+      audio.pause();
+      setPreviewingMusicKey("");
+      return;
+    }
+    const url = previewMusicUrls[key] || (await checkMusicAvailability(item));
+    if (!url) return;
+    audio.pause();
+    audio.src = url;
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+      setPreviewingMusicKey(key);
+    } catch {
+      setPreviewingMusicKey("");
+    }
+  };
+
+  // 搜索后自动检查所有结果
+  const autoCheckedMusicRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!showMusicPanel || searchResults.length === 0) return;
+    let cancelled = false;
+    void (async () => {
+      for (const item of searchResults.slice(0, 40)) {
+        if (cancelled) return;
+        const key = musicResultKey(item);
+        if (autoCheckedMusicRef.current.has(key)) continue;
+        autoCheckedMusicRef.current.add(key);
+        await checkMusicAvailability(item);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchResults, showMusicPanel]);
+
+  useEffect(() => {
+    return () => {
+      previewMusicAudioRef.current?.pause();
+      previewMusicAudioRef.current = null;
+    };
+  }, []);
 
   // 选中搜索结果：调 preview 获取播放地址，歌曲信息优先用搜索结果
   // 搜索结果返回完整 IMusicItem（含 songmid/hash/bvid 等插件字段），全部透传给后端
@@ -2784,6 +2824,26 @@ export function PublishModal({
                                           </span>
                                         </div>
                                       </div>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleMusicPreview(item)}
+                                      disabled={checking && previewingMusicKey !== key}
+                                      title={previewingMusicKey === key ? "暂停试听" : "试听"}
+                                      className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                                        previewingMusicKey === key
+                                          ? "text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                                          : "text-wechat-time hover:bg-wechat-bubble hover:text-wechat-text-secondary"
+                                      }`}
+                                    >
+                                      {checking && previewingMusicKey !== key ? (
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                      ) : previewingMusicKey === key ? (
+                                        <Pause className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Play className="h-3.5 w-3.5" />
+                                      )}
+                                      {previewingMusicKey === key ? "暂停" : "试听"}
                                     </button>
                                     <button
                                       type="button"
