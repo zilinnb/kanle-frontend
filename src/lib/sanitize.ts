@@ -13,6 +13,10 @@ const ALLOWED_TAGS = new Set([
   "hr",
   "img",
   "table", "thead", "tbody", "tr", "th", "td",
+  // 公众号 / 秀米 / 135 编辑器常用的排版容器
+  "section", "article", "header", "footer", "main", "aside",
+  "figure", "figcaption", "picture", "source",
+  "video", "audio",
 ]);
 
 // 允许的全局属性（任何标签都可带）
@@ -23,11 +27,14 @@ const ALLOWED_GLOBAL_ATTRS = new Set([
 // 标签特定的属性白名单
 const ALLOWED_ATTRS_BY_TAG: Record<string, Set<string>> = {
   a: new Set(["href", "target", "rel"]),
-  img: new Set(["src", "alt", "width", "height", "loading"]),
+  img: new Set(["src", "alt", "width", "height", "loading", "srcset", "sizes"]),
   ol: new Set(["start", "type"]),
   li: new Set(["value"]),
   td: new Set(["colspan", "rowspan"]),
   th: new Set(["colspan", "rowspan", "scope"]),
+  source: new Set(["src", "srcset", "media", "sizes", "type"]),
+  video: new Set(["src", "poster", "controls", "muted", "loop", "autoplay", "playsinline", "preload", "width", "height"]),
+  audio: new Set(["src", "controls", "loop", "preload"]),
 };
 
 function isSafeUrl(value: string): boolean {
@@ -43,8 +50,8 @@ function sanitizeStyle(value: string): string {
   if (value.includes("expression(")) return "";
   const cleaned = value
     .replace(/url\(\s*['"]?\s*javascript:[^)]*\)/gi, "")
-    .replace(/position\s*:\s*fixed/gi, "position:static")
-    .replace(/position\s*:\s*absolute/gi, "position:static");
+    // 公众号排版常用 absolute 做局部装饰，保留；只禁用会盖住整页的 fixed
+    .replace(/position\s*:\s*fixed/gi, "position:static");
   return cleaned;
 }
 
@@ -121,6 +128,42 @@ function sanitizeNode(node: Element): void {
 }
 
 /**
+ * 展开编辑器保存的富文本块：
+ * <div data-rich-html>...转义后的完整 HTML...</div>
+ * 还原成真正的排版结构后再统一消毒。
+ */
+function expandRichHtml(html: string): string {
+  if (!html.includes("data-rich-html") || typeof document === "undefined") {
+    return html;
+  }
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div id="__root">${html}</div>`, "text/html");
+  const root = doc.getElementById("__root");
+  if (!root) return html;
+
+  for (let pass = 0; pass < 4; pass += 1) {
+    const markers = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-rich-html]")
+    ).filter((node) => !node.closest(".article-rich-html"));
+    if (markers.length === 0) break;
+
+    for (const marker of markers) {
+      const raw = marker.textContent || "";
+      if (!raw.trim()) {
+        marker.remove();
+        continue;
+      }
+      const wrapper = doc.createElement("div");
+      wrapper.className = "article-rich-html";
+      // 先放进不可执行的解析树，接下来 sanitizeNode 会递归清洗
+      wrapper.innerHTML = raw;
+      marker.replaceWith(wrapper);
+    }
+  }
+  return root.innerHTML;
+}
+
+/**
  * 消毒 HTML 字符串，返回仅含白名单标签/属性的安全 HTML。
  * 服务端返回的纯文本（无 HTML 标签）会原样返回。
  */
@@ -130,8 +173,9 @@ export function sanitizeHtml(html: string): string {
   if (html.indexOf("<") === -1) return html;
 
   if (typeof document === "undefined") return html;
+  const expanded = expandRichHtml(html);
   const parser = new DOMParser();
-  const doc = parser.parseFromString(`<div id="__root">${html}</div>`, "text/html");
+  const doc = parser.parseFromString(`<div id="__root">${expanded}</div>`, "text/html");
   const root = doc.getElementById("__root");
   if (!root) return "";
   sanitizeNode(root);

@@ -3242,3 +3242,52 @@ html:not(.site-intro-active) .site-intro {
   100% { transform: translateX(0); opacity: 1; }
 }
 
+
+/* ===== 富文本粘贴块（秀米 / 微信公众号排版） ===== */
+.rich-html-node {
+  position: relative;
+  margin: 10px 0;
+  border-radius: 10px;
+  outline: 1.5px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.18s ease, background-color 0.18s ease;
+}
+.rich-html-node:hover {
+  outline-color: rgba(7, 193, 96, 0.35);
+}
+.rich-html-node.is-selected {
+  outline-color: rgba(7, 193, 96, 0.9);
+  background: rgba(7, 193, 96, 0.03);
+}
+.rich-html-preview {
+  pointer-events: none;
+}
+.article-rich-html {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.article-rich-html * {
+  box-sizing: border-box;
+  max-width: 100% !important;
+}
+.article-rich-html img {
+  height: auto !important;
+  max-width: 100% !important;
+  object-fit: contain;
+}
+.article-rich-html section,
+.article-rich-html figure,
+.article-rich-html article,
+.article-rich-html main,
+.article-rich-html header,
+.article-rich-html footer {
+  position: relative;
+}

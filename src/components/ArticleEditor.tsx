@@ -20,6 +20,7 @@ import { VideoEmbed } from "./editor/nodes/video-embed";
 import { DoubanEmbed } from "./editor/nodes/douban-embed";
 import { ArticleEmbed } from "./editor/nodes/article-embed";
 import { LinkCardNode } from "./editor/nodes/link-card";
+import { RichHtml } from "./editor/nodes/rich-html";
 import type { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
 import type { NodeSelection } from "@tiptap/pm/state";
 import { ImageGroup, countToLayout, layoutMaxImages, type ImageGroupItem, type ImageGroupLayout } from "./editor/nodes/image-group";
@@ -39,6 +40,8 @@ import DoubanPicker from "./DoubanPicker";
 import { uploadImage, toAbsoluteUrl } from "@/lib/upload";
 import { markdownToHtml } from "@/lib/markdown";
 import { normalizeInlineEmoji } from "@/lib/emoji";
+import { sanitizeHtml } from "@/lib/sanitize";
+import { shouldPasteAsRichHtml } from "@/lib/rich-html";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 import type { PostMusic, PostVideo, PostDouban, LinkCard } from "@/lib/mock-data";
 
@@ -182,6 +185,7 @@ export default function ArticleEditor({
       DoubanEmbed,
       ArticleEmbed,
       LinkCardNode,
+      RichHtml,
       ImageGroup,
       SlashCommand,
       TrailingParagraph,
@@ -207,7 +211,27 @@ export default function ArticleEditor({
           }
         }
 
-        if (imageFiles.length === 0) return false;
+        // 秀米 / 135 / 微信公众号的整篇复杂排版：
+        // 作为独立的富文本块原样保留，避免 Tiptap 拆散 section 和样式
+        if (imageFiles.length === 0) {
+          const pasteHtml = clipboardData.getData("text/html");
+          if (pasteHtml && shouldPasteAsRichHtml(pasteHtml)) {
+            const safeHtml = sanitizeHtml(pasteHtml);
+            if (safeHtml.trim()) {
+              event.preventDefault();
+              const { state } = view;
+              const richNode = state.schema.nodes.richHtml.create(
+                null,
+                state.schema.text(safeHtml)
+              );
+              view.dispatch(
+                state.tr.replaceSelectionWith(richNode).scrollIntoView()
+              );
+              return true;
+            }
+          }
+          return false;
+        }
 
         event.preventDefault();
         const tk = tokenRef.current;
