@@ -248,16 +248,26 @@ export default function ArticleTOC({ summary = "" }: { minimal?: boolean; summar
 
   const handleClick = (e: React.MouseEvent, heading: Heading) => {
     e.preventDefault();
-    const scrollRoot = document.getElementById("scroll-root");
-    if (!scrollRoot) return;
-
     const targetEl = resolveHeadingElement(heading);
     if (!targetEl) return;
 
-    const scrollRect = scrollRoot.getBoundingClientRect();
-    const headingRect = targetEl.getBoundingClientRect();
-    const top = scrollRoot.scrollTop + (headingRect.top - scrollRect.top) - SCROLL_OFFSET;
-    scrollRoot.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    const scrollRoot = document.getElementById("scroll-root");
+    const rootIsRealScroller =
+      !!scrollRoot &&
+      window.getComputedStyle(scrollRoot).overflowY !== "visible" &&
+      scrollRoot.scrollHeight > scrollRoot.clientHeight + 1;
+
+    if (scrollRoot && rootIsRealScroller) {
+      const scrollRect = scrollRoot.getBoundingClientRect();
+      const headingRect = targetEl.getBoundingClientRect();
+      const top = scrollRoot.scrollTop + (headingRect.top - scrollRect.top) - SCROLL_OFFSET;
+      scrollRoot.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    } else {
+      // 手机端 #scroll-root 不承担滚动（window 滚动），需要直接滚 window
+      const headingRect = targetEl.getBoundingClientRect();
+      const top = window.scrollY + headingRect.top - SCROLL_OFFSET;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
     setActiveId(heading.id);
   };
 
