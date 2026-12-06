@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ThumbsUp, X } from "lucide-react";
 import { getImageUrl } from "@/lib/site-settings-store";
+import { useExitAnimation } from "@/lib/use-exit-animation";
 
 interface ArticleAppreciationProps {
   qr: string;
@@ -20,17 +21,18 @@ export default function ArticleAppreciation({
 }: ArticleAppreciationProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { closing, handleClose } = useExitAnimation(() => setOpen(false), 200);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [open]);
+  }, [open, handleClose]);
 
   if (!qr) return null;
 
@@ -40,7 +42,7 @@ export default function ArticleAppreciation({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[8px] bg-[#fa5151] text-[17px] font-semibold text-white shadow-[0_6px_18px_rgba(250,81,81,0.22)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.985] active:brightness-95"
+          className="flex h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[8px] bg-[#fa5151] text-[17px] font-semibold text-white shadow-[0_2px_8px_rgba(250,81,81,0.14)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.985] active:brightness-95"
         >
           <ThumbsUp className="h-[18px] w-[18px]" fill="currentColor" strokeWidth={1.6} />
           喜欢作者
@@ -51,19 +53,23 @@ export default function ArticleAppreciation({
       </div>
 
       {mounted &&
-        open &&
+        (open || closing) &&
         createPortal(
           <div
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-5 backdrop-blur-[2px] animate-overlay-in"
-            onClick={() => setOpen(false)}
+            className={`fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-5 backdrop-blur-[2px] ${
+              closing ? "animate-overlay-out" : "animate-overlay-in"
+            }`}
+            onClick={handleClose}
           >
             <div
-              className="relative w-full max-w-[320px] rounded-2xl bg-wechat-white p-5 pb-6 text-center shadow-2xl animate-modal-in dark:bg-[#232328]"
+              className={`relative w-full max-w-[320px] rounded-2xl bg-wechat-white p-5 pb-6 text-center shadow-2xl dark:bg-[#232328] ${
+                closing ? "animate-modal-out" : "animate-modal-in"
+              }`}
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={handleClose}
                 aria-label="关闭"
                 className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-wechat-time transition-colors hover:bg-wechat-hover hover:text-wechat-text"
               >
