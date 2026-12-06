@@ -333,6 +333,7 @@ export function htmlToPlainText(content: string): string {
       .replace(/&quot;/g, '"')
       .replace(/&#39;/g, "'")
       .replace(/&amp;/g, "&")
+      .replace(/&nbsp;/g, " ")
       .replace(/<[^>]*>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
@@ -348,5 +349,8 @@ export function htmlToPlainText(content: string): string {
   root
     .querySelectorAll("p,div,section,article,li,h1,h2,h3,h4,h5,h6,blockquote")
     .forEach((node) => node.append(" "));
-  return (root.textContent || "").replace(/\s+/g, " ").trim();
+  return (root.textContent || "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
