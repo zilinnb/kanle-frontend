@@ -42,7 +42,7 @@ export default function ArticleAppreciation({
           onClick={() => setOpen(true)}
           className="flex h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[8px] bg-[#fa5151] text-[17px] font-semibold text-white shadow-[0_6px_18px_rgba(250,81,81,0.22)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.985] active:brightness-95"
         >
-          <ThumbsUp className="h-5 w-5" fill="currentColor" strokeWidth={1.5} />
+          <ThumbsUp className="h-[18px] w-[18px]" fill="currentColor" strokeWidth={1.6} />
           喜欢作者
         </button>
         <p className="mt-3 text-center text-[13px] leading-5 text-wechat-time md:text-[14px]">

@@ -248,6 +248,10 @@ export default function ArticleEmbedContent({
     const prepareImage = (img: HTMLImageElement) => {
       if (img.classList.contains("article-image-ready")) return;
 
+      // 延迟加载 + 异步解码，避免长文里大量图片同时抢带宽
+      if (!img.getAttribute("loading")) img.setAttribute("loading", "lazy");
+      img.setAttribute("decoding", "async");
+
       let raf = 0;
       const show = () => {
         raf = requestAnimationFrame(() => {
