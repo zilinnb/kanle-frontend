@@ -57,6 +57,12 @@ interface SiteSettingsState {
   videoProxyUrl: string;
   /** 背景视频播放地址 -> 原始解析链接，用于 403 自动重新解析 */
   backgroundVideoSources: Record<string, string>;
+  /** 全站是否开启文章赞赏 */
+  appreciationEnabled: boolean;
+  /** 赞赏收款码图片 */
+  appreciationQr: string;
+  /** 赞赏按钮下方自定义文案 */
+  appreciationText: string;
   loaded: boolean;
   fetchSettings: () => Promise<void>;
   /** 强制重新拉取设置（忽略 loaded 缓存），用于管理员保存后立即生效 */
@@ -127,6 +133,9 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   videoProxyMode: "local",
   videoProxyUrl: "",
   backgroundVideoSources: {},
+  appreciationEnabled: false,
+  appreciationQr: "",
+  appreciationText: "请我喝杯咖啡吧",
   domain: "",
   beian: "",
   beianUrl: "",
@@ -200,6 +209,9 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
             return {};
           }
         })(),
+        appreciationEnabled: data.appreciationEnabled === true,
+        appreciationQr: data.appreciationQr ?? "",
+        appreciationText: data.appreciationText ?? "请我喝杯咖啡吧",
         loaded: true,
       });
       cacheDisplay(finalSiteName, finalFaviconUrl, data.cdnProxyUrl ?? get().cdnProxyUrl);

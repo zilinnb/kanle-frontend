@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, X, Image as ImageIcon, MapPin, Heart, MessageSquare, Pin, Link2, FolderOpen, Sparkles } from "lucide-react";
+import { ArrowLeft, Loader2, X, Image as ImageIcon, MapPin, Heart, MessageSquare, Pin, Link2, FolderOpen, Sparkles, Coffee } from "lucide-react";
 import ArticleEditor, { buildMusicEmbedHtml, buildLinkCardHtml, buildVideoEmbedHtml } from "@/components/ArticleEditor";
 import MediaPicker from "@/components/MediaPicker";
 import { apiFetch, getToken } from "@/lib/api-fetch";
 import { uploadImage, toAbsoluteUrl } from "@/lib/upload";
 import { wgs84ToGcj02 } from "@/lib/coord-transform";
+import { useSiteSettings } from "@/lib/site-settings-store";
 import type { PostMusic, PostVideo, LinkCard } from "@/lib/mock-data";
 
 interface ArticleEditorPageProps {
@@ -64,7 +65,10 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
   const [locating, setLocating] = useState(false);
   const [likesDisabled, setLikesDisabled] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
+  const [appreciationEnabled, setAppreciationEnabled] = useState(true);
   const [pinned, setPinned] = useState(false);
+  const appreciationGlobalEnabled = useSiteSettings((s) => s.appreciationEnabled);
+  const appreciationQr = useSiteSettings((s) => s.appreciationQr);
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [aiLoading, setAiLoading] = useState<AiAction | null>(null);
   const [aiResult, setAiResult] = useState<AiResult | null>(null);
@@ -112,6 +116,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
         setRegion(data.region || "");
         setLikesDisabled(!!data.likesDisabled);
         setCommentsDisabled(!!data.commentsDisabled);
+        setAppreciationEnabled(data.appreciationEnabled !== false);
         setPinned(!!data.pinned);
         initialSnapshotRef.current = { title: data.title || "", content: mergedContent };
       } catch (err) {
@@ -438,6 +443,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
         region: region || undefined,
         likesDisabled,
         commentsDisabled,
+        appreciationEnabled,
         pinned,
         status,
       };
@@ -477,7 +483,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
     } finally {
       setSaving(null);
     }
-  }, [title, content, aiSummary, cover, articleType, repostUrl, region, likesDisabled, commentsDisabled, pinned, isEdit, articleId, router]);
+  }, [title, content, aiSummary, cover, articleType, repostUrl, region, likesDisabled, commentsDisabled, appreciationEnabled, pinned, isEdit, articleId, router]);
 
   // 判断是否有未保存改动
   // - 新建模式：标题或正文任一非空即视为有内容
@@ -901,6 +907,14 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
                   checked={!commentsDisabled}
                   onChange={(v) => setCommentsDisabled(!v)}
                 />
+                {appreciationGlobalEnabled && (
+                  <ToggleRow
+                    icon={<Coffee className="h-4 w-4" />}
+                    label={appreciationQr ? "开启赞赏" : "开启赞赏（请先在后台上传收款码）"}
+                    checked={appreciationEnabled}
+                    onChange={setAppreciationEnabled}
+                  />
+                )}
                 <ToggleRow
                   icon={<Pin className="h-4 w-4 rotate-45" />}
                   label="置顶文章"

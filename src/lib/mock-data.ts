@@ -133,6 +133,8 @@ export interface Post {
   adNickname?: string;
   likesDisabled?: boolean;
   commentsDisabled?: boolean;
+  /** 本文是否显示“喜欢作者”赞赏按钮 */
+  appreciationEnabled?: boolean;
   createdAt: string;
   likes: Array<{ name: string; email?: string }>;
   comments: Comment[];

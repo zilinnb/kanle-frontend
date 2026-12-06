@@ -32,6 +32,7 @@ import {
   Sparkles,
   Palette,
   Video,
+  Coffee,
 } from "lucide-react";
 import { uploadImage, cdnUrl } from "@/lib/upload";
 import { getImageUrl, useSiteSettings } from "@/lib/site-settings-store";
@@ -85,6 +86,9 @@ interface SiteSettings {
   aiImageModel: string;
   aiImageSize: string;
   aiSummaryEnabled: boolean;
+  appreciationEnabled: boolean;
+  appreciationQr: string;
+  appreciationText: string;
   seasonBackgrounds: SeasonBackgrounds;
 }
 
@@ -130,6 +134,9 @@ const DEFAULTS: SiteSettings = {
   aiImageModel: "gpt-image-1",
   aiImageSize: "1024x1024",
   aiSummaryEnabled: true,
+  appreciationEnabled: false,
+  appreciationQr: "",
+  appreciationText: "请我喝杯咖啡吧",
   seasonBackgrounds: emptySeasonBackgrounds(),
 };
 
@@ -916,6 +923,58 @@ export default function AdminSettings() {
             />
           </div>
         </div>
+
+        {/* Article appreciation */}
+        <div className="mb-6 mt-8 flex items-center gap-2 border-b border-adm-border pb-3">
+          <Coffee className="h-4 w-4 text-adm-text-tertiary" />
+          <h3 className="text-sm font-semibold text-adm-text">文章赞赏</h3>
+        </div>
+
+        <div className="mb-4 flex items-start gap-3">
+          <input
+            type="checkbox"
+            id="appreciationEnabled"
+            checked={form.appreciationEnabled}
+            onChange={(e) => setForm({ ...form, appreciationEnabled: e.target.checked })}
+            className="mt-0.5 h-4 w-4 rounded border-adm-border text-adm-primary focus:ring-adm-primary"
+          />
+          <div>
+            <label htmlFor="appreciationEnabled" className="text-sm text-adm-text">
+              开启“喜欢作者”
+            </label>
+            <p className="mt-1.5 text-xs text-adm-text-tertiary">
+              开启后文章底部会显示赞赏按钮；还需要上传收款码，文章编辑页才会出现单篇开启选项。
+            </p>
+          </div>
+        </div>
+
+        {form.appreciationEnabled && (
+          <div className="mb-6 space-y-4 rounded-xl border border-adm-border bg-adm-input/40 p-4">
+            <ImageField
+              label="微信/支付宝收款码"
+              url={form.appreciationQr}
+              onChange={(appreciationQr) => setForm({ ...form, appreciationQr })}
+              token={token || ""}
+              previewClass="h-24 w-24 rounded-lg"
+            />
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-adm-text-secondary">
+                赞赏按钮下方文案
+              </label>
+              <input
+                type="text"
+                value={form.appreciationText}
+                onChange={(e) => setForm({ ...form, appreciationText: e.target.value })}
+                maxLength={200}
+                placeholder="请我喝杯咖啡吧"
+                className="w-full rounded-xl border border-adm-border bg-adm-input px-3 py-2.5 text-sm text-adm-text transition-colors focus:border-adm-text-secondary focus:outline-none focus:ring-1 focus:ring-adm-text-secondary"
+              />
+              <p className="mt-1.5 text-xs text-adm-text-tertiary">
+                显示在按钮下方，默认“请我喝杯咖啡吧”。
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Sidebar style section */}
         <div className="mb-6 mt-8 flex items-center gap-2 border-b border-adm-border pb-3">

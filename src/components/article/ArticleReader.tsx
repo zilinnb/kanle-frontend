@@ -11,6 +11,7 @@ import { useEditPost } from "@/lib/edit-post-store";
 import { useSiteSettings } from "@/lib/site-settings-store";
 import ArticleCommentSection from "@/components/article/ArticleCommentSection";
 import ArticleEmbedContent from "@/components/article/ArticleEmbedContent";
+import ArticleAppreciation from "@/components/article/ArticleAppreciation";
 import MusicEmbedCard from "@/components/article/MusicEmbedCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -186,6 +187,9 @@ export default function ArticleReader({ post }: ArticleReaderProps) {
 
   const authorName = post.author.nickname || "博主";
   const siteName = useSiteSettings((s) => s.siteName);
+  const appreciationGlobalEnabled = useSiteSettings((s) => s.appreciationEnabled);
+  const appreciationQr = useSiteSettings((s) => s.appreciationQr);
+  const appreciationText = useSiteSettings((s) => s.appreciationText);
   const articleTypeLabel = ARTICLE_TYPE_LABEL[post.articleType || "original"];
   const authorAvatar = resolveAvatar(post.author.avatar, post.author.email || "", 80);
 
@@ -248,6 +252,13 @@ export default function ArticleReader({ post }: ArticleReaderProps) {
       {/* 旧数据兼容：post.music / post.video 独立字段（新文章已内联到正文） */}
       {post.music && <MusicEmbedCard music={post.music} postId={post.id} />}
       {post.video && <VideoPlayer video={post.video} postId={post.id} />}
+
+      {/* 喜欢作者 — 公众号文章底部赞赏入口 */}
+      {appreciationGlobalEnabled &&
+        post.appreciationEnabled !== false &&
+        appreciationQr && (
+          <ArticleAppreciation qr={appreciationQr} text={appreciationText} />
+        )}
 
       {/* 阅读量 + 点赞数 — 左右分布 */}
       <div className="mt-4 flex items-center justify-between text-[12px] text-wechat-time md:text-[13px]">
