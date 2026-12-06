@@ -44,8 +44,6 @@ export default function VideoEmbedNodeView({
   const [coverRatio, setCoverRatio] = useState<number | null>(null);
   const [mediaRatio, setMediaRatio] = useState<number | null>(null);
   const video = decodePayload<PostVideo>(node.attrs.payload);
-  const effectiveRatio = mediaRatio || coverRatio || 16 / 9;
-  const portrait = effectiveRatio < 1;
 
   const handleEdit = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -112,7 +110,7 @@ export default function VideoEmbedNodeView({
   const renderParse = () => {
     const cover = video.cover ? toAbsoluteUrl(video.cover) : undefined;
     return (
-      <div className={`w-full ${portrait ? "max-w-[230px]" : "max-w-[360px]"}`}>
+      <div className="w-full">
         <div
           className="relative w-full overflow-hidden rounded-lg bg-black select-none"
           style={{ aspectRatio: coverRatio ? String(coverRatio) : "16 / 9" }}
@@ -167,7 +165,7 @@ export default function VideoEmbedNodeView({
     if (!url) return null;
 
     return (
-      <div className={`w-full ${portrait ? "max-w-[230px]" : "max-w-[360px]"}`}>
+      <div className="w-full">
         <div className="overflow-hidden rounded-lg bg-black" style={{ aspectRatio: mediaRatio ? String(mediaRatio) : "16 / 9" }}>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video

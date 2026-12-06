@@ -377,7 +377,7 @@ export default function ArticleEmbedContent({
         }
         if (seg.kind === "video") {
           return (
-            <VideoPlayer key={i} video={seg.payload} postId={postId} refreshTarget="source" minimal />
+            <VideoPlayer key={i} video={seg.payload} postId={postId} refreshTarget="source" minimal fullWidth />
           );
         }
         if (seg.kind === "douban") {
