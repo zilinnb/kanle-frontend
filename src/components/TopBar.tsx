@@ -35,6 +35,10 @@ import {
   Megaphone,
   Library,
   Check,
+  CheckCircle2,
+  XCircle,
+  Search,
+  Loader2,
   MoreVertical,
   Rss,
 } from "lucide-react";
@@ -663,8 +667,8 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
           </div>
           )}
 
-          {/* Right: friends + publish/login */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          {/* Right: friends + publish/login — ml-auto 保证无音乐时也贴右侧 */}
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {/* 友链按钮：移动端显示，桌面端用 Sidebar 中的友链/友圈切换 */}
             {((!friendsLoaded || !doubanLoaded) || friendLinks.length > 0 || hasDouban) && (
             <button
@@ -1301,6 +1305,8 @@ export function PublishModal({
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
   const [loadingMusic, setLoadingMusic] = useState(false);
+  const [checkingMusicKey, setCheckingMusicKey] = useState("");
+  const [musicAvailability, setMusicAvailability] = useState<Record<string, "ok" | "fail">>({});
   const [uploadingAudio, setUploadingAudio] = useState(false);
   // 编辑模式：从 editPost.music 回填元数据，避免用户看到空白表单
   const [customMusicName, setCustomMusicName] = useState(editPost?.music?.name ?? "");
@@ -1570,6 +1576,85 @@ export function PublishModal({
       setError("网络错误");
     } finally {
       setSearching(false);
+    }
+  };
+
+  const buildMusicPreviewBody = (item: any) => {
+    const standardFields = new Set([
+      "id", "platform", "title", "artist", "album", "artwork", "url", "lrc", "rawLrc", "duration",
+      "__platform", "__sourceName", "__sourceKey", "__sourceLabel",
+    ]);
+    const platform = item.__platform || selectedPlatform;
+    const extra: Record<string, any> = {};
+    for (const [k, v] of Object.entries(item)) {
+      if (!standardFields.has(k) && v != null && v !== "") {
+        extra[k] = v;
+      }
+    }
+    return {
+      id: String(item.id),
+      platform,
+      extra,
+      title: item.title,
+      artist: item.artist,
+      artwork: item.artwork,
+      album: item.album,
+    };
+  };
+
+  const musicResultKey = (item: any) =>
+    `${item.__platform || selectedPlatform}-${String(item.id)}`;
+
+  /** 检查搜索结果是否真的能播放（解析地址 + 音频元数据探测） */
+  const checkMusicAvailability = async (item: any) => {
+    const key = musicResultKey(item);
+    if (checkingMusicKey) return;
+    setCheckingMusicKey(key);
+    setMusicAvailability((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    try {
+      const res = await fetch(`${API_URL}/music/preview`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(buildMusicPreviewBody(item)),
+      });
+      if (!res.ok) {
+        setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
+        return;
+      }
+      const data = await res.json();
+      const url = toHttps(String(data.mp3url || data.url || ""));
+      if (!url) {
+        setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
+        return;
+      }
+      const ok = await new Promise<boolean>((resolve) => {
+        const audio = new Audio();
+        let settled = false;
+        const finish = (value: boolean) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          audio.removeAttribute("src");
+          audio.load();
+          resolve(value);
+        };
+        const timer = setTimeout(() => finish(false), 10000);
+        audio.preload = "metadata";
+        audio.addEventListener("loadedmetadata", () => finish(true), { once: true });
+        audio.addEventListener("canplay", () => finish(true), { once: true });
+        audio.addEventListener("error", () => finish(false), { once: true });
+        audio.src = url;
+        audio.load();
+      });
+      setMusicAvailability((prev) => ({ ...prev, [key]: ok ? "ok" : "fail" }));
+    } catch {
+      setMusicAvailability((prev) => ({ ...prev, [key]: "fail" }));
+    } finally {
+      setCheckingMusicKey("");
     }
   };
 
@@ -2667,33 +2752,66 @@ export function PublishModal({
                               <span className="text-[10px] text-wechat-time">{items.length} 首</span>
                             </div>
                             <div className="space-y-1">
-                              {items.map((item, i) => (
-                                <button
-                                  key={`${platform}-${item.id}-${i}`}
-                                  onClick={() => handlePickSong(item)}
-                                  disabled={loadingMusic}
-                                  className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-wechat-bubble disabled:opacity-50 dark:hover:bg-white/5"
-                                >
-                                  {item.artwork ? (
-                                    <LazyImage src={toHttps(item.artwork)} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
-                                  ) : (
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-wechat-bubble dark:bg-white/5">
-                                      <Music className="h-4 w-4 text-wechat-time" />
-                                    </div>
-                                  )}
-                                  <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm text-wechat-text dark:text-gray-200">
-                                      {item.title}
-                                    </p>
-                                    <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-                                      <span className="truncate text-xs text-wechat-time">
-                                        {item.artist}
-                                        {item.album ? ` · ${item.album}` : ""}
-                                      </span>
-                                    </div>
+                              {items.map((item, i) => {
+                                const key = musicResultKey(item);
+                                const state = musicAvailability[key];
+                                const checking = checkingMusicKey === key;
+                                return (
+                                  <div
+                                    key={`${platform}-${item.id}-${i}`}
+                                    className="flex items-center gap-1 rounded-lg pr-1 transition-colors hover:bg-wechat-bubble dark:hover:bg-white/5"
+                                  >
+                                    <button
+                                      onClick={() => handlePickSong(item)}
+                                      disabled={loadingMusic}
+                                      className="flex min-w-0 flex-1 items-center gap-2.5 p-2 text-left disabled:opacity-50"
+                                    >
+                                      {item.artwork ? (
+                                        <LazyImage src={toHttps(item.artwork)} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
+                                      ) : (
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-wechat-bubble dark:bg-white/5">
+                                          <Music className="h-4 w-4 text-wechat-time" />
+                                        </div>
+                                      )}
+                                      <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm text-wechat-text dark:text-gray-200">
+                                          {item.title}
+                                        </p>
+                                        <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+                                          <span className="truncate text-xs text-wechat-time">
+                                            {item.artist}
+                                            {item.album ? ` · ${item.album}` : ""}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => checkMusicAvailability(item)}
+                                      disabled={!!checkingMusicKey}
+                                      title="检查这首歌是否真的可以播放"
+                                      className={`flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                                        state === "ok"
+                                          ? "text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                                          : state === "fail"
+                                            ? "text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                                            : "text-wechat-time hover:bg-wechat-bubble hover:text-wechat-text-secondary"
+                                      }`}
+                                    >
+                                      {checking ? (
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                      ) : state === "ok" ? (
+                                        <CheckCircle2 className="h-3.5 w-3.5" />
+                                      ) : state === "fail" ? (
+                                        <XCircle className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Search className="h-3.5 w-3.5" />
+                                      )}
+                                      {checking ? "检查中" : state === "ok" ? "可用" : state === "fail" ? "不可用" : "检查"}
+                                    </button>
                                   </div>
-                                </button>
-                              ))}
+                                );
+                              })}
                             </div>
                           </div>
                         ))}
