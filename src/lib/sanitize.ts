@@ -16,7 +16,7 @@ const ALLOWED_TAGS = new Set([
   // 公众号 / 秀米 / 135 编辑器常用的排版容器
   "section", "article", "header", "footer", "main", "aside",
   "figure", "figcaption", "picture", "source",
-  "video", "audio",
+  "video", "audio", "iframe",
 ]);
 
 // 允许的全局属性（任何标签都可带）
@@ -27,7 +27,7 @@ const ALLOWED_GLOBAL_ATTRS = new Set([
 // 标签特定的属性白名单
 const ALLOWED_ATTRS_BY_TAG: Record<string, Set<string>> = {
   a: new Set(["href", "target", "rel"]),
-  img: new Set(["src", "alt", "width", "height", "loading", "srcset", "sizes"]),
+  img: new Set(["src", "alt", "width", "height", "loading", "srcset", "sizes", "referrerpolicy"]),
   ol: new Set(["start", "type"]),
   li: new Set(["value"]),
   td: new Set(["colspan", "rowspan"]),
@@ -35,6 +35,10 @@ const ALLOWED_ATTRS_BY_TAG: Record<string, Set<string>> = {
   source: new Set(["src", "srcset", "media", "sizes", "type"]),
   video: new Set(["src", "poster", "controls", "muted", "loop", "autoplay", "playsinline", "preload", "width", "height"]),
   audio: new Set(["src", "controls", "loop", "preload"]),
+  iframe: new Set([
+    "src", "width", "height", "allow", "allowfullscreen", "frameborder",
+    "scrolling", "title", "loading", "referrerpolicy", "sandbox",
+  ]),
 };
 
 function isSafeUrl(value: string): boolean {
@@ -43,6 +47,83 @@ function isSafeUrl(value: string): boolean {
     return false;
   }
   return true;
+}
+
+const SAFE_EMBED_HOSTS = [
+  "v.qq.com",
+  "player.qq.com",
+  "m.v.qq.com",
+  "player.bilibili.com",
+  "www.bilibili.com",
+  "bilibili.com",
+  "www.youtube.com",
+  "youtube.com",
+  "www.youtube-nocookie.com",
+  "youtube-nocookie.com",
+  "player.youku.com",
+  "v.youku.com",
+  "www.iqiyi.com",
+  "m.iqiyi.com",
+  "player.vimeo.com",
+  "music.163.com",
+  "open.spotify.com",
+  "w.soundcloud.com",
+  "mp.weixin.qq.com",
+  "v.weixin.qq.com",
+];
+
+function isSafeEmbedUrl(value: string): boolean {
+  try {
+    const normalized = value.startsWith("//") ? `https:${value}` : value;
+    const parsed = new URL(normalized, "https://kanle.net");
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    return SAFE_EMBED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
+/** 把公众号/秀米的懒加载媒体标签恢复成可直接播放的标签 */
+function normalizeMediaTags(html: string): string {
+  return html
+    .replace(/<mpvideo\b/gi, "<video")
+    .replace(/<\/mpvideo>/gi, "</video>")
+    .replace(/<mpvoice\b/gi, "<audio")
+    .replace(/<\/mpvoice>/gi, "</audio>");
+}
+
+/** 取懒加载属性中的真实地址 */
+function normalizeLazyMedia(element: Element): void {
+  const tag = element.tagName.toLowerCase();
+  if (!["img", "iframe", "video", "audio", "source"].includes(tag)) return;
+
+  const lazyAttrs = [
+    "data-src",
+    "data-original",
+    "data-lazy-src",
+    "data-actualsrc",
+    "data-url",
+    "data-url-src",
+  ];
+  let src = "";
+  for (const attr of lazyAttrs) {
+    const value = element.getAttribute(attr);
+    if (value && value.trim()) {
+      src = value.trim();
+      break;
+    }
+  }
+  if (!src) src = (element.getAttribute("src") || "").trim();
+  if (!src) return;
+  if (src.startsWith("//")) src = `https:${src}`;
+  element.setAttribute("src", src);
+  // 公众号图片有 Referer 防盗链，不带 Referer 才能正常显示
+  if (tag === "img" && !element.getAttribute("referrerpolicy")) {
+    element.setAttribute("referrerpolicy", "no-referrer");
+  }
 }
 
 function sanitizeStyle(value: string): string {
@@ -60,6 +141,7 @@ function sanitizeNode(node: Element): void {
   const children = Array.from(node.children);
   for (const child of children) {
     const tag = child.tagName.toLowerCase();
+    normalizeLazyMedia(child);
 
     if (!ALLOWED_TAGS.has(tag)) {
       // 不允许的标签：保留其子内容（unwrap），除非是 script/style 等需要整体删除
@@ -105,7 +187,13 @@ function sanitizeNode(node: Element): void {
       }
       // 标签特定允许
       if (allowed && allowed.has(name)) {
-        if ((name === "href" || name === "src") && !isSafeUrl(value)) {
+        const invalidUrl =
+          name === "href" || name === "src"
+            ? tag === "iframe"
+              ? !isSafeEmbedUrl(value)
+              : !isSafeUrl(value)
+            : false;
+        if (invalidUrl) {
           child.removeAttribute(attr.name);
         }
         continue;
@@ -156,7 +244,7 @@ function expandRichHtml(html: string): string {
       const wrapper = doc.createElement("div");
       wrapper.className = "article-rich-html";
       // 先放进不可执行的解析树，接下来 sanitizeNode 会递归清洗
-      wrapper.innerHTML = raw;
+      wrapper.innerHTML = normalizeMediaTags(raw);
       marker.replaceWith(wrapper);
     }
   }
@@ -173,7 +261,7 @@ export function sanitizeHtml(html: string): string {
   if (html.indexOf("<") === -1) return html;
 
   if (typeof document === "undefined") return html;
-  const expanded = expandRichHtml(html);
+  const expanded = expandRichHtml(normalizeMediaTags(html));
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div id="__root">${expanded}</div>`, "text/html");
   const root = doc.getElementById("__root");

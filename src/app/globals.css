@@ -3291,3 +3291,29 @@ html:not(.site-intro-active) .site-intro {
 .article-rich-html footer {
   position: relative;
 }
+
+/* 富文本内嵌媒体：手机端自适应 */
+.article-rich-html iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #000;
+}
+.article-rich-html video {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #000;
+}
+.article-rich-html audio {
+  width: 100% !important;
+  margin: 12px 0;
+}
