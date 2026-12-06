@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, X, Image as ImageIcon, MapPin, Heart, MessageSquare, Pin, Link2, FolderOpen, Sparkles, Coffee } from "lucide-react";
+import { ArrowLeft, Loader2, X, Image as ImageIcon, MapPin, Heart, MessageSquare, Pin, Link2, FolderOpen, Sparkles, Coffee, LayoutList } from "lucide-react";
 import ArticleEditor, { buildMusicEmbedHtml, buildLinkCardHtml, buildVideoEmbedHtml } from "@/components/ArticleEditor";
 import MediaPicker from "@/components/MediaPicker";
 import { apiFetch, getToken } from "@/lib/api-fetch";
@@ -66,6 +66,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
   const [likesDisabled, setLikesDisabled] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
   const [appreciationEnabled, setAppreciationEnabled] = useState(true);
+  const [showInFeed, setShowInFeed] = useState(true);
   const [pinned, setPinned] = useState(false);
   const appreciationGlobalEnabled = useSiteSettings((s) => s.appreciationEnabled);
   const appreciationQr = useSiteSettings((s) => s.appreciationQr);
@@ -117,6 +118,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
         setLikesDisabled(!!data.likesDisabled);
         setCommentsDisabled(!!data.commentsDisabled);
         setAppreciationEnabled(data.appreciationEnabled !== false);
+        setShowInFeed(data.showInFeed !== false);
         setPinned(!!data.pinned);
         initialSnapshotRef.current = { title: data.title || "", content: mergedContent };
       } catch (err) {
@@ -444,6 +446,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
         likesDisabled,
         commentsDisabled,
         appreciationEnabled,
+        showInFeed,
         pinned,
         status,
       };
@@ -483,7 +486,7 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
     } finally {
       setSaving(null);
     }
-  }, [title, content, aiSummary, cover, articleType, repostUrl, region, likesDisabled, commentsDisabled, appreciationEnabled, pinned, isEdit, articleId, router]);
+  }, [title, content, aiSummary, cover, articleType, repostUrl, region, likesDisabled, commentsDisabled, appreciationEnabled, showInFeed, pinned, isEdit, articleId, router]);
 
   // 判断是否有未保存改动
   // - 新建模式：标题或正文任一非空即视为有内容
@@ -915,6 +918,12 @@ export default function ArticleEditorPage({ articleId }: ArticleEditorPageProps)
                     onChange={setAppreciationEnabled}
                   />
                 )}
+                <ToggleRow
+                  icon={<LayoutList className="h-4 w-4" />}
+                  label="显示在首页动态（归档始终显示）"
+                  checked={showInFeed}
+                  onChange={setShowInFeed}
+                />
                 <ToggleRow
                   icon={<Pin className="h-4 w-4 rotate-45" />}
                   label="置顶文章"

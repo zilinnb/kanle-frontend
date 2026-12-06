@@ -135,6 +135,8 @@ export interface Post {
   commentsDisabled?: boolean;
   /** 本文是否显示“喜欢作者”赞赏按钮 */
   appreciationEnabled?: boolean;
+  /** 是否显示在首页动态流（归档页始终显示） */
+  showInFeed?: boolean;
   createdAt: string;
   likes: Array<{ name: string; email?: string }>;
   comments: Comment[];

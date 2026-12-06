@@ -10,7 +10,7 @@ const PAGE_SIZE = 10;
 async function getPosts() {
   try {
     const res = await fetch(
-      `${API_URL}/posts?page=1&limit=${PAGE_SIZE}&_=${Date.now()}`,
+      `${API_URL}/posts?page=1&limit=${PAGE_SIZE}&feed=1&_=${Date.now()}`,
       { cache: "no-store" }
     );
     if (!res.ok) return { data: [], hasMore: false };

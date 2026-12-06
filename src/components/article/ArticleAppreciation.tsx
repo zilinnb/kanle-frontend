@@ -42,12 +42,12 @@ export default function ArticleAppreciation({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-14 w-full max-w-[360px] items-center justify-center gap-2 rounded-[8px] bg-[#fa5151] text-[17px] font-semibold text-white shadow-[0_2px_8px_rgba(250,81,81,0.14)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.985] active:brightness-95"
+          className="flex h-11 w-auto min-w-[190px] max-w-[280px] items-center justify-center gap-1.5 rounded-[7px] bg-[#fa5151] px-7 text-[15px] font-semibold text-white shadow-[0_2px_8px_rgba(250,81,81,0.14)] transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.985] active:brightness-95"
         >
-          <ThumbsUp className="h-[18px] w-[18px]" fill="currentColor" strokeWidth={1.6} />
+          <ThumbsUp className="h-4 w-4" fill="currentColor" strokeWidth={1.6} />
           喜欢作者
         </button>
-        <p className="mt-3 text-center text-[13px] leading-5 text-wechat-time md:text-[14px]">
+        <p className="mt-2.5 text-center text-[12px] leading-5 text-wechat-time md:text-[13px]">
           “ {text || "请我喝杯咖啡吧"} ”
         </p>
       </div>
