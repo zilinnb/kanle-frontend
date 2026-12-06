@@ -41,7 +41,11 @@ export default function VideoEmbedNodeView({
 }: NodeViewProps) {
   const { token } = useEditorContext();
   const [showPanel, setShowPanel] = useState(false);
+  const [coverRatio, setCoverRatio] = useState<number | null>(null);
+  const [mediaRatio, setMediaRatio] = useState<number | null>(null);
   const video = decodePayload<PostVideo>(node.attrs.payload);
+  const effectiveRatio = mediaRatio || coverRatio || 16 / 9;
+  const portrait = effectiveRatio < 1;
 
   const handleEdit = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -108,14 +112,24 @@ export default function VideoEmbedNodeView({
   const renderParse = () => {
     const cover = video.cover ? toAbsoluteUrl(video.cover) : undefined;
     return (
-      <div className="w-full max-w-[360px]">
+      <div className={`w-full ${portrait ? "max-w-[230px]" : "max-w-[360px]"}`}>
         <div
           className="relative w-full overflow-hidden rounded-lg bg-black select-none"
-          style={{ aspectRatio: "16 / 9" }}
+          style={{ aspectRatio: coverRatio ? String(coverRatio) : "16 / 9" }}
         >
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt={video.title || "视频封面"} className="w-full h-full object-cover pointer-events-none" />
+            <img
+              src={cover}
+              alt={video.title || "视频封面"}
+              className="w-full h-full object-cover pointer-events-none"
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                  setCoverRatio(img.naturalWidth / img.naturalHeight);
+                }
+              }}
+            />
           ) : (
             <div className="flex items-center justify-center bg-black/80 h-full">
               <VideoIcon className="h-8 w-8 text-white/50" />
@@ -153,8 +167,8 @@ export default function VideoEmbedNodeView({
     if (!url) return null;
 
     return (
-      <div className="w-full max-w-[360px]">
-        <div className="overflow-hidden rounded-lg bg-black" style={{ aspectRatio: "16 / 9" }}>
+      <div className={`w-full ${portrait ? "max-w-[230px]" : "max-w-[360px]"}`}>
+        <div className="overflow-hidden rounded-lg bg-black" style={{ aspectRatio: mediaRatio ? String(mediaRatio) : "16 / 9" }}>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video
             src={url}
@@ -162,6 +176,12 @@ export default function VideoEmbedNodeView({
             className="h-full w-full object-contain pointer-events-none"
             controls={false}
             preload="metadata"
+            onLoadedMetadata={(e) => {
+              const v = e.currentTarget;
+              if (v.videoWidth > 0 && v.videoHeight > 0) {
+                setMediaRatio(v.videoWidth / v.videoHeight);
+              }
+            }}
           />
         </div>
         {(video.title || video.author || video.platform) && (

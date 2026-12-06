@@ -270,6 +270,10 @@ function ParsedInlineVideo({ video, postId, refreshTarget, paused = false, minim
   const [fallbackToThumbnail, setFallbackToThumbnail] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [coverRatio, setCoverRatio] = useState<number | null>(null);
+  const [mediaRatio, setMediaRatio] = useState<number | null>(null);
+  const effectiveRatio = mediaRatio || coverRatio || 16 / 9;
+  const portrait = effectiveRatio < 1;
   const retriedRef = useRef(false);
   const lastUrlRef = useRef(video.url || "");
   const { visible } = useAutoplayOnVisible(containerRef);
@@ -348,7 +352,10 @@ function ParsedInlineVideo({ video, postId, refreshTarget, paused = false, minim
 
   if (fallbackToThumbnail || !directUrl) {
     return (
-      <div ref={containerRef} className="mt-2 max-w-[300px] md:max-w-[360px]">
+      <div
+        ref={containerRef}
+        className={`mt-2 ${portrait ? "max-w-[230px] md:max-w-[270px]" : "max-w-[300px] md:max-w-[360px]"}`}
+      >
         <button
           type="button"
           onClick={refreshing ? undefined : onOpenModal}
@@ -361,7 +368,13 @@ function ParsedInlineVideo({ video, postId, refreshTarget, paused = false, minim
               src={cover}
               alt={video.title || "视频封面"}
               className="w-full object-cover"
-              style={{ aspectRatio: "16 / 9" }}
+              style={{ aspectRatio: coverRatio ? String(coverRatio) : "16 / 9" }}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                  setCoverRatio(img.naturalWidth / img.naturalHeight);
+                }
+              }}
             />
           ) : (
             <div
@@ -389,12 +402,17 @@ function ParsedInlineVideo({ video, postId, refreshTarget, paused = false, minim
   }
 
   return (
-    <div ref={containerRef} className="mt-2 max-w-[300px] md:max-w-[360px]">
+    <div
+      ref={containerRef}
+      className={`mt-2 ${portrait ? "max-w-[230px] md:max-w-[270px]" : "max-w-[300px] md:max-w-[360px]"}`}
+    >
       <CustomVideoPlayer
         src={directUrl}
         poster={cover}
         autoPlay={false}
         muted
+        aspectRatio={mediaRatio || undefined}
+        onAspectRatio={(ratio) => setMediaRatio(ratio)}
         onLoaded={() => setLoaded(true)}
         onError={refreshAfterError}
         onStalled={refreshAfterError}

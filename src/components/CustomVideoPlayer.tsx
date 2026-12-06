@@ -32,6 +32,10 @@ interface CustomVideoPlayerProps {
   previewOnClick?: boolean;
   /** 是否显示进度条、暂停、音量等播放器控件（首页动态传 false） */
   controls?: boolean;
+  /** 外部已知的视频宽高比（宽/高），不传则由视频元数据自动决定 */
+  aspectRatio?: number;
+  /** 视频元数据加载后回传真实宽高比 */
+  onAspectRatio?: (ratio: number) => void;
   className?: string;
 }
 
@@ -58,6 +62,8 @@ export default function CustomVideoPlayer({
   onPreview,
   previewOnClick = false,
   controls = true,
+  aspectRatio,
+  onAspectRatio,
   className = "",
 }: CustomVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -400,6 +406,9 @@ export default function CustomVideoPlayer({
     const v = videoRef.current;
     if (!v) return;
     setDuration(v.duration || 0);
+    if (v.videoWidth > 0 && v.videoHeight > 0) {
+      onAspectRatio?.(v.videoWidth / v.videoHeight);
+    }
     setVolume(v.volume);
     setMuted(v.muted);
     setReady(true);
@@ -475,7 +484,7 @@ export default function CustomVideoPlayer({
       ref={containerRef}
       className={`relative w-full bg-black overflow-hidden select-none group ${className}`}
       style={{
-        aspectRatio: "16 / 9",
+        aspectRatio: aspectRatio ? String(aspectRatio) : "16 / 9",
         touchAction: "pan-y",
         WebkitTouchCallout: "none",
         WebkitUserSelect: "none",
