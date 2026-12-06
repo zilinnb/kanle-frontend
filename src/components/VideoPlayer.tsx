@@ -76,7 +76,7 @@ function VideoInfoBar({ video }: { video: PostVideo }) {
       rel="noopener noreferrer"
       title="点击查看原视频"
       onClick={(e) => e.stopPropagation()}
-      className="mt-1.5 flex items-center gap-1.5 text-[12px] text-wechat-time transition-colors hover:text-wechat-text"
+      className="video-info-link mt-1.5 flex items-center gap-1.5 text-[12px] text-wechat-time transition-[color,transform,opacity] duration-200 ease-out hover:text-wechat-text"
     >
       {content}
     </a>

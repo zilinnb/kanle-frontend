@@ -3378,3 +3378,23 @@ html:not(.site-intro-active) .site-intro {
   pointer-events: auto;
   cursor: text;
 }
+
+/* 视频/音频下方来源信息：纯超链接，仅轻微位移动画，不出现下划线 */
+.video-info-link,
+.video-info-link:hover,
+.article-content a.video-info-link,
+.article-content a.video-info-link:hover,
+.rich-content a.video-info-link,
+.rich-content a.video-info-link:hover {
+  text-decoration: none !important;
+}
+.video-info-link {
+  transform: translateX(0);
+  will-change: transform;
+}
+.video-info-link:hover {
+  transform: translateX(2px);
+}
+.video-info-link:active {
+  transform: translateX(1px) scale(0.995);
+}
