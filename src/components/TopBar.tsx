@@ -176,8 +176,9 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
     );
   }, []);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [bgAlpha, setBgAlpha] = useState(0);
+  const [frosted, setFrosted] = useState(false);
+  const frostedRef = useRef(false);
+  const topbarSurfaceRef = useRef<HTMLDivElement>(null);
   const [showFriends, setShowFriends] = useState(false);
   const [friendsIconAnim, setFriendsIconAnim] = useState(false);
   const friendsIconTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -409,14 +410,9 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
-        const y = Math.max(root?.scrollTop || 0, window.scrollY || 0);
-        const refHeight = coverHeightRef.current;
-        setScrollProgress(Math.min(1, Math.max(0, y / refHeight)));
-
         // Background opacity based on avatar position relative to top bar.
-        // Fades in as the top bar starts covering the avatar, fully opaque
-        // once the avatar is completely hidden behind the bar.
-        // Mobile: advance 120px so bg appears earlier
+        // 用 DOM CSS 变量更新渐变，避免滚动时每帧 setState 触发整个 TopBar 重渲染。
+        let nextAlpha = 0;
         const avatar = document.querySelector("[data-cover-avatar]") as HTMLElement | null;
         const topbar = document.querySelector("[data-topbar]") as HTMLElement | null;
         if (avatar && topbar) {
@@ -427,12 +423,19 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
           const fadeStart = topbarBottom + advance;
           const fadeEnd = topbarBottom - avatarRect.height;
           if (avatarRect.top >= fadeStart) {
-            setBgAlpha(0);
+            nextAlpha = 0;
           } else if (avatarRect.top <= fadeEnd) {
-            setBgAlpha(1);
+            nextAlpha = 1;
           } else {
-            setBgAlpha(1 - (avatarRect.top - fadeEnd) / (fadeStart - fadeEnd));
+            nextAlpha = 1 - (avatarRect.top - fadeEnd) / (fadeStart - fadeEnd);
           }
+        }
+        const surface = topbarSurfaceRef.current;
+        if (surface) surface.style.setProperty("--topbar-bg-alpha", String(nextAlpha));
+        const nextFrosted = nextAlpha > 0.5;
+        if (nextFrosted !== frostedRef.current) {
+          frostedRef.current = nextFrosted;
+          setFrosted(nextFrosted);
         }
       });
     };
@@ -542,7 +545,6 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   // position in the scroll handler above). Fades in exactly when the top
   // bar starts covering the avatar — works identically on mobile & desktop.
   const blur = "0px";
-  const frosted = bgAlpha > 0.5;
 
   // Icon color helper
   const iconClass = frosted
@@ -558,13 +560,13 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
         {/* Inner card-width container — solid floating card fixed at top-6.
             No spacer, no mask — the 24px gap above is just the page background. */}
         <div
+          ref={topbarSurfaceRef}
           className={`pointer-events-auto topbar-surface flex h-12 w-full items-center justify-between px-4 sm:px-5 md:px-6 transition-all duration-300 md:rounded-t-2xl ${
             frosted
               ? "md:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.12)] md:border md:border-wechat-border"
               : "md:border md:border-transparent"
           }`}
           style={{
-            "--topbar-bg-alpha": bgAlpha,
             "--topbar-blur": blur,
           } as React.CSSProperties}
           onDoubleClick={(e) => {

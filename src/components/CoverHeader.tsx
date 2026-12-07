@@ -43,8 +43,8 @@ function isVideoUrl(url: string): boolean {
 }
 
 export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeaderProps) {
-  const [scrollY, setScrollY] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
+  const coverRef = useRef<HTMLElement>(null);
 
   // 所有封面图转为绝对 URL
   const allCovers = (coverUrls && coverUrls.length > 0 ? coverUrls : [user.cover])
@@ -175,7 +175,15 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
-        setScrollY(Math.max(root?.scrollTop || 0, window.scrollY || 0));
+        if (!isDesktop) return;
+        // 直接写 DOM transform，避免滚动时 setState 导致整个封面区域每帧重渲染
+        const y = Math.max(root?.scrollTop || 0, window.scrollY || 0);
+        const parallax = Math.min(y * 0.3, MAX_PARALLAX);
+        const container = coverRef.current;
+        if (!container) return;
+        container.querySelectorAll<HTMLElement>("[data-cover-parallax]").forEach((el) => {
+          el.style.transform = `translate3d(0, ${parallax}px, 0) scale(1.25)`;
+        });
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -189,7 +197,6 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
   }, [isDesktop]);
 
   const avatarSrc = resolveAvatar(user.avatar, user.email || "", 200);
-  const parallax = isDesktop ? Math.min(scrollY * 0.3, MAX_PARALLAX) : 0;
   const activeCover = visibleIdx >= 0 ? allCovers[visibleIdx] || "" : "";
   const activeIsVideo = isVideoUrl(activeCover);
   const coverSource = backgroundVideoSources[activeCover] || "";
@@ -252,6 +259,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
 
   return (
     <header
+      ref={coverRef}
       className="w-full"
       data-cover-header
       style={{ viewTransitionName: "profile-cover" } as CSSProperties}
@@ -264,6 +272,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
           {activeCover && (activeIsVideo ? (
             <video
               ref={coverVideoRef}
+              data-cover-parallax
               key={activeCover}
               poster={posterCover || undefined}
               autoPlay
@@ -276,35 +285,30 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
               onPlay={() => setCoverVideoPlaying(true)}
               onPause={() => setCoverVideoPlaying(false)}
               onError={handleCoverVideoError}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
+              className={`absolute inset-0 h-full w-full object-cover will-change-transform transition-opacity duration-700 ease-out ${
                 "opacity-100"
               }`}
-              style={
-                isDesktop
-                  ? { transform: `translate3d(0, ${parallax}px, 0) scale(1.25)` }
-                  : undefined
-              }
+              style={isDesktop ? { transform: "translate3d(0, 0px, 0) scale(1.25)" } : undefined}
             />
           ) : (
-            <Image
-              key={activeCover}
-              src={activeCover}
-              alt="朋友圈封面"
-              fill
-              priority
-              onLoad={() => setMediaLoaded(true)}
-              onError={() => setMediaLoaded(true)}
-              className={`object-cover transition-opacity duration-700 ease-out ${
-                "opacity-100"
-              }`}
-              style={
-                isDesktop
-                  ? { transform: `translate3d(0, ${parallax}px, 0) scale(1.25)` }
-                  : undefined
-              }
-              sizes="(max-width: 768px) 100vw, 600px"
-              unoptimized={isCdnUrl(activeCover)}
-            />
+            <div
+              data-cover-parallax
+              className="absolute inset-0 will-change-transform"
+              style={isDesktop ? { transform: "translate3d(0, 0px, 0) scale(1.25)" } : undefined}
+            >
+              <Image
+                key={activeCover}
+                src={activeCover}
+                alt="朋友圈封面"
+                fill
+                priority
+                onLoad={() => setMediaLoaded(true)}
+                onError={() => setMediaLoaded(true)}
+                className="object-cover transition-opacity duration-700 ease-out"
+                sizes="(max-width: 768px) 100vw, 600px"
+                unoptimized={isCdnUrl(activeCover)}
+              />
+            </div>
           ))}
 
           {/* 背景视频加载：全黑呼吸，首帧就绪后缓慢露出 */}

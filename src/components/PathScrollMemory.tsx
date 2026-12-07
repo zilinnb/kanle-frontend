@@ -50,23 +50,40 @@ export default function PathScrollMemory() {
       return target === window ? window.scrollY : (target as HTMLElement).scrollTop;
     };
 
+    let saveTimer: ReturnType<typeof setTimeout> | null = null;
+    const touch = () => {
+      memoryRef.current[window.location.pathname] = readCurrent();
+    };
     const save = () => {
-      const key = window.location.pathname;
-      memoryRef.current[key] = readCurrent();
+      touch();
+      if (saveTimer === null) {
+        saveTimer = setTimeout(() => {
+          saveTimer = null;
+          writeStore(memoryRef.current);
+        }, 160);
+      }
+    };
+    const flush = () => {
+      if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      touch();
       writeStore(memoryRef.current);
     };
 
-    const saveBeforeClick = () => save();
+    const saveBeforeClick = () => flush();
 
     const root = document.getElementById("scroll-root");
     root?.addEventListener("scroll", save, { passive: true });
     window.addEventListener("scroll", save, { passive: true });
-    window.addEventListener("pagehide", save);
+    window.addEventListener("pagehide", flush);
     document.addEventListener("click", saveBeforeClick, true);
     return () => {
       root?.removeEventListener("scroll", save);
       window.removeEventListener("scroll", save);
-      window.removeEventListener("pagehide", save);
+      window.removeEventListener("pagehide", flush);
+      flush();
       document.removeEventListener("click", saveBeforeClick, true);
     };
   }, []);

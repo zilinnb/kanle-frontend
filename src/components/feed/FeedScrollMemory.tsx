@@ -50,8 +50,26 @@ export default function FeedScrollMemory() {
       return window.scrollY;
     };
 
-    const save = () => {
+    // 滚动时不要每个事件都同步写 sessionStorage：节流到 160ms 一次。
+    // sessionStorage 是同步 I/O，原来每帧 JSON.stringify + 写入会明显拖慢滚动。
+    let saveTimer: ReturnType<typeof setTimeout> | null = null;
+    const touch = () => {
       memoryRef.current[pathRef.current] = readCurrent();
+    };
+    const persist = () => {
+      saveTimer = null;
+      writeStore(memoryRef.current);
+    };
+    const save = () => {
+      touch();
+      if (saveTimer === null) saveTimer = setTimeout(persist, 160);
+    };
+    const flush = () => {
+      if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      touch();
       writeStore(memoryRef.current);
     };
 
@@ -68,7 +86,7 @@ export default function FeedScrollMemory() {
       }
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
-      save();
+      flush();
       nextTargetRef.current = {
         path: url.pathname,
         value: memoryRef.current[url.pathname] || 0,
@@ -77,18 +95,19 @@ export default function FeedScrollMemory() {
 
     // 点击前立刻记录当前位置。文章卡片是 router.push，不一定是 <a>，
     // 只靠 unmount 时读取会读到下一页的滚动容器，导致位置变成 0。
-    const saveBeforeClick = () => save();
+    const saveBeforeClick = () => flush();
 
     const root = document.getElementById("scroll-root");
     root?.addEventListener("scroll", save, { passive: true });
     window.addEventListener("scroll", save, { passive: true });
-    window.addEventListener("pagehide", save);
+    window.addEventListener("pagehide", flush);
     document.addEventListener("click", saveBeforeClick, true);
     document.addEventListener("click", captureNext, true);
     return () => {
       root?.removeEventListener("scroll", save);
       window.removeEventListener("scroll", save);
-      window.removeEventListener("pagehide", save);
+      window.removeEventListener("pagehide", flush);
+      flush();
       document.removeEventListener("click", saveBeforeClick, true);
       document.removeEventListener("click", captureNext, true);
     };

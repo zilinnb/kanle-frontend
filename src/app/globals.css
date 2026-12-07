@@ -3419,3 +3419,22 @@ html:not(.site-intro-active) .site-intro {
   opacity: 0.55;
   transform: translateX(1px) scale(0.995);
 }
+
+/* 滚动性能：暂停背景粒子/树木动画，临时关闭侧栏毛玻璃，停止后恢复 */
+html[data-scrolling="true"] .snowflake,
+html[data-scrolling="true"] .maple-leaf,
+html[data-scrolling="true"] .spring-petal,
+html[data-scrolling="true"] .snowman-bob,
+html[data-scrolling="true"] .season-tree,
+html[data-scrolling="true"] .winter-pine,
+html[data-scrolling="true"] .season-canopy,
+html[data-scrolling="true"] .winter-star,
+html[data-scrolling="true"] .season-sprout,
+html[data-scrolling="true"] .season-grass {
+  animation-play-state: paused !important;
+}
+
+html[data-scrolling="true"] .kanle-dock-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
