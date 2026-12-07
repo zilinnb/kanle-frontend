@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -50,6 +50,8 @@ import { isLivePhoto, getImageSrc } from "@/lib/post-image";
 import { uploadImage, toHttps } from "@/lib/upload";
 import { getImageUrl, useSiteSettings } from "@/lib/site-settings-store";
 import { useExitAnimation } from "@/lib/use-exit-animation";
+import { groupFriendLinks } from "@/lib/friend-links";
+import FriendCategoryHeader from "@/components/FriendCategoryHeader";
 import RichTextEditor from "./RichTextEditor";
 import LazyImage from "./LazyImage";
 import LocationPicker from "./LocationPicker";
@@ -102,6 +104,7 @@ interface FriendLink {
   desc: string;
   email: string;
   avatar: string;
+  category?: string;
 }
 
 interface RssArticleItem {
@@ -231,6 +234,8 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   const [friendsHasMore, setFriendsHasMore] = useState(false);
   const [friendsLoadingMore, setFriendsLoadingMore] = useState(false);
   const [friendsLoaded, setFriendsLoaded] = useState(false);
+  const [collapsedFriendCategories, setCollapsedFriendCategories] = useState<Set<string>>(new Set());
+  const friendGroups = useMemo(() => groupFriendLinks(friendLinks), [friendLinks]);
   const friendsSentinelRef = useRef<HTMLDivElement>(null);
   const friendsLoadingRef = useRef(false);
 
@@ -894,51 +899,84 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                   ) : friendLinks.length === 0 ? (
                     <div className="py-10 text-center text-sm text-wechat-time">暂无友情链接</div>
                   ) : (
-                    <ul className="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
-                      {friendLinks.map((link) => (
-                        <li key={link.id}>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center gap-3 py-3"
-                          >
-                            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-wechat-bubble dark:bg-white/5">
-                              {resolveFriendAvatar(link, 88) ? (
-                                <LazyImage
-                                  src={resolveFriendAvatar(link, 88)}
-                                  alt={link.name}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center">
-                                  <BookUser className="h-4 w-4 text-wechat-time" />
-                                </div>
-                              )}
+                    <div className="space-y-1">
+                      {friendGroups.map((group) => {
+                        const collapsed = collapsedFriendCategories.has(group.category);
+                        const showHeader = friendGroups.length > 1 || group.category !== "其他";
+                        return (
+                          <section key={group.category}>
+                            {showHeader && (
+                              <FriendCategoryHeader
+                                category={group.category}
+                                count={group.links.length}
+                                expanded={!collapsed}
+                                onToggle={() =>
+                                  setCollapsedFriendCategories((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(group.category)) next.delete(group.category);
+                                    else next.add(group.category);
+                                    return next;
+                                  })
+                                }
+                              />
+                            )}
+                            <div
+                              className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                                collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+                              }`}
+                            >
+                              <div className="overflow-hidden">
+                                <ul className="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
+                                  {group.links.map((link) => (
+                                    <li key={link.id}>
+                                      <a
+                                        href={link.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group flex items-center gap-3 py-3 pl-2"
+                                      >
+                                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-wechat-bubble dark:bg-white/5">
+                                          {resolveFriendAvatar(link, 88) ? (
+                                            <LazyImage
+                                              src={resolveFriendAvatar(link, 88)}
+                                              alt={link.name}
+                                              className="h-full w-full object-cover"
+                                            />
+                                          ) : (
+                                            <div className="flex h-full w-full items-center justify-center">
+                                              <BookUser className="h-4 w-4 text-wechat-time" />
+                                            </div>
+                                          )}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                          <p className="truncate text-[14px] font-medium text-wechat-text transition-colors group-hover:text-wechat-nickname">
+                                            {link.name}
+                                          </p>
+                                          {link.desc && (
+                                            <p className="mt-0.5 truncate text-[11px] text-wechat-time">{link.desc}</p>
+                                          )}
+                                        </div>
+                                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-[14px] font-medium text-wechat-text transition-colors group-hover:text-wechat-nickname">
-                                {link.name}
-                              </p>
-                              {link.desc && (
-                                <p className="mt-0.5 truncate text-[11px] text-wechat-time">{link.desc}</p>
-                              )}
-                            </div>
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
-                          </a>
-                        </li>
-                      ))}
+                          </section>
+                        );
+                      })}
                       {friendsLoadingMore &&
                         [...Array(3)].map((_, i) => (
-                          <li key={`fsk-${i}`} className="flex items-center gap-3 py-3">
+                          <div key={`fsk-${i}`} className="flex items-center gap-3 py-3 pl-2">
                             <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-wechat-bubble dark:bg-white/5" />
                             <div className="flex-1 space-y-2">
                               <div className="h-3.5 w-1/3 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                               <div className="h-2.5 w-1/2 animate-pulse rounded bg-wechat-bubble dark:bg-white/5" />
                             </div>
-                          </li>
+                          </div>
                         ))}
-                    </ul>
+                    </div>
                   )}
                   {friendsLoadingMore && (
                     <div className="py-2 text-center text-[11px] text-wechat-time">

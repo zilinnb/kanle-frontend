@@ -38,6 +38,7 @@ interface FriendLink {
   desc: string;
   email: string;
   avatar: string;
+  category: string;
 }
 
 interface FormState {
@@ -45,9 +46,10 @@ interface FormState {
   url: string;
   desc: string;
   avatar: string;
+  category: string;
 }
 
-const EMPTY_FORM: FormState = { name: "", url: "", desc: "", avatar: "" };
+const EMPTY_FORM: FormState = { name: "", url: "", desc: "", avatar: "", category: "" };
 
 /**
  * 解析友链头像输入为最终 URL：
@@ -125,7 +127,7 @@ export default function AdminFriends() {
   const startEdit = (link: FriendLink) => {
     // avatar 优先；为空时回退到 email（旧数据兼容）
     const avatarValue = (link.avatar || "").trim() || (link.email || "").trim();
-    setForm({ name: link.name, url: link.url, desc: link.desc, avatar: avatarValue });
+    setForm({ name: link.name, url: link.url, desc: link.desc, avatar: avatarValue, category: link.category || "" });
     setEditingId(link.id);
     setShowForm(true);
   };
@@ -258,6 +260,31 @@ export default function AdminFriends() {
                 placeholder="https://example.com"
               />
             </div>
+          </div>
+
+          <div className="mt-4">
+            <label className="mb-1.5 block text-xs font-medium text-adm-text-secondary">
+              分类（选填）
+            </label>
+            <input
+              type="text"
+              list="friend-category-options"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="w-full rounded-xl border border-adm-border bg-adm-input px-3 py-2.5 text-sm text-adm-text transition-colors focus:border-adm-text-secondary focus:bg-adm-input-focus focus:outline-none focus:ring-1 focus:ring-adm-text-secondary"
+              placeholder="例如：技术、生活、推荐；留空归入其他"
+              maxLength={50}
+            />
+            <datalist id="friend-category-options">
+              {Array.from(new Set(links.map((link) => (link.category || "").trim()).filter(Boolean))).map(
+                (category) => (
+                  <option key={category} value={category} />
+                )
+              )}
+            </datalist>
+            <p className="mt-1.5 text-[11px] text-adm-text-tertiary">
+              前台会按分类分组展示，分类可展开/收起；留空显示在「其他」。
+            </p>
           </div>
 
           {/* 头像：支持三种方式（上传 / 邮箱 / 图片链接） */}
@@ -460,9 +487,16 @@ export default function AdminFriends() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-adm-text">
-                  {link.name}
-                </p>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <p className="truncate text-sm font-medium text-adm-text">
+                    {link.name}
+                  </p>
+                  {link.category && (
+                    <span className="shrink-0 rounded-full bg-adm-input px-1.5 py-0.5 text-[10px] text-adm-text-tertiary">
+                      {link.category}
+                    </span>
+                  )}
+                </div>
                 {link.desc && (
                   <p className="truncate text-xs text-adm-text-tertiary">{link.desc}</p>
                 )}
