@@ -633,7 +633,7 @@ export default function AdminUsers() {
               fill
               className="object-cover"
               sizes="80px"
-              unoptimized={previewAvatar.endsWith(".svg")}
+              unoptimized
             />
           </div>
           <div className="text-center sm:text-left">

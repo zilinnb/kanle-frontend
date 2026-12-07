@@ -369,7 +369,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
                     fill
                     className="object-cover"
                     sizes="88px"
-                    unoptimized={avatarSrc.endsWith(".svg") || isCdnUrl(avatarSrc)}
+                    unoptimized
                   />
                 </div>
               </Link>
@@ -385,7 +385,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
                     fill
                     className="object-cover"
                     sizes="88px"
-                    unoptimized={avatarSrc.endsWith(".svg") || isCdnUrl(avatarSrc)}
+                    unoptimized
                   />
                 </div>
               </>

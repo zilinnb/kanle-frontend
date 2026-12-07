@@ -279,7 +279,7 @@ export default function PostDetail({ post }: PostDetailProps) {
           fill
           className="object-cover"
           sizes="44px"
-          unoptimized={authorAvatar.endsWith(".svg") || isCdnUrl(authorAvatar)}
+          unoptimized
         />
       </Link>
 
