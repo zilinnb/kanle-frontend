@@ -79,6 +79,7 @@ export default function Sidebar({ owner }: SidebarProps) {
   const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
   const [collapsedFriendCategories, setCollapsedFriendCategories] = useState<Set<string>>(new Set());
   const friendGroups = useMemo(() => groupFriendLinks(friendLinks), [friendLinks]);
+  const friendCategoriesInitializedRef = useRef(false);
   const [friendsLoaded, setFriendsLoaded] = useState(false);
   const [friendsPage, setFriendsPage] = useState(1);
   const [friendsHasMore, setFriendsHasMore] = useState(false);
@@ -89,6 +90,14 @@ export default function Sidebar({ owner }: SidebarProps) {
   const friendsPausedRef = useRef(false);
   const allFriendLinksRef = useRef<FriendLink[]>([]);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (friendCategoriesInitializedRef.current || friendGroups.length === 0) return;
+    friendCategoriesInitializedRef.current = true;
+    if (friendGroups.length > 1) {
+      setCollapsedFriendCategories(new Set(friendGroups.slice(1).map((group) => group.category)));
+    }
+  }, [friendGroups]);
 
   // 友圈（RSS）文章
   const [rssArticles, setRssArticles] = useState<RssArticleItem[]>([]);

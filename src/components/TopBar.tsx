@@ -236,6 +236,15 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
   const [friendsLoaded, setFriendsLoaded] = useState(false);
   const [collapsedFriendCategories, setCollapsedFriendCategories] = useState<Set<string>>(new Set());
   const friendGroups = useMemo(() => groupFriendLinks(friendLinks), [friendLinks]);
+  const friendCategoriesInitializedRef = useRef(false);
+  useEffect(() => {
+    if (friendCategoriesInitializedRef.current || friendGroups.length === 0) return;
+    friendCategoriesInitializedRef.current = true;
+    // 默认只展开第一个分类，其余分类保持收纳，避免侧栏被一长串友链撑大
+    if (friendGroups.length > 1) {
+      setCollapsedFriendCategories(new Set(friendGroups.slice(1).map((group) => group.category)));
+    }
+  }, [friendGroups]);
   const friendsSentinelRef = useRef<HTMLDivElement>(null);
   const friendsLoadingRef = useRef(false);
 

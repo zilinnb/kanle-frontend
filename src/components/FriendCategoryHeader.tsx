@@ -23,22 +23,19 @@ export default function FriendCategoryHeader({
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className={`group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-left transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.06] ${className}`}
+      className={`group flex w-full min-w-0 items-center gap-1.5 px-1.5 pb-1.5 pt-2.5 text-left ${className}`}
     >
-      <span className="flex min-w-0 items-center gap-2">
-        <Plus
-          className={`h-3.5 w-3.5 shrink-0 text-wechat-text transition-transform duration-200 ease-out ${
-            expanded ? "rotate-0" : "-rotate-45"
-          }`}
-          strokeWidth={2}
-        />
-        <span className="truncate text-[12px] font-semibold tracking-wide text-wechat-text">
-          {category}
-        </span>
-        <span className="shrink-0 rounded-full bg-black/[0.04] px-1.5 py-0.5 text-[10px] tabular-nums text-wechat-time dark:bg-white/[0.08]">
-          {count}
-        </span>
+      <Plus
+        className={`h-3 w-3 shrink-0 text-wechat-text/80 transition-transform duration-200 ease-out ${
+          expanded ? "rotate-0" : "-rotate-45"
+        }`}
+        strokeWidth={2}
+      />
+      <span className="truncate text-[11px] font-medium tracking-[0.01em] text-wechat-text/80">
+        {category}
       </span>
+      <span className="shrink-0 text-[10px] tabular-nums text-wechat-time/60">{count}</span>
+      <span className="ml-0.5 h-px min-w-3 flex-1 bg-black/[0.045] dark:bg-white/[0.08]" />
     </button>
   );
 }
