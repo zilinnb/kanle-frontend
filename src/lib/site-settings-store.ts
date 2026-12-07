@@ -33,6 +33,8 @@ interface SiteSettingsState {
   faviconUrl: string;
   /** 网站域名 */
   domain: string;
+  /** 头像服务：auto=WeAvatar 优先失败切 Cravatar */
+  avatarProvider: "auto" | "weavatar" | "cravatar";
   /** 备案号 */
   beian: string;
   /** 备案号点击跳转链接 */
@@ -137,6 +139,7 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   appreciationQr: "",
   appreciationText: "请我喝杯咖啡吧",
   domain: "",
+  avatarProvider: "auto",
   beian: "",
   beianUrl: "",
   backgroundImages: [],
@@ -209,6 +212,10 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
             return {};
           }
         })(),
+        avatarProvider:
+          data.avatarProvider === "weavatar" || data.avatarProvider === "cravatar"
+            ? data.avatarProvider
+            : "auto",
         appreciationEnabled: data.appreciationEnabled === true,
         appreciationQr: data.appreciationQr ?? "",
         appreciationText: data.appreciationText ?? "请我喝杯咖啡吧",

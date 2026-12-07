@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "admin.kanle.net",
+      },
+      {
+        protocol: "https",
         hostname: "gimg0.baidu.com",
       },
       {

@@ -49,6 +49,7 @@ interface SiteSettings {
   description: string;
   keywords: string;
   domain: string;
+  avatarProvider: "auto" | "weavatar" | "cravatar";
   beian: string;
   beianUrl: string;
   faviconUrl: string;
@@ -97,6 +98,7 @@ const DEFAULTS: SiteSettings = {
   description: "一个像微信朋友圈一样的个人博客",
   keywords: "",
   domain: "",
+  avatarProvider: "auto",
   beian: "",
   beianUrl: "",
   faviconUrl: "",
@@ -619,6 +621,30 @@ export default function AdminSettings() {
           </div>
           <p className="mt-1.5 text-xs text-adm-text-tertiary">
             用于生成绝对 URL、Open Graph 链接和友链引用
+          </p>
+        </div>
+
+        {/* Avatar provider */}
+        <div className="mb-5">
+          <label className="mb-1.5 block text-xs font-medium text-adm-text-secondary">
+            头像服务
+          </label>
+          <select
+            value={form.avatarProvider}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                avatarProvider: e.target.value as SiteSettings["avatarProvider"],
+              })
+            }
+            className="w-full rounded-xl border border-adm-border bg-adm-input px-3 py-2.5 text-sm text-adm-text transition-colors focus:border-adm-text-secondary focus:bg-adm-input-focus focus:outline-none focus:ring-1 focus:ring-adm-text-secondary"
+          >
+            <option value="auto">自动：WeAvatar 优先，失败切换 Cravatar</option>
+            <option value="weavatar">WeAvatar</option>
+            <option value="cravatar">Cravatar</option>
+          </select>
+          <p className="mt-1.5 text-xs text-adm-text-tertiary">
+            默认头像始终使用本站上传的图片；自动模式优先 WeAvatar，服务不可用时切换 Cravatar。
           </p>
         </div>
 
