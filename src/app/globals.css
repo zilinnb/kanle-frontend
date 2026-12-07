@@ -2164,7 +2164,7 @@ img.inline-emoji.emoji-error {
    有真实头像时图片本身会盖住这层背景。 */
 img[src*="cravatar.com"] {
   background-color: var(--wechat-white);
-  background-image: url("/avatar-placeholder.svg");
+  background-image: url("/default-avatar.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;

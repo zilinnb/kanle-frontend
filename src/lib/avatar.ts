@@ -1,10 +1,12 @@
 import md5 from "blueimp-md5";
 import { getImageUrl } from "./site-settings-store";
 
-// Cravatar 默认图参数：
+// Cravatar 默认图参数使用本站上传的默认头像。
 // blank = 透明的 PNG 图像；透明区域会透出 globals.css 里的本地 SVG 占位头像。
 // 没有绑定 Cravatar 头像的陌生人/未注册访客使用这个占位。
-const DEFAULT_AVATAR_PARAM = "blank";
+const DEFAULT_AVATAR_PARAM = encodeURIComponent(
+  "https://kanle.net/default-avatar.webp"
+);
 
 /**
  * Generate a Cravatar avatar URL from an email address.
