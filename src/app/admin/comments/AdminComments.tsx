@@ -8,6 +8,8 @@ import { cravatarUrl } from "@/lib/avatar";
 import { apiFetch, getToken } from "@/lib/api-fetch";
 import { renderTextWithEmoji, EMOJI_LIST, shortcodeToHtml, editableToShortcode, emojiImgTag } from "@/lib/emoji";
 import { CommentRowSkeleton } from "@/components/Skeleton";
+import InfiniteScrollSentinel from "@/components/admin/InfiniteScrollSentinel";
+import { useProgressiveList } from "@/lib/use-infinite-list";
 
 interface AdminComment {
   id: string;
@@ -124,6 +126,11 @@ export default function AdminComments() {
   );
 
   const selected = comments.find((c) => c.id === selectedId) || null;
+  const {
+    visibleItems: visibleFiltered,
+    hasMore: hasMoreFiltered,
+    loadMore: loadMoreFiltered,
+  } = useProgressiveList(filtered, 20, search);
 
   if (loading) {
     return (
@@ -140,7 +147,7 @@ export default function AdminComments() {
       <div>
         <h2 className="text-lg font-bold text-adm-text">评论管理</h2>
         <p className="mt-1 text-sm text-adm-text-secondary">
-          共 {comments.length} 条评论
+          共 {comments.length} 条评论（已显示 {visibleFiltered.length} 条）
         </p>
       </div>
 
@@ -168,7 +175,7 @@ export default function AdminComments() {
           {/* Desktop: double-column list + detail */}
           <div className="hidden gap-3 lg:grid lg:grid-cols-[360px_1fr]">
             <div className="space-y-2 lg:max-h-[calc(100vh-16rem)] lg:overflow-y-auto lg:pr-1">
-              {filtered.map((comment) => (
+              {visibleFiltered.map((comment) => (
                 <CommentListItem
                   key={comment.id}
                   comment={comment}
@@ -179,6 +186,12 @@ export default function AdminComments() {
                   }}
                 />
               ))}
+              <InfiniteScrollSentinel
+                hasMore={hasMoreFiltered}
+                loading={false}
+                onLoadMore={loadMoreFiltered}
+                className="lg:py-3"
+              />
             </div>
             <div>
               {selected ? (
@@ -204,7 +217,7 @@ export default function AdminComments() {
 
           {/* Mobile: single column with inline edit */}
           <div className="space-y-2 lg:hidden">
-            {filtered.map((comment) => (
+            {visibleFiltered.map((comment) => (
               <div key={`mobile-${comment.id}`}>
                 {editingId === comment.id ? (
                   <CommentEditCard
@@ -223,6 +236,12 @@ export default function AdminComments() {
                 )}
               </div>
             ))}
+            <InfiniteScrollSentinel
+              hasMore={hasMoreFiltered}
+              loading={false}
+              onLoadMore={loadMoreFiltered}
+              className="lg:hidden"
+            />
           </div>
         </>
       )}

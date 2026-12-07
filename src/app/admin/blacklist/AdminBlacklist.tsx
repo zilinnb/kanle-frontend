@@ -1,6 +1,8 @@
 "use client";
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import InfiniteScrollSentinel from "@/components/admin/InfiniteScrollSentinel";
+import { useProgressiveList } from "@/lib/use-infinite-list";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -227,6 +229,12 @@ export default function AdminBlacklist() {
       b.value.toLowerCase().includes(search.toLowerCase()) ||
       (b.reason || "").toLowerCase().includes(search.toLowerCase())
   );
+
+  const {
+    visibleItems: visibleList,
+    hasMore: hasMoreList,
+    loadMore: loadMoreList,
+  } = useProgressiveList(filtered, 20, search);
 
   if (loading) {
     return <AdminPageSkeleton />;
@@ -481,7 +489,7 @@ export default function AdminBlacklist() {
           </div>
         ) : (
           <div className="space-y-2">
-            {filtered.map((b) => {
+            {visibleList.map((b) => {
               const status = getBanStatus(b.expiresAt);
               return (
                 <div
@@ -551,6 +559,7 @@ export default function AdminBlacklist() {
                 </div>
               );
             })}
+            <InfiniteScrollSentinel hasMore={hasMoreList} loading={false} onLoadMore={loadMoreList} />
           </div>
         )}
       </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import InfiniteScrollSentinel from "@/components/admin/InfiniteScrollSentinel";
+import { useProgressiveList } from "@/lib/use-infinite-list";
 
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -66,6 +68,11 @@ function resolveSourceAvatar(source: { avatar?: string }, size = 96): string {
 export default function AdminRss() {
   const router = useRouter();
   const [sources, setSources] = useState<RssSource[]>([]);
+  const {
+    visibleItems: visibleSources,
+    hasMore: hasMoreSources,
+    loadMore: loadMoreSources,
+  } = useProgressiveList(sources, 20);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -463,7 +470,7 @@ export default function AdminRss() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {sources.map((source) => (
+          {visibleSources.map((source) => (
             <div
               key={source.id}
               className="flex items-center gap-3 rounded-xl border border-adm-border bg-adm-card p-4 transition-colors hover:border-adm-text-tertiary"
@@ -522,6 +529,12 @@ export default function AdminRss() {
           ))}
         </div>
       )}
+
+      <InfiniteScrollSentinel
+        hasMore={hasMoreSources}
+        loading={false}
+        onLoadMore={loadMoreSources}
+      />
 
       <ConfirmDialog
         open={!!confirmDeleteId}

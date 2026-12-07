@@ -1,6 +1,8 @@
 "use client";
 
 import AdminPageSkeleton from "@/components/admin/AdminPageSkeleton";
+import InfiniteScrollSentinel from "@/components/admin/InfiniteScrollSentinel";
+import { useProgressiveList } from "@/lib/use-infinite-list";
 
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -69,6 +71,11 @@ function resolveFriendAvatar(link: { avatar?: string; email?: string }, size = 9
 export default function AdminFriends() {
   const router = useRouter();
   const [links, setLinks] = useState<FriendLink[]>([]);
+  const {
+    visibleItems: visibleLinks,
+    hasMore: hasMoreLinks,
+    loadMore: loadMoreLinks,
+  } = useProgressiveList(links, 20);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -430,7 +437,7 @@ export default function AdminFriends() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {links.map((link) => (
+          {visibleLinks.map((link) => (
             <div
               key={link.id}
               className="flex items-center gap-3 rounded-xl border border-adm-border bg-adm-card p-4 transition-colors hover:border-adm-text-tertiary"
@@ -487,6 +494,12 @@ export default function AdminFriends() {
           ))}
         </div>
       )}
+
+      <InfiniteScrollSentinel
+        hasMore={hasMoreLinks}
+        loading={false}
+        onLoadMore={loadMoreLinks}
+      />
 
       <ConfirmDialog
         open={!!confirmDeleteId}
