@@ -890,16 +890,16 @@ export default function Sidebar({ owner }: SidebarProps) {
                                       href={link.url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="group flex items-center gap-3 py-2.5 pl-2"
+                                      className="group flex items-center gap-2.5 py-2 pl-1.5"
                                     >
-                                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-wechat-bubble dark:bg-white/5">
+                                      <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-wechat-bubble dark:bg-white/5">
                                         {resolveFriendAvatar(link, 72) ? (
                                           <Image
                                             src={resolveFriendAvatar(link, 72)}
                                             alt={link.name}
                                             fill
                                             className="object-cover"
-                                            sizes="36px"
+                                            sizes="32px"
                                             unoptimized
                                           />
                                         ) : (
@@ -909,11 +909,11 @@ export default function Sidebar({ owner }: SidebarProps) {
                                         )}
                                       </div>
                                       <div className="min-w-0 flex-1">
-                                        <p className="truncate text-[13px] font-medium text-wechat-text transition-colors group-hover:text-wechat-nickname">
+                                        <p className="truncate text-[12px] font-medium text-wechat-text transition-colors group-hover:text-wechat-nickname">
                                           {link.name}
                                         </p>
                                         {link.desc && (
-                                          <p className="mt-0.5 truncate text-[11px] text-wechat-time">
+                                          <p className="mt-0.5 truncate text-[10.5px] text-wechat-time">
                                             {link.desc}
                                           </p>
                                         )}
