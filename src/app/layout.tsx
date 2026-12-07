@@ -14,7 +14,7 @@ import SiteIntro from "@/components/SiteIntro";
 import EmojiFadeController from "@/components/EmojiFadeController";
 import { getApiUrl } from "@/lib/api-fetch";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const API_URL = getApiUrl();
 
@@ -38,8 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   try {
     const [settingsRes, ownerRes] = await Promise.all([
-      fetch(`${API_URL}/settings?_=${Date.now()}`, { cache: "no-store" }),
-      fetch(`${API_URL}/users/owner?_=${Date.now()}`, { cache: "no-store" }),
+      fetch(`${API_URL}/settings`, { next: { revalidate: 60 } }),
+      fetch(`${API_URL}/users/owner`, { next: { revalidate: 60 } }),
     ]);
 
     if (settingsRes.ok) {
@@ -112,7 +112,7 @@ export default async function RootLayout({
   let rssEnabled = true;
   let analyticsCode = "";
   try {
-    const settingsRes = await fetch(`${API_URL}/settings?_=${Date.now()}`, { cache: "no-store" });
+    const settingsRes = await fetch(`${API_URL}/settings`, { next: { revalidate: 60 } });
     if (settingsRes.ok) {
       const settings = await settingsRes.json();
       if (settings.fontUrl) fontUrl = settings.fontUrl;

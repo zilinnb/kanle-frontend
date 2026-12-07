@@ -17,12 +17,12 @@ import { getMinimalMode } from "@/lib/get-minimal-mode";
 
 const API_URL = getApiUrl();
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 async function getPost(id: string): Promise<Post | null> {
   try {
-    const res = await fetch(`${API_URL}/posts/${id}?_=${Date.now()}`, {
-      cache: "no-store",
+    const res = await fetch(`${API_URL}/posts/${id}`, {
+      next: { revalidate: 60 },
     });
     if (!res.ok) return null;
     return res.json();
@@ -33,12 +33,17 @@ async function getPost(id: string): Promise<Post | null> {
 
 async function getOwner(): Promise<User> {
   try {
-    const res = await fetch(`${API_URL}/users/owner?_=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`${API_URL}/users/owner`, { next: { revalidate: 60 } });
     if (!res.ok) return fallbackOwner;
     return await res.json();
   } catch {
     return fallbackOwner;
   }
+}
+
+export function generateStaticParams() {
+  // 详情页按需 ISR：首次访问生成并缓存，后续命中边缘缓存
+  return [];
 }
 
 export async function generateMetadata({

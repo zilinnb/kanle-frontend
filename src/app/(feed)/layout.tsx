@@ -11,13 +11,13 @@ import EditPostModal from "@/components/EditPostModal";
 import { owner as fallbackOwner, type User } from "@/lib/mock-data";
 import { getApiUrl } from "@/lib/api-fetch";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 const API_URL = getApiUrl();
 
 async function getOwner(): Promise<User> {
   try {
-    const res = await fetch(`${API_URL}/users/owner?_=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`${API_URL}/users/owner`, { next: { revalidate: 30 } });
     if (!res.ok) return fallbackOwner;
     return await res.json();
   } catch {
@@ -27,7 +27,7 @@ async function getOwner(): Promise<User> {
 
 async function getSettings() {
   try {
-    const res = await fetch(`${API_URL}/settings?_=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`${API_URL}/settings`, { next: { revalidate: 30 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
