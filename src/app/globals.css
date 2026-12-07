@@ -3421,7 +3421,6 @@ html:not(.site-intro-active) .site-intro {
 }
 
 /* 滚动性能：暂停背景粒子/树木动画，临时关闭侧栏毛玻璃，停止后恢复 */
-html[data-scrolling="true"] .snowflake,
 html[data-scrolling="true"] .maple-leaf,
 html[data-scrolling="true"] .spring-petal,
 html[data-scrolling="true"] .snowman-bob,
