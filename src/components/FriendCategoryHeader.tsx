@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 
 interface FriendCategoryHeaderProps {
   category: string;
@@ -26,7 +26,12 @@ export default function FriendCategoryHeader({
       className={`group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-left transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.06] ${className}`}
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span className="h-3.5 w-[2px] shrink-0 rounded-full bg-wechat-nickname" />
+        <Plus
+          className={`h-3.5 w-3.5 shrink-0 text-wechat-text transition-transform duration-200 ease-out ${
+            expanded ? "rotate-0" : "-rotate-45"
+          }`}
+          strokeWidth={2}
+        />
         <span className="truncate text-[12px] font-semibold tracking-wide text-wechat-text">
           {category}
         </span>
@@ -34,11 +39,6 @@ export default function FriendCategoryHeader({
           {count}
         </span>
       </span>
-      <ChevronDown
-        className={`h-3.5 w-3.5 shrink-0 text-wechat-time transition-transform duration-200 ${
-          expanded ? "" : "-rotate-90"
-        }`}
-      />
     </button>
   );
 }
