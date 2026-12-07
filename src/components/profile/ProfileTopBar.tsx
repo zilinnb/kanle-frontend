@@ -214,14 +214,19 @@ export default function ProfileTopBar({ coverHeight = 300, initialBgAlpha = 0, s
     <>
       <header data-topbar className="fixed left-1/2 z-50 w-full max-w-[600px] -translate-x-1/2 pointer-events-none top-0 md:top-6">
         <div
-          className={`pointer-events-auto touch-manipulation ${scrollFade || surfaceColor === "bg" ? "topbar-surface" : "topbar-surface-white"} flex h-12 w-full items-center justify-between px-4 sm:px-5 md:px-6 transition-all duration-300 md:rounded-t-2xl ${
+          className={`pointer-events-auto touch-manipulation select-none ${scrollFade || surfaceColor === "bg" ? "topbar-surface" : "topbar-surface-white"} flex h-12 w-full items-center justify-between px-4 sm:px-5 md:px-6 transition-all duration-300 md:rounded-t-2xl ${
             frosted
               ? "md:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.12)] md:border md:border-wechat-border"
               : "md:border md:border-transparent"
           }`}
           style={{ "--topbar-bg-alpha": bgAlpha, "--topbar-blur": "0px" } as React.CSSProperties}
+          onMouseDown={(e) => {
+            if (e.detail > 1 && !(e.target as HTMLElement).closest("button")) e.preventDefault();
+          }}
           onDoubleClick={(e) => {
             if ((e.target as HTMLElement).closest("button")) return;
+            e.preventDefault();
+            window.getSelection()?.removeAllRanges();
             scrollPageToTop();
           }}
           onTouchEnd={(e) => {

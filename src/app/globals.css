@@ -3437,3 +3437,15 @@ html[data-scrolling="true"] .kanle-dock-panel {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* 顶栏/封面双击时不要触发浏览器文本或图片选择 */
+[data-topbar],
+[data-cover-header] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-cover-header] img,
+[data-cover-header] video {
+  -webkit-user-drag: none;
+  user-select: none;
+}

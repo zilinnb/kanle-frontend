@@ -277,6 +277,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
               poster={posterCover || undefined}
               autoPlay
               muted={videoMuted}
+              draggable={false}
               loop
               playsInline
               preload="auto"
@@ -300,6 +301,7 @@ export default function CoverHeader({ user, avatarHref, coverUrls }: CoverHeader
                 key={activeCover}
                 src={activeCover}
                 alt="朋友圈封面"
+                draggable={false}
                 fill
                 priority
                 onLoad={() => setMediaLoaded(true)}

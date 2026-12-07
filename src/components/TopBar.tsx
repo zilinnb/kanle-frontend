@@ -561,7 +561,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
             No spacer, no mask — the 24px gap above is just the page background. */}
         <div
           ref={topbarSurfaceRef}
-          className={`pointer-events-auto topbar-surface flex h-12 w-full items-center justify-between px-4 sm:px-5 md:px-6 transition-all duration-300 md:rounded-t-2xl ${
+          className={`pointer-events-auto topbar-surface select-none flex h-12 w-full items-center justify-between px-4 sm:px-5 md:px-6 transition-all duration-300 md:rounded-t-2xl ${
             frosted
               ? "md:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.12)] md:border md:border-wechat-border"
               : "md:border md:border-transparent"
@@ -569,9 +569,17 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
           style={{
             "--topbar-blur": blur,
           } as React.CSSProperties}
+          onMouseDown={(e) => {
+            // 第二次按下时阻止浏览器默认的文本/图片双击选择
+            if (e.detail > 1 && !(e.target as HTMLElement).closest("button")) {
+              e.preventDefault();
+            }
+          }}
           onDoubleClick={(e) => {
             // 双击顶栏空白区域返回顶部（双击按钮不触发）
             if ((e.target as HTMLElement).closest("button")) return;
+            e.preventDefault();
+            window.getSelection()?.removeAllRanges();
             const root = document.getElementById("scroll-root");
             if (root && root.scrollTop > 0) {
               root.scrollTo({ top: 0, behavior: "smooth" });
