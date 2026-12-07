@@ -30,7 +30,8 @@ export default function AvatarFallback() {
       if (!(target instanceof HTMLImageElement)) return;
       if (target.dataset.avatarFallbackApplied === "default") return;
 
-      const original = resolveOriginalSrc(target.currentSrc || target.src || "");
+      // 必须优先读 src：切换失败后会更新 src，而 currentSrc 可能仍停留在上一张
+      const original = resolveOriginalSrc(target.src || target.currentSrc || "");
       if (!/^https?:\/\/(?:[^/]+\.)?(?:weavatar|cravatar)\.com\//i.test(original)) return;
 
       // 已经切到 Cravatar 后再次失败，进入默认头像
