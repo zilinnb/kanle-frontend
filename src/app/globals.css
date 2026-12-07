@@ -2162,7 +2162,8 @@ img.inline-emoji.emoji-error {
 
 /* Cravatar 没有头像时会返回透明图，这里用本地 SVG 兜底。
    有真实头像时图片本身会盖住这层背景。 */
-img[src*="cravatar.com"] {
+img[src*="cravatar.com"],
+img[src*="weavatar.com"] {
   background-color: var(--wechat-white);
   background-image: url("/default-avatar.webp");
   background-position: center;
