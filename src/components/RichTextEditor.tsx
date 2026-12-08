@@ -276,9 +276,9 @@ export default function RichTextEditor({
   );
 
   return (
-    <div className="rich-editor rounded-xl border border-wechat-border bg-wechat-white dark:border-white/10 dark:bg-[#232328]">
+    <div className="rich-editor overflow-hidden rounded-xl border border-wechat-border bg-wechat-white dark:border-white/10 dark:bg-[#232328]">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-wechat-border bg-wechat-white px-2 py-1.5 dark:border-white/10 dark:bg-[#232328]">
+      <div className="flex flex-wrap items-center gap-1 rounded-t-xl border-b border-wechat-border bg-wechat-white px-2 py-1.5 dark:border-white/10 dark:bg-[#232328]">
         {/* 加粗 / 斜体 / 下划线 / 删除线 */}
         <div className="flex items-center gap-0.5">{groupFormat.map(renderBtn)}</div>
         <Divider />
