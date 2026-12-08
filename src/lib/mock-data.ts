@@ -83,6 +83,8 @@ export interface PostDouban {
   intro: string;
   status: string;
   statusLabel: string;
+  /** 影单条目日期（豆瓣同步时间），统一卡片展示用 */
+  date?: string;
 }
 
 export interface PostLocation {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { Film, Star } from "lucide-react";
+import { Film } from "lucide-react";
 import { getApiUrl } from "@/lib/api-fetch";
-import { getImageUrl } from "@/lib/site-settings-store";
+import DoubanMediaCard from "@/components/DoubanMediaCard";
 
 type DoubanStatus = "collect" | "do" | "wish";
 
@@ -55,30 +55,7 @@ const STATUS_FILTERS: Record<Tab, { key: DoubanStatus; label: string }[]> = {
   ],
 };
 
-const STATUS_DOTS: Record<DoubanStatus, string> = {
-  collect: "bg-emerald-500",
-  do: "bg-sky-500",
-  wish: "bg-amber-400",
-};
-
 const PAGE_LIMIT = 5;
-
-function formatDate(dateStr: string): string {
-  if (!dateStr) return "";
-  const m = dateStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (m) return `${parseInt(m[2])}月${parseInt(m[3])}日`;
-  return dateStr;
-}
-
-function Rating({ rating }: { rating: number }) {
-  if (rating <= 0) return null;
-  return (
-    <span className="inline-flex items-center gap-0.5 text-wechat-text/70">
-      <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
-      <span className="tabular-nums">{rating.toFixed(1)}</span>
-    </span>
-  );
-}
 
 /** 骨架屏：与新版条目留白保持一致 */
 function DoubanSkeleton({ count = 3 }: { count?: number }) {
@@ -340,37 +317,18 @@ export default function DoubanSidebar({
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group flex items-start gap-3 ${embedded ? "py-3.5" : "py-3"}`}
+                className="group block px-1 py-1.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={getImageUrl(item.cover)}
-                  alt={item.title}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onLoad={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.opacity = "1";
+                <DoubanMediaCard
+                  item={{
+                    title: item.title,
+                    cover: item.cover,
+                    rating: item.rating,
+                    status: item.status,
+                    statusLabel: item.statusLabel,
+                    date: item.date,
                   }}
-                  className={`${embedded ? "h-20 w-14 rounded-xl" : "h-16 w-11 rounded-lg"} shrink-0 bg-wechat-bubble object-cover opacity-0 transition-opacity duration-500 dark:bg-white/5`}
                 />
-                <div className="min-w-0 flex-1 py-0.5">
-                  <p className={`line-clamp-2 font-medium leading-[1.55] text-wechat-text transition-colors group-hover:text-wechat-nickname ${embedded ? "text-[14px]" : "text-[13px]"}`}>
-                    {item.title}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-wechat-time">
-                    <Rating rating={item.rating} />
-                    <span className="inline-flex items-center gap-1">
-                      <span className={`h-1 w-1 rounded-full ${STATUS_DOTS[item.status]}`} />
-                      {item.statusLabel}
-                    </span>
-                    {item.date && (
-                      <>
-                        <span className="h-0.5 w-0.5 rounded-full bg-wechat-time/40" />
-                        <span>{formatDate(item.date)}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
               </a>
             </li>
           ))}

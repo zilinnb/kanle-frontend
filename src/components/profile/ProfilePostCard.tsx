@@ -3,20 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Play, Pause, Music2, Link as LinkIcon, FileText, Star, Film } from "lucide-react";
+import { Play, Pause, Music2, Link as LinkIcon, FileText, Film } from "lucide-react";
 import type { Post, PostMusic, PostImage } from "@/lib/mock-data";
 import { getImageSrc } from "@/lib/post-image";
-import { renderContent } from "@/lib/sanitize";
+import { renderContent, htmlToPlainText } from "@/lib/sanitize";
 import { useMusicPlayer } from "@/lib/music-player-store";
 import { useSiteSettings, getImageUrl } from "@/lib/site-settings-store";
+import DoubanMediaCard from "@/components/DoubanMediaCard";
 
 type TileKind = "image" | "video" | "music" | "link" | "text" | "article" | "douban";
-
-const STATUS_STYLES: Record<string, string> = {
-  collect: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
-  do: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
-  wish: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
-};
 
 interface ProfilePostCardProps {
   post: Post;
@@ -301,10 +296,9 @@ function ProfileMusicCard({ post, cover, goDetail }: { post: Post; cover: string
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
         {/* 文本内容（如有）显示在灰色卡片内部上方 */}
         {hasContent && (
-          <div
-            className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
-            dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
-          />
+          <p className="mb-2 line-clamp-2 text-[14px] leading-[20px] text-wechat-text">
+            {htmlToPlainText(post.content)}
+          </p>
         )}
 
         {/* 音乐行：左侧封面 + 播放状态图标，右侧歌名 */}
@@ -390,10 +384,9 @@ function ProfileLinkCard({ post, cover, goDetail }: { post: Post; cover: string;
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
-        <div
-          className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
-          dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
-        />
+        <p className="mb-2 line-clamp-2 text-[14px] leading-[20px] text-wechat-text">
+          {htmlToPlainText(post.content)}
+        </p>
         <div className="flex w-full items-center gap-2.5 transition-opacity active:opacity-80">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-black/5 dark:bg-white/5">
             {cover ? (
@@ -487,57 +480,25 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
       data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
-      <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
-        {/* 文本内容（如有）显示在灰色卡片内部上方 */}
+      <div className="max-w-[320px] transition-opacity active:opacity-80">
+        {/* 文本内容在上，最多两行，超出显示省略号 */}
         {hasContent && (
-          <div
-            className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
-            dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
-          />
+          <p className="mb-2 line-clamp-2 text-[14px] leading-[20px] text-wechat-text">
+            {htmlToPlainText(post.content)}
+          </p>
         )}
 
-        {/* 豆瓣行：左侧竖版海报 + 右侧标题/评分/状态 */}
-        <div className="flex w-full items-start gap-2.5 text-left">
-          {/* 竖版海报 */}
-          <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded bg-black/5 dark:bg-white/5">
-            {cover ? (
-              <Image
-                src={cover}
-                alt={douban?.title || ""}
-                fill
-                className="h-full w-full object-cover"
-                sizes="48px"
-                unoptimized
-              />
-            ) : (
-              <DefaultCover kind="douban" />
-            )}
-          </div>
-
-          {/* 标题 + 评分星星 + 状态标签 */}
-          <div className="min-w-0 flex-1 pt-0.5">
-            <p className="line-clamp-2 text-[13px] font-medium leading-[18px] text-wechat-text">
-              {douban?.title || "未知影条"}
-            </p>
-            <div className="mt-1 flex flex-wrap items-center gap-1">
-              {douban && douban.rating > 0 && (
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      className={`h-2.5 w-2.5 ${n <= douban.rating ? "fill-amber-400 text-amber-400" : "text-gray-300 dark:text-gray-600"}`}
-                    />
-                  ))}
-                </div>
-              )}
-              {douban?.statusLabel && (
-                <span className={`rounded px-1 py-0.5 text-[10px] font-medium leading-tight ${STATUS_STYLES[douban.status] || "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400"}`}>
-                  {douban.statusLabel}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+        {/* 统一影单版式：与侧栏影单完全一致 */}
+        <DoubanMediaCard
+          item={{
+            title: douban?.title || "未知影条",
+            cover: cover || douban?.cover || "",
+            rating: douban?.rating || 0,
+            status: douban?.status,
+            statusLabel: douban?.statusLabel,
+            date: douban?.date || post.createdAt,
+          }}
+        />
       </div>
     </article>
   );

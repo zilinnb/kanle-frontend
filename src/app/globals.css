@@ -1973,12 +1973,12 @@ img.inline-emoji.emoji-error {
 .sidebar-card {
   border-radius: 16px;
   background-color: var(--wechat-white);
-  border: 1px solid rgba(0, 0, 0, 0.045);
+  border: 1px solid rgba(0, 0, 0, 0.065);
   box-shadow: none;
 }
 
 .dark .sidebar-card {
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.085);
 }
 
 /* 手机影单：sticky 头部必须完全盖住下面滚动的封面，避免出现白条 */
@@ -2130,11 +2130,14 @@ img.inline-emoji.emoji-error {
 }
 .kanle-dock-panel {
   background: rgba(255, 255, 255, 0.72);
+  /* 用边框而不是大阴影，让圆角处也保持连续细线 */
+  border: 1px solid rgba(0, 0, 0, 0.055);
   box-shadow: none;
 }
 
 .dark .kanle-dock-panel {
   background: linear-gradient(155deg, rgba(47, 47, 53, 0.74), rgba(25, 25, 29, 0.82));
+  border-color: rgba(255, 255, 255, 0.075);
   box-shadow: none;
 }
 
@@ -3448,4 +3451,9 @@ html[data-scrolling="true"] .kanle-dock-panel {
 [data-cover-header] video {
   -webkit-user-drag: none;
   user-select: none;
+}
+
+/* 统一影单卡片在编辑器内的删除按钮 */
+.article-editor-area .douban-embed-wrapper a:hover .embed-delete-btn {
+  opacity: 1;
 }

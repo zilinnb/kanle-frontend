@@ -15,8 +15,6 @@ import {
   Code,
   Braces,
   Quote,
-  Undo2,
-  Redo2,
   Minus,
   AlignLeft,
   AlignCenter,
@@ -108,6 +106,7 @@ export default function Toolbar({
   const [showHighlightPicker, setShowHighlightPicker] = useState(false);
   const linkBtnRef = useRef<HTMLButtonElement | null>(null);
   const [linkPos, setLinkPos] = useState<{ top: number; left: number } | null>(null);
+  const emojiSelectionRef = useRef<{ from: number; to: number } | null>(null);
 
   const { closing: linkClosing, handleClose: handleLinkClose } = useExitAnimation(() => {
     setShowLink(false);
@@ -161,10 +160,14 @@ export default function Toolbar({
       if (!editor) return;
       const item = EMOJI_LIST.find((e) => e.name === name);
       if (!item) return;
-      editor.chain().focus().insertContent({
+      const selection = emojiSelectionRef.current;
+      const chain = editor.chain().focus();
+      if (selection) chain.setTextSelection(selection);
+      chain.insertContent({
         type: "inlineEmoji",
         attrs: { src: item.url, alt: name },
       }).run();
+      emojiSelectionRef.current = null;
       setShowEmoji(false);
     },
     [editor]
@@ -260,14 +263,6 @@ export default function Toolbar({
             ))}
           </div>
         )}
-      </div>
-
-      <Divider />
-
-      {/* 撤销/重做 */}
-      <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "undo", title: "撤销", icon: <Undo2 className="h-4 w-4" />, onClick: () => editor.chain().focus().undo().run(), disabled: sourceMode })}
-        {renderBtn({ key: "redo", title: "重做", icon: <Redo2 className="h-4 w-4" />, onClick: () => editor.chain().focus().redo().run(), disabled: sourceMode })}
       </div>
 
       <Divider />
@@ -529,7 +524,7 @@ export default function Toolbar({
 
         {/* 表情 */}
         <div className="relative">
-          {renderBtn({ key: "emoji", title: "插入表情", icon: <Smile className="h-4 w-4" />, onClick: () => { setShowEmoji((v) => !v); setShowLink(false); }, disabled: sourceMode })}
+          {renderBtn({ key: "emoji", title: "插入表情", icon: <Smile className="h-4 w-4" />, onClick: () => { emojiSelectionRef.current = { from: editor.state.selection.from, to: editor.state.selection.to }; setShowEmoji((v) => !v); setShowLink(false); }, disabled: sourceMode })}
           {(showEmoji || emojiClosing) && (
             <EmojiPicker onSelect={insertEmoji} onClose={handleEmojiClose} />
           )}
