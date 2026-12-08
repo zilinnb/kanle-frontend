@@ -387,7 +387,7 @@ export default function PostDetail({ post }: PostDetailProps) {
 
         {/* Douban card */}
         {post.douban && (
-          <DoubanEmbedCard item={{ ...post.douban, date: post.douban.date || post.createdAt }} variant="feed" />
+          <DoubanEmbedCard item={post.douban} variant="feed" />
         )}
 
         {/* Location */}

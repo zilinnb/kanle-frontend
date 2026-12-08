@@ -2638,16 +2638,19 @@ export function PublishModal({
 
           {/* 豆瓣卡片 — 已选时显示预览，添加入口在工具栏 */}
           {douban && (
-            <div className="relative border-t border-black/5 py-3 dark:border-white/5">
-              <DoubanEmbedCard item={douban} className="mt-0 max-w-none pr-7" variant="feed" />
-              <button
-                type="button"
-                onClick={() => setDouban(null)}
-                aria-label="移除影单卡片"
-                className="absolute right-1 top-3 text-wechat-time transition-colors hover:text-wechat-text"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            <div className="flex items-center gap-3 border-t border-black/5 py-3 dark:border-white/5">
+              <Film className="h-5 w-5 shrink-0 text-wechat-time" />
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <DoubanEmbedCard item={douban} className="mt-0 max-w-none" variant="feed" />
+                </div>
+                <button
+                  onClick={() => setDouban(null)}
+                  className="shrink-0 text-wechat-time hover:text-wechat-text"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           )}
 

@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
-import { Film, Book, Music, Search, X } from "lucide-react";
+import { Film, Book, Music, Search, Star, X } from "lucide-react";
 import type { PostDouban } from "@/lib/mock-data";
 import { getApiUrl } from "@/lib/api-fetch";
+import { getImageUrl } from "@/lib/site-settings-store";
 import { useExitAnimation } from "@/lib/use-exit-animation";
-import DoubanMediaCard from "@/components/DoubanMediaCard";
 
 interface DoubanPickerProps {
   open: boolean;
@@ -21,7 +21,6 @@ interface DoubanItem {
   intro: string;
   status: string;
   statusLabel: string;
-  date?: string;
 }
 
 interface DoubanData {
@@ -37,6 +36,12 @@ const TABS: { key: Tab; label: string; icon: typeof Film }[] = [
   { key: "book", label: "图书", icon: Book },
   { key: "music", label: "音乐", icon: Music },
 ];
+
+const STATUS_STYLES: Record<string, string> = {
+  collect: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
+  do: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+  wish: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
+};
 
 export default function DoubanPicker({ open, onClose, onSelect }: DoubanPickerProps) {
   const [data, setData] = useState<DoubanData | null>(null);
@@ -85,7 +90,6 @@ export default function DoubanPicker({ open, onClose, onSelect }: DoubanPickerPr
       intro: item.intro,
       status: item.status,
       statusLabel: item.statusLabel,
-      date: item.date,
     });
     handleClose();
   };
@@ -180,18 +184,45 @@ export default function DoubanPicker({ open, onClose, onSelect }: DoubanPickerPr
                 <button
                   key={i}
                   onClick={() => handleSelect(item)}
-                  className="w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5"
                 >
-                  <DoubanMediaCard
-                    item={{
-                      title: item.title.split("\n")[0].split("/")[0].trim(),
-                      cover: item.cover,
-                      rating: item.rating,
-                      status: item.status,
-                      statusLabel: item.statusLabel,
-                      date: item.date,
-                    }}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getImageUrl(item.cover)}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-14 w-10 shrink-0 rounded object-cover bg-black/5 dark:bg-white/5"
                   />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-sm font-medium text-black dark:text-white">
+                      {item.title.split("\n")[0].split("/")[0].trim()}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5">
+                      {item.rating > 0 && (
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Star
+                              key={n}
+                              className={`h-2.5 w-2.5 ${n <= item.rating ? "fill-amber-400 text-amber-400" : "text-gray-300 dark:text-gray-600"}`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      {item.statusLabel && (
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${STATUS_STYLES[item.status] || ""}`}
+                        >
+                          {item.statusLabel}
+                        </span>
+                      )}
+                    </div>
+                    {item.intro && (
+                      <p className="mt-0.5 line-clamp-1 text-xs text-black/40 dark:text-white/40">
+                        {item.intro}
+                      </p>
+                    )}
+                  </div>
                 </button>
               ))}
             </div>

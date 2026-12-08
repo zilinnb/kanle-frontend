@@ -3452,8 +3452,3 @@ html[data-scrolling="true"] .kanle-dock-panel {
   -webkit-user-drag: none;
   user-select: none;
 }
-
-/* 统一影单卡片在编辑器内的删除按钮 */
-.article-editor-area .douban-embed-wrapper a:hover .embed-delete-btn {
-  opacity: 1;
-}
