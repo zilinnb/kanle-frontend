@@ -480,7 +480,7 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
       data-route-loading="detail" onClick={goDetail}
       className="cursor-pointer px-4 py-1.5 sm:px-5 md:px-6"
     >
-      <div className="max-w-[320px] transition-opacity active:opacity-80">
+      <div className="max-w-[360px] transition-opacity active:opacity-80">
         {/* 文本内容在上，最多两行，超出显示省略号 */}
         {hasContent && (
           <p className="mb-2 line-clamp-2 text-[14px] leading-[20px] text-wechat-text">
