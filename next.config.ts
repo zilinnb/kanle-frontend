@@ -1,13 +1,18 @@
 import type { NextConfig } from "next";
 
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+const rawBackendUrl = process.env.BACKEND_URL || "";
+const BACKEND_URL =
+  process.env.VERCEL &&
+  (!rawBackendUrl || rawBackendUrl.includes("127.0.0.1") || rawBackendUrl.includes("localhost"))
+    ? "https://admin.kanle.net"
+    : rawBackendUrl || "http://localhost:4000";
 
 const isEsaBuild = process.env.ESA_BUILD === "1";
+const isVercelBuild = process.env.VERCEL === "1";
 
 const nextConfig: NextConfig = {
-  // ESA 函数和 Pages 的 Next.js 适配器使用默认 .next 产物；
-  // EdgeOne / 本地 PM2 继续使用 standalone。
-  output: isEsaBuild ? undefined : "standalone",
+  // ESA / Vercel 使用默认 .next 产物；EdgeOne / 本地 PM2 继续使用 standalone。
+  output: isEsaBuild || isVercelBuild ? undefined : "standalone",
   compress: true,
   staticPageGenerationTimeout: 300,
   images: {
