@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import { Film, Star } from "lucide-react";
 import type { PostDouban } from "@/lib/mock-data";
 import { getImageUrl } from "@/lib/site-settings-store";
 import LazyImage from "@/components/LazyImage";
+import ArticleDoubanCard from "./ArticleDoubanCard";
 
 const STATUS_STYLES: Record<string, string> = {
   collect: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
@@ -23,15 +24,6 @@ interface DoubanEmbedCardProps {
 }
 
 export default function DoubanEmbedCard({ item, className, variant = "article" }: DoubanEmbedCardProps) {
-  const descParts: string[] = [];
-  if (item.rating > 0) {
-    descParts.push(`★ ${item.rating}`);
-  }
-  if (item.statusLabel) {
-    descParts.push(item.statusLabel);
-  }
-  const desc = descParts.join(" · ") || item.intro || "";
-
   if (variant === "feed") {
     // 首页动态样式：影单风格，与链接卡片/音乐卡片尺寸一致
     return (
@@ -88,33 +80,15 @@ export default function DoubanEmbedCard({ item, className, variant = "article" }
     );
   }
 
-  // 文章正文样式：使用 link-card CSS 类
+  // 文章正文 / 文章编辑器预览：铺满内容宽度的大影单卡片
   return (
     <a
       href={item.link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`link-card ${className || ""}`}
+      className={`group my-3 block w-full no-underline ${className || ""}`}
     >
-      {item.cover ? (
-        <span className="link-card-image">
-          <LazyImage
-            src={getImageUrl(item.cover)}
-            alt=""
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = "none";
-            }}
-          />
-        </span>
-      ) : (
-        <span className="link-card-image link-card-image-placeholder">
-          <Film className="h-5 w-5" />
-        </span>
-      )}
-      <span className="link-card-body">
-        <span className="link-card-title">{item.title}</span>
-        {desc && <span className="link-card-desc">{desc}</span>}
-      </span>
+      <ArticleDoubanCard item={item} />
     </a>
   );
 }

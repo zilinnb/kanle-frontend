@@ -3452,3 +3452,8 @@ html[data-scrolling="true"] .kanle-dock-panel {
   -webkit-user-drag: none;
   user-select: none;
 }
+
+/* 文章编辑器内影单预览的删除按钮 */
+.article-editor-area .article-douban-wrapper a:hover .embed-delete-btn {
+  opacity: 1;
+}
