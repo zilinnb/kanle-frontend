@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { EMOJI_LIST } from "@/lib/emoji";
 import EmojiPicker from "@/components/EmojiPicker";
-import { captureRichRange, execRichCommand, getActiveRichEditable, insertRichEmoji, insertRichLink } from "@/lib/rich-edit-command";
+import { captureRichRange, execRichCommand, insertRichEmoji, insertRichLink, setRichCodeBlock, toggleRichInlineCode } from "@/lib/rich-edit-command";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 
 const PARAGRAPH_STYLES = [
@@ -437,8 +437,8 @@ export default function Toolbar({
 
       {/* 行内代码 + 代码块 */}
       <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "inlineCode", title: "行内代码", icon: <Braces className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleCode().run(), active: editor.isActive("code"), disabled: sourceMode })}
-        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => editor.chain().focus().setCodeBlock().run(), active: editor.isActive("codeBlock"), disabled: sourceMode })}
+        {renderBtn({ key: "inlineCode", title: "行内代码", icon: <Braces className="h-4 w-4" />, onClick: () => { if (toggleRichInlineCode()) return; editor.chain().focus().toggleCode().run(); }, active: editor.isActive("code"), disabled: sourceMode })}
+        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => { if (setRichCodeBlock()) return; const ok = editor.chain().focus().setCodeBlock().run(); if (!ok) editor.chain().focus().toggleCodeBlock().run(); }, active: editor.isActive("codeBlock"), disabled: sourceMode })}
       </div>
 
       {/* 分隔线 */}

@@ -123,6 +123,69 @@ export function insertRichLink(url: string, range?: Range | null): boolean {
   return true;
 }
 
+export function toggleRichInlineCode(range?: Range | null): boolean {
+  const editable = getRichEditableForRange(range);
+  if (!editable) return false;
+  editable.focus();
+  restoreRange(editable, range ?? null);
+
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) return false;
+  const current = selection.getRangeAt(0);
+
+  // 已选中代码：取消行内代码
+  const parent =
+    current.startContainer.nodeType === Node.ELEMENT_NODE
+      ? (current.startContainer as HTMLElement)
+      : current.startContainer.parentElement;
+  const existing = parent?.closest("code");
+  if (existing && editable.contains(existing)) {
+    existing.replaceWith(...Array.from(existing.childNodes));
+    emitRichInput(editable);
+    return true;
+  }
+
+  if (current.collapsed) return false;
+  const fragment = current.extractContents();
+  const code = document.createElement("code");
+  code.className = "rich-inline-code";
+  code.appendChild(fragment);
+  current.insertNode(code);
+
+  const next = document.createRange();
+  next.selectNodeContents(code);
+  selection.removeAllRanges();
+  selection.addRange(next);
+  emitRichInput(editable);
+  return true;
+}
+
+export function setRichCodeBlock(range?: Range | null): boolean {
+  const editable = getRichEditableForRange(range);
+  if (!editable) return false;
+  editable.focus();
+  restoreRange(editable, range ?? null);
+
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) return false;
+  const current = selection.getRangeAt(0);
+  const text = selection.toString();
+  const escaped = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const html = `<pre class="macos-code-block"><code>${escaped || "\u200b"}</code></pre>`;
+  current.deleteContents();
+  try {
+    document.execCommand("insertHTML", false, html);
+  } catch {
+    return false;
+  }
+  emitRichInput(editable);
+  return true;
+}
+
 export function insertRichEmoji(
   src: string,
   alt: string,
