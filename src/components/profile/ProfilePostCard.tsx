@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Play, Pause, Music2, Link as LinkIcon, FileText, Star, Film } from "lucide-react";
-import type { Post, PostMusic, PostImage } from "@/lib/mock-data";
+import { type Post, type PostMusic, type PostImage } from "@/lib/mock-data";
 import { getImageSrc } from "@/lib/post-image";
 import { renderContent } from "@/lib/sanitize";
 import { useMusicPlayer } from "@/lib/music-player-store";
@@ -536,6 +536,11 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
                 </span>
               )}
             </div>
+            {douban?.intro && (
+              <p className="mt-1 line-clamp-1 text-[10.5px] leading-[15px] text-wechat-time/80">
+                {douban.intro}
+              </p>
+            )}
           </div>
         </div>
       </div>

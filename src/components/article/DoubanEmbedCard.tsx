@@ -21,9 +21,11 @@ interface DoubanEmbedCardProps {
    * - "feed"：影单风格放大版，竖版海报+标题+评分星星+状态标签，用于首页动态
    */
   variant?: "article" | "feed";
+  /** 发布预览等场景：横向铺满父容器 */
+  fullWidth?: boolean;
 }
 
-export default function DoubanEmbedCard({ item, className, variant = "article" }: DoubanEmbedCardProps) {
+export default function DoubanEmbedCard({ item, className, variant = "article", fullWidth = false }: DoubanEmbedCardProps) {
   if (variant === "feed") {
     // 首页动态样式：影单风格，与链接卡片/音乐卡片尺寸一致
     return (
@@ -31,7 +33,7 @@ export default function DoubanEmbedCard({ item, className, variant = "article" }
         href={item.link}
         target="_blank"
         rel="noopener noreferrer"
-        className={`mt-2 flex w-full max-w-[240px] items-stretch overflow-hidden rounded-[8px] bg-[#f2f2f2] transition-colors hover:bg-[#eaeaea] active:bg-[#e0e0e0] dark:bg-[#2a2a30] dark:hover:bg-[#33333a] dark:active:bg-[#3a3a42] md:max-w-[280px] ${className || ""}`}
+        className={`mt-2 flex w-full items-stretch overflow-hidden rounded-[8px] bg-[#f2f2f2] transition-colors hover:bg-[#eaeaea] active:bg-[#e0e0e0] dark:bg-[#2a2a30] dark:hover:bg-[#33333a] dark:active:bg-[#3a3a42] ${fullWidth ? "max-w-none" : "max-w-[240px] md:max-w-[280px]"} ${className || ""}`}
       >
         {/* 左侧竖版海报 */}
         <div className="flex h-[72px] w-[48px] shrink-0 items-center justify-center overflow-hidden bg-black/[0.02] dark:bg-white/[0.02] md:h-[80px] md:w-[54px]">
