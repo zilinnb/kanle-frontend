@@ -3486,3 +3486,8 @@ html[data-scrolling="true"] .kanle-dock-panel {
   border-radius: 0 !important;
   vertical-align: middle !important;
 }
+
+/* 表情与正文基线对齐：上移一点，避免 emoji 字形低于文字 */
+.article-rich-html .rich-emoji {
+  vertical-align: 0.06em !important;
+}
