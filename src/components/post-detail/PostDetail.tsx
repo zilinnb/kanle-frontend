@@ -22,6 +22,7 @@ import CommentSection from "@/components/CommentSection";
 import LazyImage from "@/components/LazyImage";
 import DoubanEmbedCard from "@/components/article/DoubanEmbedCard";
 import { getApiUrl } from "@/lib/api-fetch";
+import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 const API_URL = getApiUrl();
 
@@ -64,6 +65,7 @@ export default function PostDetail({ post }: PostDetailProps) {
   const [pinned, setPinned] = useState(!!post.pinned);
   const [showComments, setShowComments] = useState(false);
   const commentSectionRef = useRef<HTMLDivElement>(null);
+  const commentAnchorRef = useRef<number | null>(null);
   const openEdit = useEditPost((s) => s.open);
 
   const activePostId = useMusicPlayer((s) => s.activePostId);
@@ -221,13 +223,16 @@ export default function PostDetail({ post }: PostDetailProps) {
   };
 
   const handleCommentClick = () => {
-    setShowComments((prev) => {
-      if (!prev) {
-        requestAnimationFrame(() => {
-          commentSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-      }
-      return !prev;
+    if (showComments) {
+      const anchor = commentAnchorRef.current;
+      setShowComments(false);
+      requestAnimationFrame(() => restoreScrollAnchor(commentSectionRef.current, anchor));
+      return;
+    }
+    commentAnchorRef.current = captureScrollAnchor(commentSectionRef.current);
+    setShowComments(true);
+    requestAnimationFrame(() => {
+      commentSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   };
 
@@ -436,6 +441,7 @@ export default function PostDetail({ post }: PostDetailProps) {
               showAvatars
               onReply={(commentId) => {
                 setReplyTo(commentId);
+                if (!showComments) commentAnchorRef.current = captureScrollAnchor(commentSectionRef.current);
                 setShowComments(true);
                 requestAnimationFrame(() => {
                   commentSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });

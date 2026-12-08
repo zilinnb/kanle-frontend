@@ -1,8 +1,9 @@
 import { Heart } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Comment, formatCommentTime } from "@/lib/mock-data";
 import { renderTextWithEmoji } from "@/lib/emoji";
 import { cravatarUrl, actorAvatarUrl } from "@/lib/avatar";
+import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 type LikeInfo = { name: string; email?: string };
 
@@ -112,6 +113,8 @@ export default function InteractionBubble({
   showAvatars = false,
 }: InteractionBubbleProps) {
   const [visibleCount, setVisibleCount] = useState(COMMENT_COLLAPSE_THRESHOLD - 1);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const collapseAnchorRef = useRef<number | null>(null);
 
   if (likes.length === 0 && comments.length === 0) return null;
 
@@ -152,7 +155,7 @@ export default function InteractionBubble({
   const displayedComments = comments.slice(0, visibleCount);
 
   return (
-    <div className="relative mt-[6px] rounded-[4px] bg-wechat-bubble px-3 py-2">
+    <div ref={bubbleRef} className="relative mt-[6px] rounded-[4px] bg-wechat-bubble px-3 py-2">
       {likes.length > 0 && !hideLikes && (
         showAvatars ? (
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
@@ -275,7 +278,10 @@ export default function InteractionBubble({
           {shouldCollapse && (
             <button
               type="button"
-              onClick={() => setVisibleCount((count) => count + 10)}
+              onClick={() => {
+                collapseAnchorRef.current = captureScrollAnchor(bubbleRef.current);
+                setVisibleCount((count) => count + 10);
+              }}
               className="text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
             >
               更多
@@ -284,7 +290,13 @@ export default function InteractionBubble({
           {expanded && (
             <button
               type="button"
-              onClick={() => setVisibleCount(COMMENT_COLLAPSE_THRESHOLD - 1)}
+              onClick={() => {
+                const anchor = collapseAnchorRef.current;
+                setVisibleCount(COMMENT_COLLAPSE_THRESHOLD - 1);
+                requestAnimationFrame(() => {
+                  restoreScrollAnchor(bubbleRef.current, anchor);
+                });
+              }}
               className="text-[14px] text-[#b2b2b2] transition-opacity hover:opacity-70 active:opacity-50 dark:text-[#888] md:text-[15px]"
             >
               收起

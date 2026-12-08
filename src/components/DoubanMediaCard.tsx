@@ -32,14 +32,23 @@ export function formatDoubanDate(dateStr?: string): string {
 export default function DoubanMediaCard({
   item,
   className = "",
+  surface = false,
 }: {
   item: DoubanMediaItem;
   className?: string;
+  /** 插入到动态/文章里的卡片使用浅灰底；侧栏保持无底色行 */
+  surface?: boolean;
 }) {
   const date = formatDoubanDate(item.date);
   const title = (item.title || "").split("\n")[0].split("/")[0].trim() || item.title;
   return (
-    <div className={`flex items-start gap-3 ${className}`}>
+    <div
+      className={`flex items-start gap-3 ${
+        surface
+          ? "w-full max-w-[280px] rounded-lg bg-[#f2f2f2] px-2.5 py-2 dark:bg-[#2a2a30]"
+          : ""
+      } ${className}`}
+    >
       {item.cover ? (
         <img
           src={getImageUrl(item.cover)}

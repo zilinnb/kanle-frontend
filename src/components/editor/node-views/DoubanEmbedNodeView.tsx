@@ -34,6 +34,7 @@ export default function DoubanEmbedNodeView({
       >
         {item.cover || item.rating > 0 || item.statusLabel ? (
           <DoubanMediaCard
+            surface
             item={{
               title,
               cover: item.cover || "",

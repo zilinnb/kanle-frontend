@@ -490,6 +490,7 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
 
         {/* 统一影单版式：与侧栏影单完全一致 */}
         <DoubanMediaCard
+          surface
           item={{
             title: douban?.title || "未知影条",
             cover: cover || douban?.cover || "",

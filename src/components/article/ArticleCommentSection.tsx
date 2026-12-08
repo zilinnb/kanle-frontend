@@ -9,6 +9,7 @@ import { getCurrentUser, CurrentUser } from "@/lib/auth";
 import { EMOJI_LIST, editableToShortcode, renderTextWithEmoji } from "@/lib/emoji";
 import { AlertCircle, Smile, ThumbsUp, X, ChevronDown, ChevronUp } from "lucide-react";
 import { getApiUrl } from "@/lib/api-fetch";
+import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 const API_URL = getApiUrl();
 
@@ -678,14 +679,25 @@ export default function ArticleCommentSection({
     return result;
   }, [comments]);
 
+  const threadAnchorsRef = useRef<Map<string, number | null>>(new Map());
+
   const toggleThread = useCallback((id: string) => {
+    const wasExpanded = expandedThreads.has(id);
+    const el = document.getElementById(`comment-${id}`);
+    if (!wasExpanded) {
+      threadAnchorsRef.current.set(id, captureScrollAnchor(el));
+    }
+    const anchor = threadAnchorsRef.current.get(id) ?? null;
     setExpandedThreads((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+    if (wasExpanded) {
+      requestAnimationFrame(() => restoreScrollAnchor(el, anchor));
+    }
+  }, [expandedThreads]);
 
   // 内联回复框（顶级评论和回复共用）
   const renderInlineReplyForm = (comment: Comment) => {

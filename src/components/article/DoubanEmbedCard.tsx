@@ -19,9 +19,10 @@ export default function DoubanEmbedCard({ item, className = "" }: DoubanEmbedCar
       href={item.link}
       target="_blank"
       rel="noopener noreferrer"
-      className={`mt-2 block w-full max-w-[320px] rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.03] active:opacity-80 dark:hover:bg-white/[0.04] ${className}`}
+      className={`mt-2 block w-fit max-w-full rounded-lg transition-opacity active:opacity-80 ${className}`}
     >
       <DoubanMediaCard
+        surface
         item={{
           title: item.title,
           cover: item.cover,

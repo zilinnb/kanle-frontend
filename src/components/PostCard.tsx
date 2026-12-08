@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, useRef, type CSSProperties } from "react";
 import { Music, Pause, Pin, FileText } from "lucide-react";
 import { Post, formatRelativeTime, getPostSourceLabel } from "@/lib/mock-data";
 import { resolveAvatar } from "@/lib/avatar";
@@ -23,6 +23,7 @@ import CommentSection from "./CommentSection";
 import LazyImage from "./LazyImage";
 import DoubanEmbedCard from "./article/DoubanEmbedCard";
 import { getApiUrl } from "@/lib/api-fetch";
+import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 const API_URL = getApiUrl();
 
@@ -74,6 +75,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
   const [measured, setMeasured] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
+  const commentAnchorRef = useRef<number | null>(null);
   const collapseLength = useSiteSettings((s) => s.postCollapseLength);
   const defaultCover = useSiteSettings((s) => s.defaultCover);
   const openEdit = useEditPost((s) => s.open);
@@ -193,9 +195,21 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
     }
   };
 
-  const handleCommentClick = () => {
-    setShowComments((prev) => !prev);
-  };
+  const closeComments = useCallback(() => {
+    const anchor = commentAnchorRef.current;
+    setShowComments(false);
+    setReplyTo(undefined);
+    requestAnimationFrame(() => restoreScrollAnchor(articleRef.current, anchor));
+  }, []);
+
+  const handleCommentClick = useCallback(() => {
+    if (showComments) {
+      closeComments();
+      return;
+    }
+    commentAnchorRef.current = captureScrollAnchor(articleRef.current);
+    setShowComments(true);
+  }, [showComments, closeComments]);
 
   // 评论展开后，点击 PostCard 外部空白处收起评论（微信朋友圈风格）
   useEffect(() => {
@@ -203,8 +217,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
     function onPointerDown(e: MouseEvent | TouchEvent) {
       if (!articleRef.current) return;
       if (!articleRef.current.contains(e.target as Node)) {
-        setShowComments(false);
-        setReplyTo(undefined);
+        closeComments();
       }
     }
     const timer = setTimeout(() => {
@@ -592,6 +605,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
           ownerEmail={post.author?.email}
           onReply={(commentId) => {
             setReplyTo(commentId);
+            if (!showComments) commentAnchorRef.current = captureScrollAnchor(articleRef.current);
             setShowComments(true);
           }}
         />
@@ -606,10 +620,7 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
             onCommentAdded={(c) => setComments((prev) => [...prev, c])}
             connected={likes.length > 0 || comments.length > 0}
             autoFocus
-            onClose={() => {
-              setShowComments(false);
-              setReplyTo(undefined);
-            }}
+            onClose={closeComments}
             ownerEmail={post.author?.email}
           />
         )}
