@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { EMOJI_LIST } from "@/lib/emoji";
 import EmojiPicker from "@/components/EmojiPicker";
+import { captureRichRange, execRichCommand, getActiveRichEditable, insertRichEmoji, insertRichLink } from "@/lib/rich-edit-command";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 
 const PARAGRAPH_STYLES = [
@@ -107,6 +108,7 @@ export default function Toolbar({
   const linkBtnRef = useRef<HTMLButtonElement | null>(null);
   const [linkPos, setLinkPos] = useState<{ top: number; left: number } | null>(null);
   const emojiSelectionRef = useRef<{ from: number; to: number } | null>(null);
+  const richRangeRef = useRef<Range | null>(null);
 
   const { closing: linkClosing, handleClose: handleLinkClose } = useExitAnimation(() => {
     setShowLink(false);
@@ -151,6 +153,11 @@ export default function Toolbar({
     const url = linkUrl.trim();
     if (!url) return;
     const finalUrl = url.startsWith("http") ? url : `https://${url}`;
+    if (insertRichLink(finalUrl, richRangeRef.current)) {
+      richRangeRef.current = null;
+      handleLinkClose();
+      return;
+    }
     editor.chain().focus().setLink({ href: finalUrl, target: "_blank", rel: "noopener noreferrer" }).run();
     handleLinkClose();
   }, [editor, linkUrl, handleLinkClose]);
@@ -160,6 +167,11 @@ export default function Toolbar({
       if (!editor) return;
       const item = EMOJI_LIST.find((e) => e.name === name);
       if (!item) return;
+      if (insertRichEmoji(item.url, item.name, richRangeRef.current)) {
+        richRangeRef.current = null;
+        setShowEmoji(false);
+        return;
+      }
       const selection = emojiSelectionRef.current;
       const chain = editor.chain().focus();
       if (selection) chain.setTextSelection(selection);
@@ -269,10 +281,10 @@ export default function Toolbar({
 
       {/* 加粗/斜体/下划线/删除线 */}
       <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "bold", title: "加粗", icon: <Bold className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleBold().run(), active: editor.isActive("bold"), disabled: sourceMode })}
-        {renderBtn({ key: "italic", title: "斜体", icon: <Italic className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive("italic"), disabled: sourceMode })}
-        {renderBtn({ key: "underline", title: "下划线", icon: <Underline className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive("underline"), disabled: sourceMode })}
-        {renderBtn({ key: "strike", title: "删除线", icon: <Strikethrough className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive("strike"), disabled: sourceMode })}
+        {renderBtn({ key: "bold", title: "加粗", icon: <Bold className="h-4 w-4" />, onClick: () => { if (execRichCommand("bold")) return; editor.chain().focus().toggleBold().run(); }, active: editor.isActive("bold"), disabled: sourceMode })}
+        {renderBtn({ key: "italic", title: "斜体", icon: <Italic className="h-4 w-4" />, onClick: () => { if (execRichCommand("italic")) return; editor.chain().focus().toggleItalic().run(); }, active: editor.isActive("italic"), disabled: sourceMode })}
+        {renderBtn({ key: "underline", title: "下划线", icon: <Underline className="h-4 w-4" />, onClick: () => { if (execRichCommand("underline")) return; editor.chain().focus().toggleUnderline().run(); }, active: editor.isActive("underline"), disabled: sourceMode })}
+        {renderBtn({ key: "strike", title: "删除线", icon: <Strikethrough className="h-4 w-4" />, onClick: () => { if (execRichCommand("strikeThrough")) return; editor.chain().focus().toggleStrike().run(); }, active: editor.isActive("strike"), disabled: sourceMode })}
       </div>
 
       {/* 文字高亮 */}
@@ -480,7 +492,7 @@ export default function Toolbar({
             type="button"
             title="插入链接"
             onMouseDown={preventBlur}
-            onClick={() => { setShowLink((v) => !v); setShowEmoji(false); }}
+            onClick={() => { richRangeRef.current = captureRichRange(); setShowLink((v) => !v); setShowEmoji(false); }}
             disabled={sourceMode}
             className="flex h-8 w-8 items-center justify-center rounded text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 dark:text-gray-300 dark:hover:bg-white/10 dark:disabled:text-gray-600"
           >
@@ -524,7 +536,7 @@ export default function Toolbar({
 
         {/* 表情 */}
         <div className="relative">
-          {renderBtn({ key: "emoji", title: "插入表情", icon: <Smile className="h-4 w-4" />, onClick: () => { emojiSelectionRef.current = { from: editor.state.selection.from, to: editor.state.selection.to }; setShowEmoji((v) => !v); setShowLink(false); }, disabled: sourceMode })}
+          {renderBtn({ key: "emoji", title: "插入表情", icon: <Smile className="h-4 w-4" />, onClick: () => { richRangeRef.current = captureRichRange(); emojiSelectionRef.current = { from: editor.state.selection.from, to: editor.state.selection.to }; setShowEmoji((v) => !v); setShowLink(false); }, disabled: sourceMode })}
           {(showEmoji || emojiClosing) && (
             <EmojiPicker onSelect={insertEmoji} onClose={handleEmojiClose} />
           )}
