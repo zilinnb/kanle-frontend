@@ -256,6 +256,50 @@ function expandRichHtml(html: string): string {
  * 消毒 HTML 字符串，返回仅含白名单标签/属性的安全 HTML。
  * 服务端返回的纯文本（无 HTML 标签）会原样返回。
  */
+const EMOJI_CHAR_RE = /\p{Extended_Pictographic}/u;
+const EMOJI_ONLY_RE = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200D|\uFE0F|\s)+$/u;
+
+/**
+ * 秀米/公众号里的表情有时是带超大内联 font-size 的 emoji 字符，
+ * 或者是不带尺寸的 emoji 图片；统一标记成 rich-emoji，按正文大小显示。
+ */
+function normalizeRichEmoji(root: HTMLElement): void {
+  const stripSizing = (el: HTMLElement) => {
+    const style = el.getAttribute("style") || "";
+    if (!style) return;
+    const cleaned = style
+      .replace(/(?:^|;)\s*(?:font-size|line-height|width|height)\s*:[^;]*/gi, "")
+      .replace(/^;+|;+$/g, "")
+      .trim();
+    if (cleaned) el.setAttribute("style", cleaned);
+    else el.removeAttribute("style");
+  };
+
+  const leaves = Array.from(
+    root.querySelectorAll<HTMLElement>("span,strong,b,i,em,font,p,div,section")
+  );
+  for (const el of leaves) {
+    if (el.children.length > 0) continue;
+    const text = (el.textContent || "").trim();
+    if (!text || text.length > 16) continue;
+    if (!EMOJI_CHAR_RE.test(text) || !EMOJI_ONLY_RE.test(text)) continue;
+    el.classList.add("rich-emoji");
+    stripSizing(el);
+  }
+
+  for (const img of Array.from(root.querySelectorAll<HTMLImageElement>("img"))) {
+    const alt = img.getAttribute("alt") || "";
+    const marker = `${img.getAttribute("src") || ""} ${alt} ${img.className || ""}`;
+    if (!/emoji|emoticon|emotion|biaoqing/i.test(marker) && !EMOJI_CHAR_RE.test(alt)) {
+      continue;
+    }
+    img.classList.add("inline-emoji", "rich-emoji");
+    img.removeAttribute("width");
+    img.removeAttribute("height");
+    stripSizing(img);
+  }
+}
+
 export function sanitizeHtml(html: string): string {
   if (!html) return "";
   // 快速路径：完全不含 < 字符的纯文本直接返回
@@ -268,6 +312,7 @@ export function sanitizeHtml(html: string): string {
   const root = doc.getElementById("__root");
   if (!root) return "";
   sanitizeNode(root);
+  normalizeRichEmoji(root);
   return root.innerHTML;
 }
 

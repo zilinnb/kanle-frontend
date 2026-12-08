@@ -3465,3 +3465,24 @@ html[data-scrolling="true"] .kanle-dock-panel {
 .article-editor-area .article-douban-wrapper a:hover {
   text-decoration: none !important;
 }
+
+/* 秀米/公众号粘贴过来的表情：统一按正文文字大小显示 */
+.article-rich-html .rich-emoji {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  vertical-align: -0.12em;
+}
+
+.article-rich-html img.rich-emoji,
+.rich-html-editable img.rich-emoji,
+.article-editor-area .article-rich-html img.inline-emoji,
+.article-content .article-rich-html img.inline-emoji {
+  display: inline-block !important;
+  width: auto !important;
+  height: 23px !important;
+  max-width: 23px !important;
+  max-height: 23px !important;
+  margin: 0 1px !important;
+  border-radius: 0 !important;
+  vertical-align: middle !important;
+}
