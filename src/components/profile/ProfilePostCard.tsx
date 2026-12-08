@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -199,7 +199,7 @@ export default function ProfilePostCard({ post }: ProfilePostCardProps) {
       >
         <div className="max-w-[320px] rounded-md bg-wechat-bubble px-2.5 py-1.5 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
           <div
-            className="rich-content text-[14px] leading-[20px] text-wechat-text"
+            className="rich-content line-clamp-3 text-[14px] leading-[20px] text-wechat-text"
             dangerouslySetInnerHTML={{ __html: renderContent(post.content || text) }}
           />
         </div>
@@ -263,7 +263,7 @@ export default function ProfilePostCard({ post }: ProfilePostCardProps) {
       <div className="min-w-0 flex-1 pt-1">
         {post.content ? (
           <div
-            className="rich-content line-clamp-2 text-[14px] leading-[20px] text-wechat-text"
+            className="rich-content line-clamp-3 text-[14px] leading-[20px] text-wechat-text"
             dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
           />
         ) : (
@@ -302,7 +302,7 @@ function ProfileMusicCard({ post, cover, goDetail }: { post: Post; cover: string
         {/* 文本内容（如有）显示在灰色卡片内部上方 */}
         {hasContent && (
           <div
-            className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
+            className="rich-content mb-2 line-clamp-3 text-[14px] leading-[20px] text-wechat-text"
             dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
           />
         )}
@@ -391,7 +391,7 @@ function ProfileLinkCard({ post, cover, goDetail }: { post: Post; cover: string;
     >
       <div className="max-w-[280px] rounded-md bg-wechat-bubble px-2.5 py-2 transition-opacity active:opacity-80 dark:bg-wechat-bubble">
         <div
-          className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
+          className="rich-content mb-2 line-clamp-3 text-[14px] leading-[20px] text-wechat-text"
           dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
         />
         <div className="flex w-full items-center gap-2.5 transition-opacity active:opacity-80">
@@ -491,7 +491,7 @@ function ProfileDoubanCard({ post, cover, goDetail }: { post: Post; cover: strin
         {/* 文本内容（如有）显示在灰色卡片内部上方 */}
         {hasContent && (
           <div
-            className="rich-content mb-2 text-[14px] leading-[20px] text-wechat-text"
+            className="rich-content mb-2 line-clamp-3 text-[14px] leading-[20px] text-wechat-text"
             dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
           />
         )}

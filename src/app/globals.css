@@ -3457,3 +3457,11 @@ html[data-scrolling="true"] .kanle-dock-panel {
 .article-editor-area .article-douban-wrapper a:hover .embed-delete-btn {
   opacity: 1;
 }
+
+/* 文章内影单卡片：与动态一致，悬停不出现下划线 */
+.article-content a.group,
+.article-content a.group:hover,
+.article-editor-area .article-douban-wrapper a,
+.article-editor-area .article-douban-wrapper a:hover {
+  text-decoration: none !important;
+}
