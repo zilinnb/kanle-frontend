@@ -2,8 +2,12 @@ import type { NextConfig } from "next";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
 
+const isEsaBuild = process.env.ESA_BUILD === "1";
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // ESA 函数和 Pages 的 Next.js 适配器使用默认 .next 产物；
+  // EdgeOne / 本地 PM2 继续使用 standalone。
+  output: isEsaBuild ? undefined : "standalone",
   compress: true,
   staticPageGenerationTimeout: 300,
   images: {

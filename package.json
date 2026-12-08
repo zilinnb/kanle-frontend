@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:esa": "ESA_BUILD=1 BACKEND_URL=https://admin.kanle.net next build",
     "postbuild": "node scripts/copy-standalone-static.js",
     "start": "next start",
     "lint": "eslint"
