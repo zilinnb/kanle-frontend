@@ -3491,3 +3491,35 @@ html[data-scrolling="true"] .kanle-dock-panel {
 .article-rich-html .rich-emoji {
   vertical-align: 0.06em !important;
 }
+
+/* 动态/详情页两个点操作按钮：统一尺寸与背景，避免不同语境下样式漂移 */
+.post-action-menu-btn {
+  background-color: rgba(0, 0, 0, 0.045);
+  border-radius: 4px;
+}
+.post-action-menu-btn:hover {
+  background-color: rgba(0, 0, 0, 0.085);
+}
+.post-action-menu-btn:active {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+.post-action-menu-dot {
+  background-color: #8b8b8b;
+}
+.dark .post-action-menu-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.dark .post-action-menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.dark .post-action-menu-dot {
+  background-color: #b8b8b8;
+}
+
+/* 表情字形视觉上再上移，确保和中文基线一致 */
+.article-rich-html .rich-emoji {
+  display: inline-block !important;
+  line-height: 1 !important;
+  vertical-align: baseline !important;
+  transform: translateY(-0.12em);
+}

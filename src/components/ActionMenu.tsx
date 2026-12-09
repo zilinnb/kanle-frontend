@@ -83,12 +83,12 @@ export default function ActionMenu({
             setOpen(true);
           }
         }}
-        className="flex h-[20px] w-[28px] items-center justify-center rounded-[4px] bg-wechat-bubble transition-colors hover:bg-wechat-hover active:bg-wechat-border"
+        className="post-action-menu-btn flex h-[20px] w-[28px] shrink-0 items-center justify-center transition-colors"
         aria-label="操作"
       >
         <span className="flex items-center gap-[3px]">
-          <span className="h-[3px] w-[3px] rounded-full bg-wechat-nickname" />
-          <span className="h-[3px] w-[3px] rounded-full bg-wechat-nickname" />
+          <span className="post-action-menu-dot h-[3px] w-[3px] rounded-full" />
+          <span className="post-action-menu-dot h-[3px] w-[3px] rounded-full" />
         </span>
       </button>
 
