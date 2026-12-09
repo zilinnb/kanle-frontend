@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { BookUser, Bell, Camera, ChevronDown, ChevronUp, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound } from "lucide-react";
+import { BookUser, Bell, Camera, ChevronDown, ChevronUp, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound, Wifi, WifiOff } from "lucide-react";
 import { User as UserType } from "@/lib/mock-data";
 import { cravatarUrl } from "@/lib/avatar";
 import { getImageUrl } from "@/lib/site-settings-store";
@@ -921,10 +921,14 @@ export default function Sidebar({ owner }: SidebarProps) {
                                           </p>
                                         )}
                                       </div>
-                                      <span
-  className={`h-2 w-2 shrink-0 rounded-full ${link.isOnline === true ? "bg-green-500" : link.isOnline === false ? "bg-red-500" : "bg-gray-300"}`}
-  title={link.isOnline === true ? "在线" : link.isOnline === false ? "离线" : "未检测"}
-/>
+                                      {link.isOnline === false ? (
+  <WifiOff className="h-3.5 w-3.5 shrink-0 text-wechat-time" aria-label="WiFi 离线" />
+) : (
+  <Wifi
+    className={`h-3.5 w-3.5 shrink-0 text-wechat-time ${link.isOnline === true ? "" : "opacity-30"}`}
+    aria-label={link.isOnline === true ? "WiFi 在线" : "WiFi 未检测"}
+  />
+)}
                                     </a>
                                   </li>
                                 ))}

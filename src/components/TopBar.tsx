@@ -41,6 +41,8 @@ import {
   Loader2,
   MoreVertical,
   Rss,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { cravatarUrl } from "@/lib/avatar";
 import { getGlobalAudio } from "@/lib/global-audio";
@@ -976,10 +978,14 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                                             <p className="mt-0.5 truncate text-[11px] text-wechat-time">{link.desc}</p>
                                           )}
                                         </div>
-                                        <span
-  className={`h-2 w-2 shrink-0 rounded-full ${link.isOnline === true ? "bg-green-500" : link.isOnline === false ? "bg-red-500" : "bg-gray-300"}`}
-  title={link.isOnline === true ? "在线" : link.isOnline === false ? "离线" : "未检测"}
-/>
+                                        {link.isOnline === false ? (
+  <WifiOff className="h-3.5 w-3.5 shrink-0 text-wechat-time" aria-label="WiFi 离线" />
+) : (
+  <Wifi
+    className={`h-3.5 w-3.5 shrink-0 text-wechat-time ${link.isOnline === true ? "" : "opacity-30"}`}
+    aria-label={link.isOnline === true ? "WiFi 在线" : "WiFi 未检测"}
+  />
+)}
                                       </a>
                                     </li>
                                   ))}
