@@ -112,6 +112,7 @@ export default async function RootLayout({
   let fontUrl = "";
   let rssEnabled = true;
   let analyticsCode = "";
+  let introAnimationMode = "ai";
   try {
     const settingsRes = await fetch(`${API_URL}/settings`, { next: { revalidate: 60 } });
     if (settingsRes.ok) {
@@ -119,6 +120,7 @@ export default async function RootLayout({
       if (settings.fontUrl) fontUrl = settings.fontUrl;
       if (typeof settings.rssEnabled === "boolean") rssEnabled = settings.rssEnabled;
       if (settings.analyticsCode) analyticsCode = settings.analyticsCode;
+      if (settings.introAnimationMode) introAnimationMode = String(settings.introAnimationMode);
     }
   } catch {
     // use default embedded font
@@ -145,6 +147,8 @@ export default async function RootLayout({
             __html: `(function(){try{
   if(location.pathname.indexOf('/admin')===0)return;
   var d=document.documentElement;
+  window.__KANLE_INTRO_MODE__=${JSON.stringify(introAnimationMode)};
+  if(window.__KANLE_INTRO_MODE__==='off')return;
   var skipIntro=false;
   try{if(sessionStorage.getItem('kanle-skip-intro')==='1')skipIntro=true;}catch(e){}
   var navEntry=performance.getEntriesByType('navigation')[0];
@@ -158,6 +162,18 @@ export default async function RootLayout({
     if(document.readyState==='complete')setTimeout(removeVeil,300);
     else window.addEventListener('load',function(){setTimeout(removeVeil,300);},{once:true});
     setTimeout(removeVeil,5000);
+    return;
+  }
+  if(window.__KANLE_INTRO_MODE__==='blur'){
+    d.classList.add('site-intro-blur-active');
+    var revealBlur=function(){
+      if(!d.classList.contains('site-intro-blur-active'))return;
+      d.classList.add('site-intro-blur-revealing');
+      setTimeout(function(){d.classList.remove('site-intro-blur-active','site-intro-blur-revealing')},1500);
+    };
+    if(document.readyState==='complete')setTimeout(revealBlur,500);
+    else window.addEventListener('load',function(){setTimeout(revealBlur,300)},{once:true});
+    setTimeout(revealBlur,3500);
     return;
   }
   d.classList.add('site-intro-active');
@@ -210,6 +226,7 @@ export default async function RootLayout({
             __html: `(function(){
   try {
     if (location.pathname.indexOf('/admin') === 0) return;
+    if (window.__KANLE_INTRO_MODE__ !== 'ai') return;
     try {
       if (sessionStorage.getItem('kanle-skip-intro') === '1') {
         sessionStorage.removeItem('kanle-skip-intro');

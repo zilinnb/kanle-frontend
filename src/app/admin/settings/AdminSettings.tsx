@@ -51,7 +51,7 @@ const SETTINGS_GROUPS = [
   },
   {
     group: "外观与内容",
-    items: ["字体设置", "图片 CDN 加速", "视频播放代理", "动态展示", "夜间模式", "文章赞赏", "侧栏样式", "四季背景", "广告设置"],
+    items: ["字体设置", "图片 CDN 加速", "视频播放代理", "动态展示", "夜间模式", "文章赞赏", "侧栏样式", "四季背景", "广告设置", "开屏动画"],
   },
   {
     group: "订阅与互动",
@@ -109,6 +109,7 @@ interface SiteSettings {
   appreciationQr: string;
   appreciationText: string;
   commentModerationEnabled: boolean;
+  introAnimationMode: "ai" | "blur" | "off";
   seasonBackgrounds: SeasonBackgrounds;
 }
 
@@ -159,6 +160,7 @@ const DEFAULTS: SiteSettings = {
   appreciationQr: "",
   appreciationText: "请我喝杯咖啡吧",
   commentModerationEnabled: false,
+  introAnimationMode: "ai",
   seasonBackgrounds: emptySeasonBackgrounds(),
 };
 
@@ -1172,6 +1174,34 @@ export default function AdminSettings() {
               开启后新评论会进入待审核状态，并发送邮件提醒；管理员在前台回复、点赞或点击通过后才会公开。
             </p>
           </div>
+        </div>
+
+        {/* 开屏动画 */}
+        <div className="mb-6 mt-8 flex items-center gap-2 border-b border-adm-border pb-3">
+          <Sparkles className="h-4 w-4 text-adm-text-tertiary" />
+          <h3 className="text-sm font-semibold text-adm-text">开屏动画</h3>
+        </div>
+        <div className="mb-6">
+          <label className="mb-1.5 block text-xs font-medium text-adm-text-secondary">
+            开屏动效
+          </label>
+          <select
+            value={form.introAnimationMode}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                introAnimationMode: e.target.value as SiteSettings["introAnimationMode"],
+              })
+            }
+            className="w-full max-w-xs rounded-xl border border-adm-border bg-adm-input px-3 py-2.5 text-sm text-adm-text focus:border-adm-text-secondary focus:outline-none"
+          >
+            <option value="ai">AI 对话动画</option>
+            <option value="blur">从模糊变清晰</option>
+            <option value="off">关闭开屏动画</option>
+          </select>
+          <p className="mt-1.5 text-xs text-adm-text-tertiary">
+            仅完整刷新页面时播放；站内跳转不会触发。修改后约 1 分钟生效。
+          </p>
         </div>
 
         {/* RSS feed section */}

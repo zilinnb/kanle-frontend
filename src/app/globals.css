@@ -3570,3 +3570,26 @@ html[data-scrolling="true"] .kanle-dock-panel {
   max-height: 100%;
   padding-top: min(env(safe-area-inset-top, 0px), 24px);
 }
+
+/* 开屏「从模糊变清晰」：页面先模糊，加载完成后缓慢清晰 */
+html.site-intro-blur-active #site-shell {
+  filter: blur(16px);
+  opacity: 0.55;
+  transform: scale(1.015);
+  transition: filter 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.site-intro-blur-active.site-intro-blur-revealing #site-shell {
+  filter: blur(0);
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.site-intro-blur-active #site-shell {
+    filter: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
