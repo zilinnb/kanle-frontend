@@ -91,8 +91,8 @@ export default function ActionMenu({
           className="h-3 w-3 shrink-0 text-[#5b739e] dark:text-[#9bb0d3]"
           aria-hidden="true"
         >
-          <circle cx="3" cy="6" r="2" fill="currentColor" />
-          <circle cx="9" cy="6" r="2" fill="currentColor" />
+          <circle cx="3.5" cy="6" r="1.5" fill="currentColor" />
+          <circle cx="8.5" cy="6" r="1.5" fill="currentColor" />
         </svg>
       </button>
 

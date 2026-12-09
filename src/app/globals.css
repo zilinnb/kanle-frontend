@@ -3526,3 +3526,47 @@ html[data-scrolling="true"] .kanle-dock-panel {
 .post-action-menu-dot {
   border-radius: 9999px !important;
 }
+
+/* 秀米正文里的字符表情跟随所在文字的字号和行高，和普通正文保持一致 */
+.article-rich-html .rich-emoji {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  vertical-align: baseline !important;
+  transform: none !important;
+}
+.article-rich-html span.rich-emoji,
+.article-rich-html strong.rich-emoji,
+.article-rich-html b.rich-emoji,
+.article-rich-html i.rich-emoji,
+.article-rich-html em.rich-emoji,
+.article-rich-html font.rich-emoji {
+  display: inline !important;
+}
+
+/* 友链头像加载渐显，避免图片突然出现 */
+.friend-avatar-img {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.friend-avatar-img.is-loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 手机版友链面板：QQ/部分 WebView 会把 safe-area-inset-top 报得异常大，
+   导致顶部出现大片空白。这里限制最多 40px，桌面端完全移除。 */
+.friend-panel-sheet {
+  padding-top: min(env(safe-area-inset-top, 0px), 40px);
+}
+@media (min-width: 768px) {
+  .friend-panel-sheet {
+    padding-top: 0;
+  }
+}
+
+/* QQ 等 WebView 的 100dvh / safe-area 可能异常，面板用父级实际高度 */
+.friend-panel-sheet {
+  max-height: 100%;
+  padding-top: min(env(safe-area-inset-top, 0px), 24px);
+}

@@ -434,6 +434,35 @@ export default function ArticleEditor({
     [editor]
   );
 
+  /**
+   * 光标在秀米富文本内部时，表格/代码块必须走 insertContentSafely，
+   * 先按光标把富文本拆成前后两段，再插入真正的 Tiptap 块节点。
+   */
+  const handleInsertRichBlock = useCallback(
+    (kind: "table" | "codeBlock"): boolean => {
+      if (!editor || !getRichInsertionCaret(editor)) return false;
+      if (kind === "table") {
+        const cell = (type: "tableHeader" | "tableCell") => ({
+          type,
+          content: [{ type: "paragraph" }],
+        });
+        const rows = Array.from({ length: 3 }, (_, r) => ({
+          type: "tableRow",
+          content: Array.from({ length: 3 }, () => cell(r === 0 ? "tableHeader" : "tableCell")),
+        }));
+        insertContentSafely({ type: "table", content: rows });
+        return true;
+      }
+      insertContentSafely({
+        type: "codeBlock",
+        attrs: { language: "plaintext" },
+        content: [],
+      });
+      return true;
+    },
+    [editor, insertContentSafely]
+  );
+
   // Sync external value changes to editor (e.g., when loading article for editing)
   useEffect(() => {
     if (!editor) return;
@@ -633,6 +662,7 @@ export default function ArticleEditor({
           onOpenArticle={() => setShowArticlePicker(true)}
           onOpenImagePicker={() => fileInputRef.current?.click()}
           onInsertImageGroup={handleInsertImageGroup}
+          onInsertRichBlock={handleInsertRichBlock}
         />
 
         {/* Editor area / Source mode */}

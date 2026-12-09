@@ -8,6 +8,7 @@ import { getCurrentUser, CurrentUser } from "@/lib/auth";
 import { AlertCircle, X, Smile, ChevronDown, ChevronUp } from "lucide-react";
 import { EMOJI_LIST, editableToShortcode } from "@/lib/emoji";
 import { getApiUrl } from "@/lib/api-fetch";
+import { useCommentGuard } from "@/lib/comment-guard";
 
 const API_URL = getApiUrl();
 
@@ -65,6 +66,7 @@ export default function CommentSection({
 
   // 当前用户（登录博主 / 游客 / null）
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const { getPayload: getCommentGuardPayload, refreshChallenge: refreshCommentChallenge } = useCommentGuard();
   const [editing, setEditing] = useState(false);
 
   // 游客信息表单
@@ -164,6 +166,7 @@ export default function CommentSection({
       if (currentUser?.isLoggedIn && currentUser.token) {
         headers.Authorization = `Bearer ${currentUser.token}`;
       }
+      const guardPayload = await getCommentGuardPayload();
       const res = await fetch(`${API_URL}/posts/${postId}/comments`, {
         method: "POST",
         headers,
@@ -175,8 +178,10 @@ export default function CommentSection({
           replyTo: replyToAuthor || undefined,
           replyToEmail: replyToEmail || undefined,
           replyToId: replyTo || undefined,
+          ...guardPayload,
         }),
       });
+      void refreshCommentChallenge();
       if (!res.ok) {
         // 429：触发限流；403：黑名单封禁；后端返回友好中文 message
         if (res.status === 429 || res.status === 403) {

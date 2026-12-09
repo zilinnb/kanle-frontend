@@ -50,7 +50,7 @@ import { isLivePhoto, getImageSrc } from "@/lib/post-image";
 import { uploadImage, toHttps } from "@/lib/upload";
 import { getImageUrl, useSiteSettings } from "@/lib/site-settings-store";
 import { useExitAnimation } from "@/lib/use-exit-animation";
-import { groupFriendLinks } from "@/lib/friend-links";
+import { groupFriendLinks, shuffleFriendLinks } from "@/lib/friend-links";
 import FriendCategoryHeader from "@/components/FriendCategoryHeader";
 import RichTextEditor from "./RichTextEditor";
 import LazyImage from "./LazyImage";
@@ -264,10 +264,10 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
 
   // Fetch friend links + douban existence check（音乐数据由 GlobalMusicManager 全局管理）
   useEffect(() => {
-    fetch(`${API_URL}/friends?page=1&limit=100&_=${Date.now()}`)
+    fetch(`${API_URL}/friends?_=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : { data: [], pagination: { hasMore: false } }))
       .then((data: { data: FriendLink[]; pagination?: { hasMore: boolean } }) => {
-        setFriendLinks(data.data || []);
+        setFriendLinks(shuffleFriendLinks(data.data || []));
         setFriendsHasMore(false);
       })
       .catch(() => {})
@@ -794,7 +794,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
           onClick={friendsAnim.handleClose}
         >
           <div
-            className={`flex h-[100dvh] w-full max-w-[520px] flex-col bg-wechat-white pt-[env(safe-area-inset-top)] md:h-auto md:rounded-2xl md:pt-0 md:shadow-xl dark:bg-[#232328] ${friendsAnim.closing ? "animate-sheet-to-top md:animate-modal-out" : "animate-sheet-from-top md:animate-modal-in"}`}
+            className={`friend-panel-sheet flex h-full w-full max-w-[520px] flex-col bg-wechat-white md:h-auto md:rounded-2xl md:shadow-xl dark:bg-[#232328] ${friendsAnim.closing ? "animate-sheet-to-top md:animate-modal-out" : "animate-sheet-from-top md:animate-modal-in"}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Tab 切换：友链 / 友圈 / 影单 + 三点菜单 */}

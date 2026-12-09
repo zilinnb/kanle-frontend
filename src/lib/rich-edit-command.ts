@@ -69,6 +69,8 @@ export function execRichCommand(
   editable.focus();
   restoreRange(editable, range ?? null);
   try {
+    // 让浏览器优先输出 style，方便文章清洗器保留对齐等格式
+    document.execCommand("styleWithCSS", false, "true");
     document.execCommand(command, false, value);
   } catch {
     return false;
@@ -208,6 +210,47 @@ export function setRichCodeBlock(range?: Range | null): boolean {
   }
   emitRichInput(editable);
   return true;
+}
+
+function execRichStyleCommand(
+  command: "hiliteColor" | "foreColor",
+  color: string,
+  range?: Range | null
+): boolean {
+  const editable = getRichEditableForRange(range);
+  if (!editable) return false;
+  editable.focus();
+  restoreRange(editable, range ?? null);
+
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+    return false;
+  }
+
+  try {
+    document.execCommand("styleWithCSS", false, "true");
+    document.execCommand(command, false, color);
+  } catch {
+    return false;
+  }
+  emitRichInput(editable);
+  return true;
+}
+
+export function applyRichHighlight(color: string, range?: Range | null): boolean {
+  return execRichStyleCommand("hiliteColor", color, range);
+}
+
+export function applyRichTextColor(color: string, range?: Range | null): boolean {
+  return execRichStyleCommand("foreColor", color, range);
+}
+
+export function clearRichHighlight(range?: Range | null): boolean {
+  return execRichStyleCommand("hiliteColor", "transparent", range);
+}
+
+export function clearRichTextColor(range?: Range | null): boolean {
+  return execRichStyleCommand("foreColor", "inherit", range);
 }
 
 export function insertRichEmoji(

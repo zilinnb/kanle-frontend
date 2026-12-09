@@ -40,7 +40,7 @@ import {
 } from "lucide-react";
 import { EMOJI_LIST } from "@/lib/emoji";
 import EmojiPicker from "@/components/EmojiPicker";
-import { captureRichRange, execRichCommand, insertRichEmoji, insertRichLink, setRichCodeBlock, toggleRichInlineCode } from "@/lib/rich-edit-command";
+import { applyRichHighlight, applyRichTextColor, captureRichRange, clearRichHighlight, clearRichTextColor, execRichCommand, insertRichEmoji, insertRichLink, setRichCodeBlock, toggleRichInlineCode } from "@/lib/rich-edit-command";
 import { useExitAnimation } from "@/lib/use-exit-animation";
 
 const PARAGRAPH_STYLES = [
@@ -74,6 +74,7 @@ interface ToolbarProps {
   onOpenArticle: () => void;
   onOpenImagePicker: () => void;
   onInsertImageGroup: () => void;
+  onInsertRichBlock?: (kind: "table" | "codeBlock") => boolean;
 }
 
 interface ToolBtn {
@@ -98,6 +99,7 @@ export default function Toolbar({
   onOpenArticle,
   onOpenImagePicker,
   onInsertImageGroup,
+  onInsertRichBlock,
 }: ToolbarProps) {
   const [showLink, setShowLink] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
@@ -228,6 +230,11 @@ export default function Toolbar({
 
   const formatBlock = (tag: string) => {
     if (sourceMode) return;
+    const richTag = tag === "p" ? "<p>" : `<${tag}>`;
+    if (execRichCommand("formatBlock", richTag)) {
+      setShowParaMenu(false);
+      return;
+    }
     editor.chain().focus();
     if (tag === "p") editor.chain().focus().setParagraph().run();
     else if (tag === "blockquote") editor.chain().focus().setBlockquote().run();
@@ -293,7 +300,7 @@ export default function Toolbar({
           type="button"
           title="文字高亮"
           onMouseDown={preventBlur}
-          onClick={() => { setShowHighlightPicker((v) => !v); setShowColorPicker(false); }}
+          onClick={() => { richRangeRef.current = captureRichRange(); setShowHighlightPicker((v) => !v); setShowColorPicker(false); }}
           disabled={sourceMode}
           className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${
             editor.isActive("highlight")
@@ -311,7 +318,7 @@ export default function Toolbar({
                   key={c}
                   type="button"
                   onMouseDown={preventBlur}
-                  onClick={() => { editor.chain().focus().setHighlight({ color: c }).run(); setShowHighlightPicker(false); }}
+                  onClick={() => { if (applyRichHighlight(c, richRangeRef.current)) { richRangeRef.current = null; setShowHighlightPicker(false); return; } editor.chain().focus().setHighlight({ color: c }).run(); setShowHighlightPicker(false); }}
                   className="h-6 w-6 rounded border border-gray-200 transition-transform hover:scale-110 dark:border-white/10"
                   style={{ backgroundColor: c }}
                 />
@@ -328,6 +335,7 @@ export default function Toolbar({
                   type="color"
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   onChange={(e) => {
+                    if (applyRichHighlight(e.target.value, richRangeRef.current)) return;
                     editor.chain().focus().setHighlight({ color: e.target.value }).run();
                   }}
                 />
@@ -341,7 +349,7 @@ export default function Toolbar({
             <button
               type="button"
               onMouseDown={preventBlur}
-              onClick={() => { editor.chain().focus().unsetHighlight().run(); setShowHighlightPicker(false); }}
+              onClick={() => { if (clearRichHighlight(richRangeRef.current)) { richRangeRef.current = null; setShowHighlightPicker(false); return; } editor.chain().focus().unsetHighlight().run(); setShowHighlightPicker(false); }}
               className="mt-2 w-full rounded py-1 text-xs text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10"
             >
               清除高亮
@@ -356,7 +364,7 @@ export default function Toolbar({
           type="button"
           title="文字颜色"
           onMouseDown={preventBlur}
-          onClick={() => { setShowColorPicker((v) => !v); setShowHighlightPicker(false); }}
+          onClick={() => { richRangeRef.current = captureRichRange(); setShowColorPicker((v) => !v); setShowHighlightPicker(false); }}
           disabled={sourceMode}
           className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${
             showColorPicker
@@ -374,7 +382,7 @@ export default function Toolbar({
                   key={c}
                   type="button"
                   onMouseDown={preventBlur}
-                  onClick={() => { editor.chain().focus().setColor(c).run(); setShowColorPicker(false); }}
+                  onClick={() => { if (applyRichTextColor(c, richRangeRef.current)) { richRangeRef.current = null; setShowColorPicker(false); return; } editor.chain().focus().setColor(c).run(); setShowColorPicker(false); }}
                   className="h-6 w-6 rounded border border-gray-200 transition-transform hover:scale-110 dark:border-white/10"
                   style={{ backgroundColor: c }}
                 />
@@ -391,6 +399,7 @@ export default function Toolbar({
                   type="color"
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   onChange={(e) => {
+                    if (applyRichTextColor(e.target.value, richRangeRef.current)) return;
                     editor.chain().focus().setColor(e.target.value).run();
                   }}
                 />
@@ -404,7 +413,7 @@ export default function Toolbar({
             <button
               type="button"
               onMouseDown={preventBlur}
-              onClick={() => { editor.chain().focus().unsetColor().run(); setShowColorPicker(false); }}
+              onClick={() => { if (clearRichTextColor(richRangeRef.current)) { richRangeRef.current = null; setShowColorPicker(false); return; } editor.chain().focus().unsetColor().run(); setShowColorPicker(false); }}
               className="mt-2 w-full rounded py-1 text-xs text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10"
             >
               清除颜色
@@ -417,28 +426,28 @@ export default function Toolbar({
 
       {/* 列表 */}
       <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "ul", title: "无序列表", icon: <ListIcon className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleBulletList().run(), active: editor.isActive("bulletList"), disabled: sourceMode })}
-        {renderBtn({ key: "ol", title: "有序列表", icon: <ListOrdered className="h-4 w-4" />, onClick: () => editor.chain().focus().toggleOrderedList().run(), active: editor.isActive("orderedList"), disabled: sourceMode })}
+        {renderBtn({ key: "ul", title: "无序列表", icon: <ListIcon className="h-4 w-4" />, onClick: () => { if (execRichCommand("insertUnorderedList")) return; editor.chain().focus().toggleBulletList().run(); }, active: editor.isActive("bulletList"), disabled: sourceMode })}
+        {renderBtn({ key: "ol", title: "有序列表", icon: <ListOrdered className="h-4 w-4" />, onClick: () => { if (execRichCommand("insertOrderedList")) return; editor.chain().focus().toggleOrderedList().run(); }, active: editor.isActive("orderedList"), disabled: sourceMode })}
       </div>
 
       <Divider />
 
       {/* 对齐 */}
       <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "left", title: "左对齐", icon: <AlignLeft className="h-4 w-4" />, onClick: () => editor.chain().focus().setTextAlign("left").run(), active: editor.isActive({ textAlign: "left" }), disabled: sourceMode })}
-        {renderBtn({ key: "center", title: "居中", icon: <AlignCenter className="h-4 w-4" />, onClick: () => editor.chain().focus().setTextAlign("center").run(), active: editor.isActive({ textAlign: "center" }), disabled: sourceMode })}
-        {renderBtn({ key: "right", title: "右对齐", icon: <AlignRight className="h-4 w-4" />, onClick: () => editor.chain().focus().setTextAlign("right").run(), active: editor.isActive({ textAlign: "right" }), disabled: sourceMode })}
+        {renderBtn({ key: "left", title: "左对齐", icon: <AlignLeft className="h-4 w-4" />, onClick: () => { if (execRichCommand("justifyLeft")) return; editor.chain().focus().setTextAlign("left").run(); }, active: editor.isActive({ textAlign: "left" }), disabled: sourceMode })}
+        {renderBtn({ key: "center", title: "居中", icon: <AlignCenter className="h-4 w-4" />, onClick: () => { if (execRichCommand("justifyCenter")) return; editor.chain().focus().setTextAlign("center").run(); }, active: editor.isActive({ textAlign: "center" }), disabled: sourceMode })}
+        {renderBtn({ key: "right", title: "右对齐", icon: <AlignRight className="h-4 w-4" />, onClick: () => { if (execRichCommand("justifyRight")) return; editor.chain().focus().setTextAlign("right").run(); }, active: editor.isActive({ textAlign: "right" }), disabled: sourceMode })}
       </div>
 
       <Divider />
 
       {/* 引用 */}
-      {renderBtn({ key: "quote", title: "引用", icon: <Quote className="h-4 w-4" />, onClick: () => editor.chain().focus().setBlockquote().run(), active: editor.isActive("blockquote"), disabled: sourceMode })}
+      {renderBtn({ key: "quote", title: "引用", icon: <Quote className="h-4 w-4" />, onClick: () => { if (execRichCommand("formatBlock", "<blockquote>")) return; editor.chain().focus().setBlockquote().run(); }, active: editor.isActive("blockquote"), disabled: sourceMode })}
 
       {/* 行内代码 + 代码块 */}
       <div className="flex items-center gap-0.5">
         {renderBtn({ key: "inlineCode", title: "行内代码", icon: <Braces className="h-4 w-4" />, onClick: () => { richRangeRef.current = captureRichRange(); if (toggleRichInlineCode(richRangeRef.current)) { richRangeRef.current = null; return; } editor.chain().focus().toggleCode().run(); }, active: editor.isActive("code"), disabled: sourceMode })}
-        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => { richRangeRef.current = captureRichRange(); if (setRichCodeBlock(richRangeRef.current)) { richRangeRef.current = null; return; } const ok = editor.chain().focus().setCodeBlock().run(); if (!ok) editor.chain().focus().toggleCodeBlock().run(); }, active: editor.isActive("codeBlock"), disabled: sourceMode })}
+        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => { if (onInsertRichBlock?.("codeBlock")) return; richRangeRef.current = captureRichRange(); if (setRichCodeBlock(richRangeRef.current)) { richRangeRef.current = null; return; } const ok = editor.chain().focus().setCodeBlock().run(); if (!ok) editor.chain().focus().toggleCodeBlock().run(); }, active: editor.isActive("codeBlock"), disabled: sourceMode })}
       </div>
 
       {/* 分隔线 */}
@@ -451,7 +460,7 @@ export default function Toolbar({
           key: "table",
           title: "插入表格",
           icon: <TableIcon className="h-4 w-4" />,
-          onClick: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+          onClick: () => { if (onInsertRichBlock?.("table")) return; editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); },
           disabled: sourceMode,
         })}
         {editor.isActive("table") && (

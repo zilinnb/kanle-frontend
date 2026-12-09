@@ -33,3 +33,13 @@ export function groupFriendLinks<T extends FriendLinkLike>(
       return a.category.localeCompare(b.category, "zh-CN");
     });
 }
+
+/** Fisher-Yates 洗牌，作为后端随机排序的兜底 */
+export function shuffleFriendLinks<T>(links: T[]): T[] {
+  const next = [...links];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}

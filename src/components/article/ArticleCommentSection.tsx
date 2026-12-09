@@ -9,6 +9,7 @@ import { getCurrentUser, CurrentUser } from "@/lib/auth";
 import { EMOJI_LIST, editableToShortcode, renderTextWithEmoji } from "@/lib/emoji";
 import { AlertCircle, Smile, ThumbsUp, X, ChevronDown, ChevronUp } from "lucide-react";
 import { getApiUrl } from "@/lib/api-fetch";
+import { useCommentGuard } from "@/lib/comment-guard";
 import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 const API_URL = getApiUrl();
@@ -90,6 +91,7 @@ export default function ArticleCommentSection({
   const [inlineSubmitting, setInlineSubmitting] = useState(false);
   const [inlineShowEmoji, setInlineShowEmoji] = useState(false);
   const [inlineError, setInlineError] = useState("");
+  const { getPayload: getCommentGuardPayload, refreshChallenge: refreshCommentChallenge } = useCommentGuard();
   // 回复折叠状态：默认折叠，点击"N条回复"展开
   const [expandedThreads, setExpandedThreads] = useState<Set<string>>(new Set());
   const [visibleThreadCount, setVisibleThreadCount] = useState(8);
@@ -377,6 +379,7 @@ export default function ArticleCommentSection({
       if (currentUser?.isLoggedIn && currentUser.token) {
         headers.Authorization = `Bearer ${currentUser.token}`;
       }
+      const guardPayload = await getCommentGuardPayload();
       const res = await fetch(`${API_URL}/posts/${post.id}/comments`, {
         method: "POST",
         headers,
@@ -389,8 +392,10 @@ export default function ArticleCommentSection({
           replyTo: replyToAuthor,
           replyToEmail: replyToEmail || undefined,
           replyToId: replyToId || undefined,
+          ...guardPayload,
         }),
       });
+      void refreshCommentChallenge();
       if (!res.ok) {
         if (res.status === 429 || res.status === 403) {
           const data = await res.json().catch(() => ({ message: "" }));

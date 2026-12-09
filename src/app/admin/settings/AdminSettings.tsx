@@ -44,6 +44,24 @@ import AmapConfigSection from "./AmapConfigSection";
 import SeasonBackgroundEditor from "./SeasonBackgroundEditor";
 import { emptySeasonBackgrounds, parseSeasonBackgrounds, type SeasonBackgrounds } from "@/lib/season-backgrounds";
 
+const SETTINGS_GROUPS = [
+  {
+    group: "基础",
+    items: ["基本信息", "SEO 优化", "站点图片", "备案与合规"],
+  },
+  {
+    group: "外观与内容",
+    items: ["字体设置", "图片 CDN 加速", "视频播放代理", "动态展示", "夜间模式", "文章赞赏", "侧栏样式", "四季背景", "广告设置"],
+  },
+  {
+    group: "订阅与互动",
+    items: ["RSS 订阅", "网站统计", "社交链接"],
+  },
+  {
+    group: "AI 与集成",
+    items: ["AI 写作与绘图", "AI 操作记录", "邮件通知", "地图位置配置"],
+  },
+];
 interface SiteSettings {
   siteName: string;
   description: string;
@@ -503,6 +521,16 @@ export default function AdminSettings() {
   const [aiRecords, setAiRecords] = useState<AiRecordItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [activeSetting, setActiveSetting] = useState(SETTINGS_GROUPS[0].items[0]);
+
+  const scrollToSetting = (heading: string) => {
+    const headings = Array.from(document.querySelectorAll("h3"));
+    const target = headings.find((el) => (el.textContent || "").trim() === heading);
+    if (!target) return;
+    setActiveSetting(heading);
+    (target as HTMLElement).style.scrollMarginTop = "84px";
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const token = getToken();
 
@@ -530,6 +558,30 @@ export default function AdminSettings() {
       .then((data) => setAiRecords(Array.isArray(data?.records) ? data.records : []))
       .catch(() => {});
   }, [token]);
+
+  useEffect(() => {
+    if (loading) return;
+    const labels = new Set(SETTINGS_GROUPS.flatMap((group) => group.items));
+    const headings = Array.from(document.querySelectorAll("h3")).filter((el) =>
+      labels.has((el.textContent || "").trim())
+    );
+    if (headings.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) {
+          const text = (visible.target.textContent || "").trim();
+          if (labels.has(text)) setActiveSetting(text);
+        }
+      },
+      { rootMargin: "-96px 0px -66% 0px", threshold: [0, 1] }
+    );
+    headings.forEach((heading) => observer.observe(heading));
+    return () => observer.disconnect();
+  }, [loading]);
 
   const refreshSettings = useSiteSettings((s) => s.refreshSettings);
 
@@ -572,6 +624,41 @@ export default function AdminSettings() {
         </p>
       </div>
 
+      <div className="lg:flex lg:items-start lg:gap-6">
+        <aside className="mb-4 lg:sticky lg:top-16 lg:mb-0 lg:w-44 lg:shrink-0">
+          <div className="rounded-2xl border border-adm-border bg-adm-card p-2 shadow-sm">
+            <div className="px-2 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wide text-adm-text-tertiary">
+              设置导航
+            </div>
+            <div className="max-h-[65vh] overflow-y-auto">
+              {SETTINGS_GROUPS.map((group) => (
+                <div key={group.group} className="mb-2">
+                  <div className="px-2 py-1 text-[11px] font-medium text-adm-text-tertiary">
+                    {group.group}
+                  </div>
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => scrollToSetting(item)}
+                        className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          activeSetting === item
+                            ? "bg-adm-input font-medium text-adm-text"
+                            : "text-adm-text-secondary hover:bg-adm-card-hover hover:text-adm-text"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <div className="min-w-0 flex-1 space-y-4">
       <form
         onSubmit={handleSubmit}
         className="rounded-2xl border border-adm-border bg-adm-card p-5 shadow-sm"
@@ -1390,6 +1477,8 @@ export default function AdminSettings() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <EmailConfigSection />
         <AmapConfigSection />
+      </div>
+        </div>
       </div>
     </div>
   );

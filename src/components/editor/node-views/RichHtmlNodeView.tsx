@@ -34,7 +34,8 @@ export default function RichHtmlNodeView({
     const el = contentRef.current;
     if (!el) return;
     if (rawHtml === syncedHtmlRef.current) return;
-    if (document.activeElement === el) return;
+    // 插入图片/表格/影单时，富文本块会在光标处拆成前后两段；
+    // 即使仍聚焦也要按新 node attrs 重绘，否则旧 DOM 会残留整段文字造成重复。
     el.innerHTML = sanitizeHtml(rawHtml);
     syncedHtmlRef.current = rawHtml;
   }, [rawHtml]);
@@ -59,13 +60,93 @@ export default function RichHtmlNodeView({
     debounceRef.current = setTimeout(syncToEditor, 320);
   }, [syncToEditor]);
 
+  /**
+   * 秀米富文本内部不会走 Tiptap 的 inputRules；
+   * 这里补上常用 Markdown 行首快捷语法（标题/列表/引用/代码块）。
+   */
+  const applyMarkdownShortcut = useCallback((): boolean => {
+    const el = contentRef.current;
+    const selection = window.getSelection();
+    if (!el || !selection || selection.rangeCount === 0) return false;
+    const anchor = selection.anchorNode;
+    if (!anchor || !el.contains(anchor)) return false;
+    const anchorEl =
+      anchor.nodeType === Node.ELEMENT_NODE
+        ? (anchor as HTMLElement)
+        : anchor.parentElement;
+    if (!anchorEl) return false;
+
+    let block: HTMLElement | null = anchorEl;
+    while (block && block !== el) {
+      if (
+        ["P", "DIV", "SECTION", "ARTICLE", "BLOCKQUOTE", "LI"].includes(
+          block.tagName
+        )
+      ) {
+        break;
+      }
+      block = block.parentElement;
+    }
+    if (!block || block === el) return false;
+
+    // 只处理行级块；如果块里还有别的段落/列表，说明是整段秀米容器，不能整体替换
+    if (block.querySelector("p,div,section,article,blockquote,ul,ol,li,pre,h1,h2,h3,h4,h5,h6,table")) {
+      return false;
+    }
+    const text = block.textContent || "";
+
+    let match: RegExpMatchArray | null = null;
+    let replacement: HTMLElement | null = null;
+
+    if ((match = text.match(/^(#{1,3})\s*([\s\S]*)$/))) {
+      replacement = document.createElement(`h${match[1].length}`);
+      replacement.textContent = match[2];
+    } else if ((match = text.match(/^>\s*([\s\S]*)$/))) {
+      replacement = document.createElement("blockquote");
+      const p = document.createElement("p");
+      p.textContent = match[1];
+      replacement.appendChild(p);
+    } else if ((match = text.match(/^[-+*]\s*([\s\S]*)$/))) {
+      replacement = document.createElement("ul");
+      const li = document.createElement("li");
+      li.textContent = match[1];
+      replacement.appendChild(li);
+    } else if ((match = text.match(/^(\d+)\.\s*([\s\S]*)$/))) {
+      replacement = document.createElement("ol");
+      replacement.setAttribute("start", match[1]);
+      const li = document.createElement("li");
+      li.textContent = match[2];
+      replacement.appendChild(li);
+    } else if (text === "```" || text.match(/^```[a-zA-Z]*\s*$/)) {
+      replacement = document.createElement("pre");
+      replacement.className = "macos-code-block";
+      const code = document.createElement("code");
+      replacement.appendChild(code);
+    }
+
+    if (!replacement) return false;
+    block.replaceWith(replacement);
+
+    const caret = document.createRange();
+    const target =
+      replacement.tagName === "PRE"
+        ? replacement.querySelector("code") || replacement
+        : replacement.querySelector("li, p") || replacement;
+    caret.selectNodeContents(target);
+    caret.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(caret);
+    scheduleSync();
+    return true;
+  }, [scheduleSync]);
+
   // 记录富文本内部的光标位置，供“在光标处插入视频/音乐/图片”使用
   const captureCaret = useCallback(() => {
     const el = contentRef.current;
     const selection = window.getSelection();
-    if (!el || !selection || selection.rangeCount === 0) return;
+    if (!el || !selection || selection.rangeCount === 0) return false;
     const anchor = selection.anchorNode;
-    if (!anchor || !el.contains(anchor)) return;
+    if (!anchor || !el.contains(anchor)) return false;
     const range = selection.getRangeAt(0);
     const pos = getPos();
     if (typeof pos !== "number") return;
@@ -157,7 +238,17 @@ export default function RichHtmlNodeView({
           e.stopPropagation();
           requestAnimationFrame(() => contentRef.current?.focus());
         }}
-        onInput={scheduleSync}
+        onKeyDown={(e) => {
+          if (e.key !== " " || (e.nativeEvent as KeyboardEvent).isComposing) return;
+          // 在富文本内部按空格时先判断行首 Markdown 标记，避免中文输入法吞掉 input 事件
+          if (applyMarkdownShortcut()) e.preventDefault();
+        }}
+        onInput={(e) => {
+          if (!(e.nativeEvent as InputEvent).isComposing) {
+            applyMarkdownShortcut();
+          }
+          scheduleSync();
+        }}
         onBlur={syncToEditor}
         title="可直接编辑这里的文字"
       />
