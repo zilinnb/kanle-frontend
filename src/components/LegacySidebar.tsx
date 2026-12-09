@@ -591,7 +591,7 @@ export default function Sidebar({ owner }: SidebarProps) {
                               </p>
                             )}
                           </div>
-                          <ExternalLink className="ml-1 h-3 w-3 shrink-0 text-wechat-time transition-colors group-hover:text-wechat-text" />
+                          
                         </a>
                       </li>
                     ))}
@@ -686,7 +686,7 @@ export default function Sidebar({ owner }: SidebarProps) {
                               )}
                             </div>
                           </div>
-                          <ExternalLink className="mt-0.5 ml-1 h-3 w-3 shrink-0 text-wechat-time transition-colors group-hover:text-wechat-text" />
+                          
                         </a>
                       </li>
                     ))}

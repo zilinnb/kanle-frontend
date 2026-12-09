@@ -55,7 +55,7 @@ const SETTINGS_GROUPS = [
   },
   {
     group: "订阅与互动",
-    items: ["RSS 订阅", "网站统计", "社交链接"],
+    items: ["RSS 订阅", "评论审核", "网站统计", "社交链接"],
   },
   {
     group: "AI 与集成",
@@ -108,6 +108,7 @@ interface SiteSettings {
   appreciationEnabled: boolean;
   appreciationQr: string;
   appreciationText: string;
+  commentModerationEnabled: boolean;
   seasonBackgrounds: SeasonBackgrounds;
 }
 
@@ -157,6 +158,7 @@ const DEFAULTS: SiteSettings = {
   appreciationEnabled: false,
   appreciationQr: "",
   appreciationText: "请我喝杯咖啡吧",
+  commentModerationEnabled: false,
   seasonBackgrounds: emptySeasonBackgrounds(),
 };
 
@@ -1144,6 +1146,32 @@ export default function AdminSettings() {
           <p className="text-xs text-adm-text-tertiary">
             开启后广告会出现在归档页时间线中（第 5 条动态之后）
           </p>
+        </div>
+
+        {/* 评论审核 */}
+        <div className="mb-6 mt-8 flex items-center gap-2 border-b border-adm-border pb-3">
+          <Shield className="h-4 w-4 text-adm-text-tertiary" />
+          <h3 className="text-sm font-semibold text-adm-text">评论审核</h3>
+        </div>
+
+        <div className="mb-6 flex items-start gap-3">
+          <input
+            type="checkbox"
+            id="commentModerationEnabled"
+            checked={form.commentModerationEnabled}
+            onChange={(e) =>
+              setForm({ ...form, commentModerationEnabled: e.target.checked })
+            }
+            className="mt-0.5 h-4 w-4 rounded border-adm-border text-adm-primary focus:ring-adm-primary"
+          />
+          <div>
+            <label htmlFor="commentModerationEnabled" className="text-sm text-adm-text">
+              开启评论审核
+            </label>
+            <p className="mt-1 text-xs text-adm-text-tertiary">
+              开启后新评论会进入待审核状态，并发送邮件提醒；管理员在前台回复、点赞或点击通过后才会公开。
+            </p>
+          </div>
         </div>
 
         {/* RSS feed section */}

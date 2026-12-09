@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { BookUser, Bell, Camera, ChevronDown, ChevronUp, ExternalLink, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound } from "lucide-react";
+import { BookUser, Bell, Camera, ChevronDown, ChevronUp, Eye, EyeOff, LayoutDashboard, Link2, Lock, LogOut, Maximize2, Minimize2, MoreVertical, Rss, UserRound } from "lucide-react";
 import { User as UserType } from "@/lib/mock-data";
 import { cravatarUrl } from "@/lib/avatar";
 import { getImageUrl } from "@/lib/site-settings-store";
@@ -19,6 +19,7 @@ import FriendCategoryHeader from "@/components/FriendCategoryHeader";
 
 interface FriendLink {
   id: string;
+  isOnline?: boolean | null;
   name: string;
   url: string;
   desc: string;
@@ -920,7 +921,10 @@ export default function Sidebar({ owner }: SidebarProps) {
                                           </p>
                                         )}
                                       </div>
-                                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
+                                      <span
+  className={`h-2 w-2 shrink-0 rounded-full ${link.isOnline === true ? "bg-green-500" : link.isOnline === false ? "bg-red-500" : "bg-gray-300"}`}
+  title={link.isOnline === true ? "在线" : link.isOnline === false ? "离线" : "未检测"}
+/>
                                     </a>
                                   </li>
                                 ))}
@@ -1026,7 +1030,7 @@ export default function Sidebar({ owner }: SidebarProps) {
                               )}
                             </div>
                           </div>
-                          <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
+                          
                         </a>
                       </li>
                     ))}

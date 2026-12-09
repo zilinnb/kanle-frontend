@@ -99,6 +99,7 @@ interface TopBarProps {
 
 interface FriendLink {
   id: string;
+  isOnline?: boolean | null;
   name: string;
   url: string;
   desc: string;
@@ -975,7 +976,10 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                                             <p className="mt-0.5 truncate text-[11px] text-wechat-time">{link.desc}</p>
                                           )}
                                         </div>
-                                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
+                                        <span
+  className={`h-2 w-2 shrink-0 rounded-full ${link.isOnline === true ? "bg-green-500" : link.isOnline === false ? "bg-red-500" : "bg-gray-300"}`}
+  title={link.isOnline === true ? "在线" : link.isOnline === false ? "离线" : "未检测"}
+/>
                                       </a>
                                     </li>
                                   ))}
@@ -1058,7 +1062,7 @@ export default function TopBar({ coverHeight = 300 }: TopBarProps) {
                                 )}
                               </div>
                             </div>
-                            <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-wechat-time/60 transition-colors group-hover:text-wechat-text" />
+                            
                           </a>
                         </li>
                       ))}

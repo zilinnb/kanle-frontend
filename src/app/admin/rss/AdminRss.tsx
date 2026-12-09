@@ -40,6 +40,7 @@ interface RssSource {
   desc: string;
   sort: number;
   articleCount: number;
+  isVisible: boolean;
 }
 
 interface FormState {
@@ -47,9 +48,10 @@ interface FormState {
   url: string;
   desc: string;
   avatar: string;
+  isVisible: boolean;
 }
 
-const EMPTY_FORM: FormState = { name: "", url: "", desc: "", avatar: "" };
+const EMPTY_FORM: FormState = { name: "", url: "", desc: "", avatar: "", isVisible: true };
 
 /**
  * 解析订阅源头像为最终 URL：
@@ -126,6 +128,7 @@ export default function AdminRss() {
       url: source.url,
       desc: source.desc,
       avatar: (source.avatar || "").trim(),
+      isVisible: source.isVisible !== false,
     });
     setEditingId(source.id);
     setShowForm(true);
@@ -440,6 +443,19 @@ export default function AdminRss() {
             />
           </div>
 
+          <div className="mt-5 flex items-center gap-3 rounded-xl border border-adm-border bg-adm-input px-3 py-2.5">
+            <input
+              type="checkbox"
+              id="rssIsVisible"
+              checked={form.isVisible}
+              onChange={(e) => setForm({ ...form, isVisible: e.target.checked })}
+              className="h-4 w-4 rounded border-adm-border text-adm-primary focus:ring-adm-primary"
+            />
+            <label htmlFor="rssIsVisible" className="text-sm text-adm-text">
+              在前台友圈展示这个订阅源
+            </label>
+          </div>
+
           <div className="mt-5 flex gap-2">
             <button
               type="submit"
@@ -495,6 +511,11 @@ export default function AdminRss() {
                 <p className="truncate text-sm font-medium text-adm-text">
                   {source.name}
                 </p>
+                {!source.isVisible && (
+                  <span className="shrink-0 rounded-full bg-adm-danger-bg px-1.5 py-0.5 text-[10px] text-adm-danger">
+                    隐藏
+                  </span>
+                )}
                 {source.desc && (
                   <p className="truncate text-xs text-adm-text-tertiary">{source.desc}</p>
                 )}
@@ -512,6 +533,20 @@ export default function AdminRss() {
                 {source.articleCount ?? 0} 篇
               </div>
               <div className="flex shrink-0 gap-1">
+                <button
+                  onClick={async () => {
+                    await apiFetch(`/rss/sources/${source.id}`, {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ isVisible: !source.isVisible }),
+                    });
+                    fetchSources();
+                  }}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-xs text-adm-text-tertiary transition-colors hover:bg-adm-card-hover hover:text-adm-text-secondary"
+                  title={source.isVisible ? "隐藏" : "展示"}
+                >
+                  {source.isVisible ? "隐" : "显"}
+                </button>
                 <button
                   onClick={() => startEdit(source)}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-adm-text-tertiary transition-colors hover:bg-adm-card-hover hover:text-adm-text-secondary"

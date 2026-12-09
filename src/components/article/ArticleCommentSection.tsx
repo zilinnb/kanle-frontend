@@ -10,6 +10,7 @@ import { EMOJI_LIST, editableToShortcode, renderTextWithEmoji } from "@/lib/emoj
 import { AlertCircle, Smile, ThumbsUp, X, ChevronDown, ChevronUp } from "lucide-react";
 import { getApiUrl } from "@/lib/api-fetch";
 import { useCommentGuard } from "@/lib/comment-guard";
+import PendingCommentsBar from "@/components/PendingCommentsBar";
 import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
 
 const API_URL = getApiUrl();
@@ -1064,6 +1065,8 @@ export default function ArticleCommentSection({
           )}
         </form>
       )}
+
+      <PendingCommentsBar postId={post.id} />
 
       {/* 评论列表 — 线程化分组：顶级评论 + 可折叠回复 */}
       {commentCount > 0 ? (

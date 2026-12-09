@@ -20,6 +20,7 @@ import VideoPlayer from "./VideoPlayer";
 import InteractionBubble from "./InteractionBubble";
 import ActionMenu from "./ActionMenu";
 import CommentSection from "./CommentSection";
+import PendingCommentsBar from "./PendingCommentsBar";
 import LazyImage from "./LazyImage";
 import DoubanEmbedCard from "./article/DoubanEmbedCard";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -597,6 +598,8 @@ export default function PostCard({ post, index, onDelete }: PostCardProps) {
             pinned={pinned}
           />
         </div>
+
+        <PendingCommentsBar postId={post.id} />
 
         {/* Likes + comments bubble */}
         <InteractionBubble

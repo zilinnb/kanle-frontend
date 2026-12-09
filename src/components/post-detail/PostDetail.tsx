@@ -19,6 +19,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import InteractionBubble from "@/components/InteractionBubble";
 import ActionMenu from "@/components/ActionMenu";
 import CommentSection from "@/components/CommentSection";
+import PendingCommentsBar from "@/components/PendingCommentsBar";
 import LazyImage from "@/components/LazyImage";
 import DoubanEmbedCard from "@/components/article/DoubanEmbedCard";
 import { getApiUrl } from "@/lib/api-fetch";
@@ -432,6 +433,8 @@ export default function PostDetail({ post }: PostDetailProps) {
         </div>
 
         {/* Likes (text) + Comments — 微信朋友圈详情风格 */}
+        <PendingCommentsBar postId={post.id} />
+
         {(likes.length > 0 || comments.length > 0) && (
           <div className="mt-2">
             <InteractionBubble

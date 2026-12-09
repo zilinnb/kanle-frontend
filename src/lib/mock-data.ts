@@ -25,6 +25,8 @@ export interface Comment {
   isAuthor?: boolean;
   /** 服务端标记：文章作者/站长是否赞过这条评论 */
   authorLiked?: boolean;
+  /** 评论审核状态 */
+  status?: "approved" | "pending";
   /** 评论发布者的省份（IP 反查得到，仅显示用） */
   region?: string;
 }
