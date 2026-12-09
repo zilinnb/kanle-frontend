@@ -723,7 +723,7 @@ export default function ArticleCommentSection({
               }}
               onInvalid={(e) => e.currentTarget.setCustomValidity("请输入昵称")}
               placeholder="昵称 *"
-              className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+              className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
             />
             <input
               type="email"
@@ -738,14 +738,14 @@ export default function ArticleCommentSection({
                 input.setCustomValidity(input.value ? "请输入有效的邮箱" : "请输入邮箱");
               }}
               placeholder="邮箱 *"
-              className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+              className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
             />
             <input
               type="text"
               value={formWebsite}
               onChange={(e) => setFormWebsite(e.target.value)}
               placeholder="网站 (选填)"
-              className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+              className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
             />
           </div>
         )}
@@ -875,7 +875,7 @@ export default function ArticleCommentSection({
                     }}
                     onInvalid={(e) => e.currentTarget.setCustomValidity("请输入昵称")}
                     placeholder="昵称 *"
-                    className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+                    className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
                   />
                   <input
                     type="email"
@@ -890,14 +890,14 @@ export default function ArticleCommentSection({
                       input.setCustomValidity(input.value ? "请输入有效的邮箱" : "请输入邮箱");
                     }}
                     placeholder="邮箱 *"
-                    className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+                    className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
                   />
                   <input
                     type="text"
                     value={formWebsite}
                     onChange={(e) => setFormWebsite(e.target.value)}
                     placeholder="网站 (选填)"
-                    className="min-w-0 rounded-[6px] border border-black/[0.05] bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time transition-colors focus:border-[#07c160]/40 focus:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#07c160]/10 dark:border-white/10 dark:bg-white/[0.06] dark:focus:border-[#07c160]/40 dark:focus:bg-white/[0.08]"
+                    className="min-w-0 rounded-md bg-gray-50 px-2.5 py-2 text-[13px] text-wechat-text placeholder:text-wechat-time focus:bg-gray-50 focus:outline-none dark:bg-white/[0.06] dark:focus:bg-white/[0.06]"
                   />
                   {editing && (
                     <div className="flex gap-1.5">
