@@ -146,11 +146,34 @@ export function toggleRichInlineCode(range?: Range | null): boolean {
   }
 
   if (current.collapsed) return false;
-  const fragment = current.extractContents();
+
   const code = document.createElement("code");
   code.className = "rich-inline-code";
-  code.appendChild(fragment);
-  current.insertNode(code);
+  try {
+    // 优先直接包裹选区，不先删除内容；失败时才用 insertHTML 兜底
+    current.surroundContents(code);
+  } catch {
+    const escaped = selection
+      .toString()
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const ok = document.execCommand(
+      "insertHTML",
+      false,
+      `<code class="rich-inline-code">${escaped}</code>`
+    );
+    if (!ok) return false;
+    const inserted = editable.querySelector("code.rich-inline-code:last-of-type");
+    if (inserted instanceof HTMLElement) {
+      const next = document.createRange();
+      next.selectNodeContents(inserted);
+      selection.removeAllRanges();
+      selection.addRange(next);
+    }
+    emitRichInput(editable);
+    return true;
+  }
 
   const next = document.createRange();
   next.selectNodeContents(code);
@@ -176,9 +199,10 @@ export function setRichCodeBlock(range?: Range | null): boolean {
     .replace(/>/g, "&gt;");
 
   const html = `<pre class="macos-code-block"><code>${escaped || "\u200b"}</code></pre>`;
-  current.deleteContents();
   try {
-    document.execCommand("insertHTML", false, html);
+    // insertHTML 会替换当前选区，不先删除，避免浏览器拒绝插入时文字丢失
+    const ok = document.execCommand("insertHTML", false, html);
+    if (!ok) return false;
   } catch {
     return false;
   }

@@ -437,8 +437,8 @@ export default function Toolbar({
 
       {/* 行内代码 + 代码块 */}
       <div className="flex items-center gap-0.5">
-        {renderBtn({ key: "inlineCode", title: "行内代码", icon: <Braces className="h-4 w-4" />, onClick: () => { if (toggleRichInlineCode()) return; editor.chain().focus().toggleCode().run(); }, active: editor.isActive("code"), disabled: sourceMode })}
-        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => { if (setRichCodeBlock()) return; const ok = editor.chain().focus().setCodeBlock().run(); if (!ok) editor.chain().focus().toggleCodeBlock().run(); }, active: editor.isActive("codeBlock"), disabled: sourceMode })}
+        {renderBtn({ key: "inlineCode", title: "行内代码", icon: <Braces className="h-4 w-4" />, onClick: () => { richRangeRef.current = captureRichRange(); if (toggleRichInlineCode(richRangeRef.current)) { richRangeRef.current = null; return; } editor.chain().focus().toggleCode().run(); }, active: editor.isActive("code"), disabled: sourceMode })}
+        {renderBtn({ key: "code", title: "代码块", icon: <Code className="h-4 w-4" />, onClick: () => { richRangeRef.current = captureRichRange(); if (setRichCodeBlock(richRangeRef.current)) { richRangeRef.current = null; return; } const ok = editor.chain().focus().setCodeBlock().run(); if (!ok) editor.chain().focus().toggleCodeBlock().run(); }, active: editor.isActive("codeBlock"), disabled: sourceMode })}
       </div>
 
       {/* 分隔线 */}

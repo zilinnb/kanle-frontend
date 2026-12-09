@@ -3523,3 +3523,14 @@ html[data-scrolling="true"] .kanle-dock-panel {
   vertical-align: baseline !important;
   transform: translateY(-0.12em);
 }
+
+/* 两个点按钮统一为圆润胶囊，所有页面保持一致 */
+.post-action-menu-btn {
+  height: 22px !important;
+  width: 30px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+}
+.post-action-menu-dot {
+  border-radius: 9999px !important;
+}
