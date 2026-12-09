@@ -72,8 +72,8 @@ export default function ActionMenu({
   if (!onLike && !onComment && !onPin && !onEdit && !onDelete) return null;
 
   return (
-    <div className="relative" ref={containerRef}>
-      {/* 两个点按钮 — 微信朋友圈风格 */}
+    <div className="relative shrink-0" ref={containerRef}>
+      {/* 两个点按钮 — 微信朋友圈风格；用固定 SVG 避免 flex 压缩导致形状漂移 */}
       <button
         type="button"
         onClick={() => {
@@ -86,10 +86,14 @@ export default function ActionMenu({
         className="post-action-menu-btn flex h-[20px] w-[28px] shrink-0 items-center justify-center rounded-[4px] transition-colors"
         aria-label="操作"
       >
-        <span className="flex items-center gap-[3px]">
-          <span className="post-action-menu-dot h-[3px] w-[3px] rounded-full" />
-          <span className="post-action-menu-dot h-[3px] w-[3px] rounded-full" />
-        </span>
+        <svg
+          viewBox="0 0 12 12"
+          className="h-3 w-3 shrink-0 text-[#8b8b8b] dark:text-[#b8b8b8]"
+          aria-hidden="true"
+        >
+          <circle cx="3.5" cy="6" r="1.25" fill="currentColor" />
+          <circle cx="8.5" cy="6" r="1.25" fill="currentColor" />
+        </svg>
       </button>
 
       {/* 弹出菜单：赞 / 评论 / 编辑 / 删除 — 微信朋友圈风格 */}

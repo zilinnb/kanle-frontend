@@ -118,17 +118,9 @@ export default function PostList({ initialPosts, initialHasMore, initialPage }: 
 
     // 页面重新可见时（从其他标签页切回、从后台切回）刷新数据，
     // 确保在文章详情页评论/点赞后返回首页时立即同步
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        refreshFirstPage();
-      }
-    };
-
     window.addEventListener("post-published", handler);
-    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       window.removeEventListener("post-published", handler);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [fetchAds, router]);
 
