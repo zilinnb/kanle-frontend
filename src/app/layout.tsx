@@ -147,7 +147,9 @@ export default async function RootLayout({
             __html: `(function(){try{
   if(location.pathname.indexOf('/admin')===0)return;
   var d=document.documentElement;
-  window.__KANLE_INTRO_MODE__=${JSON.stringify(introAnimationMode)};
+  var introPreview=null;
+  try{introPreview=sessionStorage.getItem('kanle-intro-mode-preview');}catch(e){}
+  window.__KANLE_INTRO_MODE__=(introPreview==='ai'||introPreview==='blur'||introPreview==='off')?introPreview:${JSON.stringify(introAnimationMode)};
   if(window.__KANLE_INTRO_MODE__==='off')return;
   var skipIntro=false;
   try{if(sessionStorage.getItem('kanle-skip-intro')==='1')skipIntro=true;}catch(e){}

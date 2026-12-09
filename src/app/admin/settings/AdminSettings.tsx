@@ -51,11 +51,15 @@ const SETTINGS_GROUPS = [
   },
   {
     group: "外观与内容",
-    items: ["字体设置", "图片 CDN 加速", "视频播放代理", "动态展示", "夜间模式", "文章赞赏", "侧栏样式", "四季背景", "广告设置", "开屏动画"],
+    items: ["字体设置", "图片 CDN 加速", "视频播放代理", "动态展示", "夜间模式", "文章赞赏", "侧栏样式", "四季背景", "广告设置"],
+  },
+  {
+    group: "互动与动画",
+    items: ["评论审核", "开屏动画"],
   },
   {
     group: "订阅与互动",
-    items: ["RSS 订阅", "评论审核", "网站统计", "社交链接"],
+    items: ["RSS 订阅", "网站统计", "社交链接"],
   },
   {
     group: "AI 与集成",
@@ -588,6 +592,35 @@ export default function AdminSettings() {
   }, [loading]);
 
   const refreshSettings = useSiteSettings((s) => s.refreshSettings);
+
+  // 评论审核 / 开屏动画：改完立即保存，避免用户以为切换就生效却没点底部保存
+  const autoSaveSetting = async (patch: Partial<SiteSettings>) => {
+    if (!token) return;
+    if (patch.introAnimationMode && typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem("kanle-intro-mode-preview", patch.introAnimationMode);
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      const res = await apiFetch("/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+        refreshSettings();
+      } else {
+        const data = await res.json().catch(() => ({ message: "保存失败" }));
+        alert(data.message || "保存失败");
+      }
+    } catch {
+      alert("保存失败，请检查网络后重试");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1161,9 +1194,11 @@ export default function AdminSettings() {
             type="checkbox"
             id="commentModerationEnabled"
             checked={form.commentModerationEnabled}
-            onChange={(e) =>
-              setForm({ ...form, commentModerationEnabled: e.target.checked })
-            }
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setForm({ ...form, commentModerationEnabled: checked });
+              void autoSaveSetting({ commentModerationEnabled: checked });
+            }}
             className="mt-0.5 h-4 w-4 rounded border-adm-border text-adm-primary focus:ring-adm-primary"
           />
           <div>
@@ -1187,12 +1222,11 @@ export default function AdminSettings() {
           </label>
           <select
             value={form.introAnimationMode}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                introAnimationMode: e.target.value as SiteSettings["introAnimationMode"],
-              })
-            }
+            onChange={(e) => {
+              const mode = e.target.value as SiteSettings["introAnimationMode"];
+              setForm({ ...form, introAnimationMode: mode });
+              void autoSaveSetting({ introAnimationMode: mode });
+            }}
             className="w-full max-w-xs rounded-xl border border-adm-border bg-adm-input px-3 py-2.5 text-sm text-adm-text focus:border-adm-text-secondary focus:outline-none"
           >
             <option value="ai">AI 对话动画</option>
@@ -1200,7 +1234,7 @@ export default function AdminSettings() {
             <option value="off">关闭开屏动画</option>
           </select>
           <p className="mt-1.5 text-xs text-adm-text-tertiary">
-            仅完整刷新页面时播放；站内跳转不会触发。修改后约 1 分钟生效。
+            选择后自动保存；刷新页面即可在当前浏览器预览。其他访客约 1 分钟内生效。
           </p>
         </div>
 
