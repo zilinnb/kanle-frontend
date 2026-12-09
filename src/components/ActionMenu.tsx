@@ -83,7 +83,7 @@ export default function ActionMenu({
             setOpen(true);
           }
         }}
-        className="post-action-menu-btn flex h-[22px] w-[30px] shrink-0 items-center justify-center transition-colors"
+        className="post-action-menu-btn flex h-[20px] w-[28px] shrink-0 items-center justify-center rounded-[4px] transition-colors"
         aria-label="操作"
       >
         <span className="flex items-center gap-[3px]">

@@ -33,6 +33,7 @@ export default function VisibilityScrollGuard() {
     };
 
     let saved: { top: number } | null = null;
+    let savedAtBottom = false;
     let pagehideTop: number | null = null;
     let restoreTimers: number[] = [];
     let userInteracted = false;
@@ -45,12 +46,25 @@ export default function VisibilityScrollGuard() {
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
         clearRestoreTimers();
-        saved = { top: read() };
+        const top = read();
+        saved = { top };
+        const target = getScrollTarget();
+        const max =
+          target === window
+            ? document.documentElement.scrollHeight - window.innerHeight
+            : (target as HTMLElement).scrollHeight - (target as HTMLElement).clientHeight;
+        savedAtBottom = max > 0 && top >= max - 8;
         userInteracted = false;
         return;
       }
 
       if (!saved) return;
+      // 已经在底部时，浏览器恢复滚动位置本身不会跳动；
+      // 懒加载后高度变化再强行写 scrollTop 反而会闪一下。
+      if (savedAtBottom) {
+        saved = null;
+        return;
+      }
       const snapshot = saved;
       let attempts = 0;
       const restore = () => {
