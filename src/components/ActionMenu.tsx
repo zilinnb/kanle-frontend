@@ -88,11 +88,11 @@ export default function ActionMenu({
       >
         <svg
           viewBox="0 0 12 12"
-          className="h-3 w-3 shrink-0 text-[#8b8b8b] dark:text-[#b8b8b8]"
+          className="h-3 w-3 shrink-0 text-[#5b739e] dark:text-[#9bb0d3]"
           aria-hidden="true"
         >
-          <circle cx="3.5" cy="6" r="1.25" fill="currentColor" />
-          <circle cx="8.5" cy="6" r="1.25" fill="currentColor" />
+          <circle cx="2.8" cy="6" r="2.4" fill="currentColor" />
+          <circle cx="9.2" cy="6" r="2.4" fill="currentColor" />
         </svg>
       </button>
 
