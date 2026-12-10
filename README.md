@@ -1,13 +1,3 @@
-> [!IMPORTANT]
-> **本项目不再在 GitHub 更新。**
->
-> 最新代码仅维护于国内代码托管平台：
->
-> - Gitee 前端：https://gitee.com/ziln_cn/kanle-frontend
-> - Gitee 后端：https://gitee.com/ziln_cn/kanle
-> - CNB 前端：https://cnb.cool/zilinnb/kanle-frontend
-> - CNB 后端：https://cnb.cool/zilinnb/kanle-backend
-
 # kanle 朋友圈博客 · 前端
 
 一个微信朋友圈风格的博客前端，支持动态、长文章、归档、评论、音乐、地图位置、四季背景等能力。
