@@ -70,9 +70,19 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
   };
 
-  // EdgeOne 等前后端分离部署：媒体资源在后端域名，页面/域名在前端。
+  // EdgeOne 等前后端分离部署：API 与图片媒体使用不同域名。
   const assetOrigin = (process.env.NEXT_PUBLIC_BACKEND_ORIGIN || "").replace(/\/$/, "") || domain;
-  const absoluteAsset = (url: string) => (url.startsWith("http") ? url : `${assetOrigin}${url}`);
+  const mediaOrigin = (
+    process.env.NEXT_PUBLIC_MEDIA_ORIGIN ||
+    process.env.NEXT_PUBLIC_BACKEND_ORIGIN ||
+    ""
+  ).replace(/\/$/, "") || domain;
+  const absoluteAsset = (url: string) => {
+    if (url.startsWith("http")) return url;
+    if (url.startsWith("/uploads/")) return `${mediaOrigin}${url}`;
+    if (url.startsWith("/api/")) return `${assetOrigin}${url}`;
+    return `${assetOrigin}${url}`;
+  };
 
   if (faviconUrl) {
     const faviconFullUrl = absoluteAsset(faviconUrl);

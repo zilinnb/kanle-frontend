@@ -9,10 +9,14 @@ import { emptySeasonBackgrounds, parseSeasonBackgrounds, type SeasonBackgrounds 
  * 让 /uploads/... 始终指向真实后端，而不是前端域名。
  */
 const BACKEND_ORIGIN = (process.env.NEXT_PUBLIC_BACKEND_ORIGIN || "").replace(/\/$/, "");
+const MEDIA_ORIGIN = (process.env.NEXT_PUBLIC_MEDIA_ORIGIN || BACKEND_ORIGIN).replace(/\/$/, "");
 
 function withBackendOrigin(url: string): string {
   if (!url) return url;
-  if (BACKEND_ORIGIN && (url.startsWith("/uploads/") || url.startsWith("/api/"))) {
+  if (MEDIA_ORIGIN && url.startsWith("/uploads/")) {
+    return `${MEDIA_ORIGIN}${url}`;
+  }
+  if (BACKEND_ORIGIN && url.startsWith("/api/")) {
     return `${BACKEND_ORIGIN}${url}`;
   }
   return url;
@@ -152,14 +156,7 @@ export const useSiteSettings = create<SiteSettingsState>((set, get) => ({
   fetchSettings: async () => {
     if (get().loaded) return;
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
-      const effectiveApiUrl =
-        typeof window !== "undefined" &&
-        API_URL.startsWith("/") &&
-        (window.location.hostname === "kanle.net" ||
-          window.location.hostname.endsWith(".kanle.net"))
-          ? "https://admin.kanle.net/api"
-          : API_URL;
+      const effectiveApiUrl = getApiUrl();
       const res = await fetch(`${effectiveApiUrl}/settings?_=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
       let bgImages: string[] = [];
@@ -264,7 +261,7 @@ export function getImageUrl(url: string): string {
 /**
  * 根据后台设置返回视频播放地址：
  * - direct: 平台远程直链
- * - local: admin.kanle.net 的本站视频代理
+ * - local: API 域名的本站视频代理
  * - custom: 用户填写的第三方代理（支持 ?url= 或 {url} 占位符）
  *
  * 本地 /uploads 视频永远不代理。
