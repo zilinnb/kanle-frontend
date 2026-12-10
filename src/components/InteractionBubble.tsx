@@ -4,6 +4,7 @@ import { Comment, formatCommentTime } from "@/lib/mock-data";
 import { renderTextWithEmoji } from "@/lib/emoji";
 import { cravatarUrl, actorAvatarUrl } from "@/lib/avatar";
 import { captureScrollAnchor, restoreScrollAnchor } from "@/lib/scroll-anchor";
+import { safeExternalUrl } from "@/lib/url";
 
 type LikeInfo = { name: string; email?: string };
 
@@ -199,9 +200,9 @@ export default function InteractionBubble({
                       onClick={() => onReply?.(comment.id)}
                       className="min-w-0 flex-1 cursor-pointer text-left text-[15px] leading-[22px] transition-opacity hover:opacity-70"
                     >
-                      {comment.website ? (
+                      {safeExternalUrl(comment.website) ? (
                         <a
-                          href={comment.website}
+                          href={safeExternalUrl(comment.website) || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
@@ -241,9 +242,9 @@ export default function InteractionBubble({
                     onClick={() => onReply?.(comment.id)}
                     className="min-w-0 cursor-pointer text-left transition-colors hover:text-wechat-link"
                   >
-                    {comment.website ? (
+                    {safeExternalUrl(comment.website) ? (
                       <a
-                        href={comment.website}
+                        href={safeExternalUrl(comment.website) || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}

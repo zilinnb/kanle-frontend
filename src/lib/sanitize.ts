@@ -300,12 +300,24 @@ function normalizeRichEmoji(root: HTMLElement): void {
   }
 }
 
+/**
+ * 服务端没有 DOM 时的保守清洗：移除可执行标签/事件属性/危险协议。
+ * 客户端 hydration 后会再用 DOMParser 做完整白名单清洗。
+ */
+function serverSanitizeFallback(html: string): string {
+  return html
+    .replace(/<(script|style|object|embed|form|input|button|textarea|select|meta|link|base|iframe)\b[\s\S]*?(?:<\/\1\s*>|>)/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+(?:href|src)\s*=\s*(["'])\s*(?:javascript:|vbscript:|data:text\/html)[^"']*\1/gi, "")
+    .replace(/expression\s*\(/gi, "")
+    .replace(/url\(\s*['"]?\s*javascript:[^)]*\)/gi, "");
+}
 export function sanitizeHtml(html: string): string {
   if (!html) return "";
   // 快速路径：完全不含 < 字符的纯文本直接返回
   if (html.indexOf("<") === -1) return html;
 
-  if (typeof document === "undefined") return html;
+  if (typeof document === "undefined") return serverSanitizeFallback(html);
   const expanded = expandRichHtml(normalizeMediaTags(html));
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div id="__root">${expanded}</div>`, "text/html");

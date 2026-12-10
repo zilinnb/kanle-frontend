@@ -193,6 +193,11 @@ export default function CommentSection({
         return;
       }
       const newComment = await res.json();
+      if (newComment?.notifyToken) {
+        try {
+          localStorage.setItem("visitor_notify_token", newComment.notifyToken);
+        } catch {}
+      }
       setComments((prev) => [...prev, newComment]);
       onCommentAdded?.(newComment);
 
